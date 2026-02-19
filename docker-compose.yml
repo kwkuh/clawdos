@@ -28,6 +28,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /root/.openclaw/instances:/data/agents
+      - /root/.openclaw:/openclaw
     networks:
       - jarvis-net
 

@@ -149,34 +149,32 @@ app.get("/health", (req, res) => res.json({ status: "ok", timestamp: new Date().
 // ============================================================
 // METRICS endpoint — container stats for admin dashboard
 // ============================================================
-app.get('/metrics', async (req, res) => {
+app.get('/metrics', (req, res) => {
   try {
-    const lines = docker('ps -a --format {{.Names}}|{{.Status}}').split('\n').filter(Boolean);
-    const containers = [];
-    for (const line of lines) {
-      const parts = line.split('|');
-      const name = parts[0];
-      const status = parts[1] || '';
-      let cpu = '0%', mem = '—', memPct = 0, net = '—', pids = 0;
-      try {
-        const statsLine = docker(`stats ${name} --no-stream --format {{.CPUPerc}}|{{.MemUsage}}|{{.MemPerc}}|{{.NetIO}}|{{.PIDs}}`);
-        const sp = statsLine.split('|');
-        cpu = sp[0] || '0%'; mem = sp[1] || '—'; memPct = parseInt(sp[2]) || 0; net = sp[3] || '—'; pids = parseInt(sp[4]) || 0;
-      } catch {}
-      containers.push({ name, status, cpu, mem, memPct, net, pids });
-    }
+    const fmt = (s, sep) => {
+      try { return require('child_process').execSync(s, {encoding:'utf-8', timeout:15000}).trim(); } catch(e) { return sep||''; }
+    };
+    const psRaw = fmt('docker ps -a --format "CNAME={{.Names}}|CSTAT={{.Status}}|CSTATE={{.State}}"');
+    const containers = psRaw.split('\n').filter(Boolean).map(line => {
+      const get = (key) => { const m = line.match(new RegExp(key+'=([^|]+)')); return m ? m[1] : ''; };
+      const name = get('CNAME'), status = get('CSTAT'), state = get('CSTATE');
+      let cpu='0%', mem='—', memPct=0, net='—', pids=0;
+      if (state === 'running') {
+        const st = fmt('docker stats '+name+' --no-stream --format "CPU={{.CPUPerc}}|MEM={{.MemUsage}}|MEMP={{.MemPerc}}|NET={{.NetIO}}|PIDS={{.PIDs}}"');
+        const g = (k) => { const m = st.match(new RegExp(k+'=([^|]+)')); return m ? m[1].trim() : ''; };
+        cpu=g('CPU')||'0%'; mem=g('MEM')||'—'; memPct=parseInt(g('MEMP'))||0; net=g('NET')||'—'; pids=parseInt(g('PIDS'))||0;
+      }
+      return { name, status, cpu, mem, memPct, net, pids };
+    });
     res.json({ containers });
-  } catch (e) {
-    res.status(500).json({ error: e.message, containers: [] });
-  }
-});
+  } catch(e) { res.status(500).json({ error: e.message, containers: [] }); }
+});});
 
 // ============================================================
 // PROMPTS endpoint — read/write SOUL.md files
 // ============================================================
-const fs = require('fs');
 const pathMod = require('path');
-const OPENCLAW_DIR = '/root/.openclaw';
+const OPENCLAW_DIR = '/openclaw';
 
 app.get('/prompts', (req, res) => {
   const dirs = ['main', 'conv', 'user', 'test'];
