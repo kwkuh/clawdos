@@ -19,6 +19,58 @@ interface SidebarProps {
   onRename?: (id: string, title: string) => void;
 }
 
+
+function CreditDisplay() {
+  const [credit, setCredit] = useState<{ balance: number; plan: string; trialUsed: number; trialLimit: number } | null>(null);
+
+  useEffect(() => {
+    const fetchCredits = async () => {
+      try {
+        const res = await fetch("/api/credits");
+        if (res.ok) {
+          const data = await res.json();
+          setCredit(data);
+        }
+      } catch {}
+    };
+    fetchCredits();
+    const interval = setInterval(fetchCredits, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  if (!credit) return null;
+
+  const isTrial = credit.plan === "trial";
+  const isLowBalance = !isTrial && credit.balance < 1;
+
+  return (
+    <div className={cn(
+      "flex items-center gap-2 px-2 py-1.5 rounded-lg border",
+      isLowBalance ? "bg-red-500/5 border-red-500/20" : "bg-white/[0.03] border-white/[0.06]"
+    )}>
+      <Zap className={cn("w-3.5 h-3.5 flex-shrink-0", isLowBalance ? "text-red-400" : "text-jarvis-accent")} />
+      {isTrial ? (
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between text-micro">
+            <span className="text-jarvis-text-muted">Trial</span>
+            <span className="text-jarvis-text-secondary">{credit.trialUsed}/{credit.trialLimit}</span>
+          </div>
+          <div className="mt-1 h-1 bg-white/[0.06] rounded-full overflow-hidden">
+            <div className="h-full bg-jarvis-accent rounded-full transition-all" style={{ width: `${Math.min(100, (credit.trialUsed / credit.trialLimit) * 100)}%` }} />
+          </div>
+        </div>
+      ) : (
+        <div className="flex-1 flex items-center justify-between min-w-0">
+          <span className={cn("text-micro", isLowBalance ? "text-red-400" : "text-jarvis-text-muted")}>Credits</span>
+          <span className={cn("text-micro font-medium", isLowBalance ? "text-red-400" : "text-jarvis-text-secondary")}>
+            ${credit.balance.toFixed(2)}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const navItems = [
   { id: "chat", href: "/chat", icon: MessageSquare, label: "Chat" },
   { id: "skills", href: "/skills", icon: Puzzle, label: "Skills" },
