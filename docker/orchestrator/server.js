@@ -168,7 +168,7 @@ app.get('/metrics', (req, res) => {
     });
     res.json({ containers });
   } catch(e) { res.status(500).json({ error: e.message, containers: [] }); }
-});});
+});
 
 // ============================================================
 // PROMPTS endpoint — read/write SOUL.md files
