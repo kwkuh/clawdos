@@ -37,13 +37,11 @@ jobs:
             mkdir -p /root/backups
             docker exec jarvis-db pg_dump -U jarvis -d jarvismd --clean --if-exists | gzip > /root/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.gz
 
-            # Clean orphan containers from failed deploys
-            docker compose down --remove-orphans 2>/dev/null || true
-
-            # Rebuild and deploy
+            # Rebuild app image
             docker compose build --no-cache app
-            docker compose up -d --force-recreate app
-            docker compose restart nginx
+
+            # Bring up ALL services (recreate app, keep others running)
+            docker compose up -d
 
             # Wait and health check
             sleep 15
