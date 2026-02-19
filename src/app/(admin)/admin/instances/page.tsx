@@ -69,7 +69,7 @@ export default function AdminInstancesPage() {
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 3000); };
 
   const refresh = () => { setLoading(true); fetch("/api/admin/instances").then(r => r.json()).then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false)); };
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { refresh(); const interval = setInterval(refresh, 20000); return () => clearInterval(interval); }, []);;
 
   const execAction = async (action: string, userId: string, extra?: any) => {
     setActionLoading(userId + action);

@@ -8,10 +8,15 @@ export default function UsersPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const _doFetch = () => {
     fetch("/api/admin/users").then(r => r.json()).then(d => {
       setUsers(Array.isArray(d) ? d : d.users || []);
       setLoading(false);
     }).catch(() => setLoading(false));
+  };
+    _doFetch();
+    const _timer = setInterval(_doFetch, 15000);
+    return () => clearInterval(_timer);
   }, []);
 
   const filtered = users.filter(u =>

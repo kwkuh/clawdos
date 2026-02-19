@@ -19,7 +19,7 @@ export default function AdminSystemPage() {
     setLoading(true);
     fetch("/api/admin/system").then(r => r.json()).then(d => { setSys(d); setLoading(false); }).catch(() => setLoading(false));
   };
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { refresh(); const i = setInterval(refresh, 15000); return () => clearInterval(i); }, []);
 
   const execAction = async (action: string, target?: string) => {
     setActionLoading(target || action);

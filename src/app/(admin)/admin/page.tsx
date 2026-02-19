@@ -95,7 +95,7 @@ export default function AdminOverviewPage() {
   const [loading, setLoading] = useState(true);
 
   const refresh = () => { setLoading(true); fetch("/api/admin/overview").then(r => r.json()).then(data => { setD(data); setLoading(false); }).catch(() => setLoading(false)); };
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { refresh(); const interval = setInterval(refresh, 10000); return () => clearInterval(interval); }, []);
 
   if (loading || !d) {
     return (

@@ -18,6 +18,7 @@ const navSections: NavSection[] = [
     title: "Overview",
     items: [
       { href: "/admin", label: "Command Center", icon: LayoutDashboard },
+      { href: "/admin/master-claw", label: "Master Claw", icon: Bot, badge: "AI", badgeType: "red" },
       { href: "/admin/activity", label: "Live Activity", icon: Activity, badge: "Live", badgeType: "green" },
       { href: "/admin/alerts", label: "Alerts & Events", icon: Bell },
     ],
