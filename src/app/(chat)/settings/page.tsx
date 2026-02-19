@@ -15,7 +15,6 @@ const personalityOptions = [
 ];
 
 
-import { Server, Zap, Crown, Sparkles, ExternalLink as LinkIcon, Brain, ImageIcon, Wrench } from "lucide-react";
 
 function ApiKeysSection({ apiKeys, onAdd, onDelete, newKey, setNewKey }: any) {
   const [providers, setProviders] = useState<any[]>([]);
