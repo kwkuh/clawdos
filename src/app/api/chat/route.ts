@@ -115,7 +115,7 @@ export async function POST(req: NextRequest) {
                 const outputTokens = Math.ceil(fullResponse.length / 4);
 
                 // Calculate cost
-                const cost = calculateMessageCost(detectedModel, inputTokens, outputTokens, plan, isByok);
+                const cost = await calculateMessageCost(detectedModel, inputTokens, outputTokens, plan, isByok);
 
                 // Deduct credits
                 let creditResult = { success: true, newBalance: currentBalance };
@@ -179,4 +179,3 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: error.message || "Internal error" }, { status: 500 });
   }
 }
-
