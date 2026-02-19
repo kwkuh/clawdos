@@ -53,11 +53,11 @@ export default function SkillsPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 flex items-center justify-center">
-            <Code className="w-5 h-5 text-purple-400" />
+            <Code className="w-5 h-5 text-purple-600" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary">Agent Skills</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Toggle capabilities available to agents</p>
+            <h1 className="text-xl font-bold text-[#1A1A1A]">Agent Skills</h1>
+            <p className="text-body-sm text-[#9B9B9B]">Toggle capabilities available to agents</p>
           </div>
         </div>
         <button onClick={save} disabled={saving}
@@ -68,22 +68,22 @@ export default function SkillsPage() {
 
       {categories.map(cat => (
         <div key={cat}>
-          <h2 className="text-xs font-semibold text-jarvis-text-secondary mb-3 uppercase tracking-wider">{cat}</h2>
+          <h2 className="text-xs font-semibold text-[#6B6B6B] mb-3 uppercase tracking-wider">{cat}</h2>
           <div className="grid grid-cols-2 gap-3">
             {skills.filter(s => s.category === cat).map(skill => {
               const Icon = iconMap[skill.icon] || Code;
               return (
                 <div key={skill.id}
                   className={cn("flex items-center gap-4 px-5 py-4 rounded-xl border transition-all cursor-pointer",
-                    skill.enabled ? "bg-white/[0.02] border-white/[0.06] hover:border-white/[0.1]" : "bg-white/[0.01] border-white/[0.03] opacity-50")}
+                    skill.enabled ? "bg-white/[0.02] border-black/[0.08] hover:border-black/[0.1]" : "bg-white/[0.01] border-white/[0.03] opacity-50")}
                   onClick={() => toggle(skill.id)}>
                   <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center",
-                    skill.enabled ? "bg-jarvis-accent/[0.08]" : "bg-white/[0.03]")}>
-                    <Icon className={cn("w-5 h-5", skill.enabled ? "text-jarvis-accent" : "text-jarvis-text-muted")} />
+                    skill.enabled ? "bg-jarvis-accent/[0.08]" : "bg-black/[0.03]")}>
+                    <Icon className={cn("w-5 h-5", skill.enabled ? "text-jarvis-accent" : "text-[#9B9B9B]")} />
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs font-semibold text-jarvis-text-primary">{skill.name}</p>
-                    <p className="text-[10px] text-jarvis-text-muted">{skill.desc}</p>
+                    <p className="text-xs font-semibold text-[#1A1A1A]">{skill.name}</p>
+                    <p className="text-[10px] text-[#9B9B9B]">{skill.desc}</p>
                   </div>
                   <div className={cn("w-10 h-6 rounded-full transition-colors flex items-center px-0.5",
                     skill.enabled ? "bg-jarvis-accent" : "bg-white/[0.1]")}>

@@ -26,28 +26,28 @@ export default function SessionsPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 flex items-center justify-center">
-            <Radio className="w-5 h-5 text-emerald-400" />
+            <Radio className="w-5 h-5 text-emerald-600" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary">Active Sessions</h1>
-            <p className="text-body-sm text-jarvis-text-muted">
+            <h1 className="text-xl font-bold text-[#1A1A1A]">Active Sessions</h1>
+            <p className="text-body-sm text-[#9B9B9B]">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1" />
               {data.activeCount || 0} active now · {data.recentCount || 0} in last 24h
             </p>
           </div>
         </div>
-        <button onClick={fetchSessions} className="p-2 rounded-lg hover:bg-white/[0.04]">
-          <RefreshCw className={cn("w-4 h-4 text-jarvis-text-muted", loading && "animate-spin")} />
+        <button onClick={fetchSessions} className="p-2 rounded-lg hover:bg-black/[0.04]">
+          <RefreshCw className={cn("w-4 h-4 text-[#9B9B9B]", loading && "animate-spin")} />
         </button>
       </div>
 
       {/* Active Sessions */}
       <div>
-        <h2 className="text-xs font-semibold text-jarvis-text-secondary mb-3 uppercase tracking-wider">Active Now</h2>
-        {loading ? <Loader2 className="w-5 h-5 animate-spin text-jarvis-text-muted mx-auto" /> : (data.active || []).length === 0 ? (
-          <div className="text-center py-12 bg-white/[0.02] rounded-2xl border border-white/[0.06]">
-            <Radio className="w-8 h-8 text-jarvis-text-muted/30 mx-auto mb-2" />
-            <p className="text-sm text-jarvis-text-muted">No active sessions</p>
+        <h2 className="text-xs font-semibold text-[#6B6B6B] mb-3 uppercase tracking-wider">Active Now</h2>
+        {loading ? <Loader2 className="w-5 h-5 animate-spin text-[#9B9B9B] mx-auto" /> : (data.active || []).length === 0 ? (
+          <div className="text-center py-12 bg-white/[0.02] rounded-2xl border border-black/[0.08]">
+            <Radio className="w-8 h-8 text-[#9B9B9B]/30 mx-auto mb-2" />
+            <p className="text-sm text-[#9B9B9B]">No active sessions</p>
           </div>
         ) : (
           <div className="space-y-2">
@@ -55,14 +55,14 @@ export default function SessionsPage() {
               <div key={s.id} className="flex items-center gap-4 px-5 py-4 bg-emerald-500/[0.03] border border-emerald-500/10 rounded-xl">
                 <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-jarvis-text-primary truncate">{s.title || "Untitled"}</p>
+                  <p className="text-xs font-semibold text-[#1A1A1A] truncate">{s.title || "Untitled"}</p>
                   <div className="flex items-center gap-3 mt-0.5">
-                    <span className="text-[10px] text-jarvis-text-muted flex items-center gap-1"><User className="w-3 h-3" />{s.userName || s.userEmail}</span>
-                    <span className="text-[10px] text-jarvis-text-muted flex items-center gap-1"><MessageSquare className="w-3 h-3" />{s.messageCount} msgs</span>
-                    {s.lastModel && <span className="text-[10px] text-jarvis-text-muted flex items-center gap-1"><Zap className="w-3 h-3" />{s.lastModel}</span>}
+                    <span className="text-[10px] text-[#9B9B9B] flex items-center gap-1"><User className="w-3 h-3" />{s.userName || s.userEmail}</span>
+                    <span className="text-[10px] text-[#9B9B9B] flex items-center gap-1"><MessageSquare className="w-3 h-3" />{s.messageCount} msgs</span>
+                    {s.lastModel && <span className="text-[10px] text-[#9B9B9B] flex items-center gap-1"><Zap className="w-3 h-3" />{s.lastModel}</span>}
                   </div>
                 </div>
-                <span className="text-[10px] text-jarvis-text-muted">{s.lastMessageAt ? timeAgo(s.lastMessageAt) : "—"}</span>
+                <span className="text-[10px] text-[#9B9B9B]">{s.lastMessageAt ? timeAgo(s.lastMessageAt) : "—"}</span>
               </div>
             ))}
           </div>
@@ -71,22 +71,22 @@ export default function SessionsPage() {
 
       {/* Recent Sessions */}
       <div>
-        <h2 className="text-xs font-semibold text-jarvis-text-secondary mb-3 uppercase tracking-wider">Last 24 Hours</h2>
-        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl overflow-hidden">
+        <h2 className="text-xs font-semibold text-[#6B6B6B] mb-3 uppercase tracking-wider">Last 24 Hours</h2>
+        <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl overflow-hidden">
           <table className="w-full">
-            <thead><tr className="border-b border-white/[0.06]">
-              <th className="px-4 py-2.5 text-left text-[10px] text-jarvis-text-muted uppercase">Session</th>
-              <th className="px-4 py-2.5 text-left text-[10px] text-jarvis-text-muted uppercase">User</th>
-              <th className="px-4 py-2.5 text-center text-[10px] text-jarvis-text-muted uppercase">Messages</th>
-              <th className="px-4 py-2.5 text-right text-[10px] text-jarvis-text-muted uppercase">Last Active</th>
+            <thead><tr className="border-b border-black/[0.08]">
+              <th className="px-4 py-2.5 text-left text-[10px] text-[#9B9B9B] uppercase">Session</th>
+              <th className="px-4 py-2.5 text-left text-[10px] text-[#9B9B9B] uppercase">User</th>
+              <th className="px-4 py-2.5 text-center text-[10px] text-[#9B9B9B] uppercase">Messages</th>
+              <th className="px-4 py-2.5 text-right text-[10px] text-[#9B9B9B] uppercase">Last Active</th>
             </tr></thead>
             <tbody>
               {(data.recent || []).map((s: any) => (
                 <tr key={s.id} className="border-b border-white/[0.03] hover:bg-white/[0.02]">
-                  <td className="px-4 py-2.5 text-xs text-jarvis-text-primary truncate max-w-xs">{s.title || "Untitled"}</td>
-                  <td className="px-4 py-2.5 text-[11px] text-jarvis-text-secondary">{s.userName || s.userEmail}</td>
-                  <td className="px-4 py-2.5 text-center text-[11px] text-jarvis-text-muted">{s.messageCount}</td>
-                  <td className="px-4 py-2.5 text-right text-[10px] text-jarvis-text-muted">{timeAgo(s.updatedAt)}</td>
+                  <td className="px-4 py-2.5 text-xs text-[#1A1A1A] truncate max-w-xs">{s.title || "Untitled"}</td>
+                  <td className="px-4 py-2.5 text-[11px] text-[#6B6B6B]">{s.userName || s.userEmail}</td>
+                  <td className="px-4 py-2.5 text-center text-[11px] text-[#9B9B9B]">{s.messageCount}</td>
+                  <td className="px-4 py-2.5 text-right text-[10px] text-[#9B9B9B]">{timeAgo(s.updatedAt)}</td>
                 </tr>
               ))}
             </tbody>

@@ -25,9 +25,9 @@ export default function AppearancePage() {
 
   const Field = ({ label, value, onChange, type = "text" }: any) => (
     <div>
-      <label className="text-[10px] text-jarvis-text-muted uppercase mb-1 block">{label}</label>
+      <label className="text-[10px] text-[#9B9B9B] uppercase mb-1 block">{label}</label>
       <input type={type} value={value || ""} onChange={e => onChange(e.target.value)}
-        className="w-full px-3 py-2 bg-white/[0.03] border border-white/[0.06] rounded-lg text-xs text-jarvis-text-primary focus:outline-none focus:border-jarvis-accent/30" />
+        className="w-full px-3 py-2 bg-black/[0.03] border border-black/[0.08] rounded-lg text-xs text-[#1A1A1A] focus:outline-none focus:border-jarvis-accent/30" />
     </div>
   );
 
@@ -39,8 +39,8 @@ export default function AppearancePage() {
             <Palette className="w-5 h-5 text-pink-400" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary">Branding & Theme</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Customize platform look and identity</p>
+            <h1 className="text-xl font-bold text-[#1A1A1A]">Branding & Theme</h1>
+            <p className="text-body-sm text-[#9B9B9B]">Customize platform look and identity</p>
           </div>
         </div>
         <button onClick={save} disabled={saving} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-jarvis-accent text-white text-xs font-medium hover:bg-jarvis-accent/90 disabled:opacity-50">
@@ -48,32 +48,32 @@ export default function AppearancePage() {
         </button>
       </div>
 
-      {loading ? <Loader2 className="w-6 h-6 animate-spin text-jarvis-text-muted mx-auto" /> : (
+      {loading ? <Loader2 className="w-6 h-6 animate-spin text-[#9B9B9B] mx-auto" /> : (
         <>
           {/* Branding */}
-          <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-jarvis-text-primary">Brand Identity</h3>
+          <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-[#1A1A1A]">Brand Identity</h3>
             <div className="grid grid-cols-2 gap-4">
               <Field label="Platform Name" value={branding.platformName} onChange={(v: string) => setBranding({ ...branding, platformName: v })} />
               <Field label="Tagline" value={branding.tagline} onChange={(v: string) => setBranding({ ...branding, tagline: v })} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-[10px] text-jarvis-text-muted uppercase mb-1 block">Accent Color</label>
+                <label className="text-[10px] text-[#9B9B9B] uppercase mb-1 block">Accent Color</label>
                 <div className="flex items-center gap-2">
                   <input type="color" value={branding.accentColor || "#E23D28"} onChange={e => setBranding({ ...branding, accentColor: e.target.value })}
-                    className="w-10 h-10 rounded-lg border border-white/[0.06] cursor-pointer" />
+                    className="w-10 h-10 rounded-lg border border-black/[0.08] cursor-pointer" />
                   <input value={branding.accentColor || ""} onChange={e => setBranding({ ...branding, accentColor: e.target.value })}
-                    className="flex-1 px-3 py-2 bg-white/[0.03] border border-white/[0.06] rounded-lg text-xs text-jarvis-text-primary font-mono" />
+                    className="flex-1 px-3 py-2 bg-black/[0.03] border border-black/[0.08] rounded-lg text-xs text-[#1A1A1A] font-mono" />
                 </div>
               </div>
               <div>
-                <label className="text-[10px] text-jarvis-text-muted uppercase mb-1 block">Background Color</label>
+                <label className="text-[10px] text-[#9B9B9B] uppercase mb-1 block">Background Color</label>
                 <div className="flex items-center gap-2">
                   <input type="color" value={branding.bgColor || "#050505"} onChange={e => setBranding({ ...branding, bgColor: e.target.value })}
-                    className="w-10 h-10 rounded-lg border border-white/[0.06] cursor-pointer" />
+                    className="w-10 h-10 rounded-lg border border-black/[0.08] cursor-pointer" />
                   <input value={branding.bgColor || ""} onChange={e => setBranding({ ...branding, bgColor: e.target.value })}
-                    className="flex-1 px-3 py-2 bg-white/[0.03] border border-white/[0.06] rounded-lg text-xs text-jarvis-text-primary font-mono" />
+                    className="flex-1 px-3 py-2 bg-black/[0.03] border border-black/[0.08] rounded-lg text-xs text-[#1A1A1A] font-mono" />
                 </div>
               </div>
             </div>
@@ -84,23 +84,23 @@ export default function AppearancePage() {
                 <div className="w-6 h-6 rounded-lg" style={{ background: branding.accentColor || "#E23D28" }} />
                 <span className="text-sm font-bold text-white">{branding.platformName || "Jarvis.md"}</span>
               </div>
-              <p className="text-xs text-white/50">{branding.tagline || "AI Agents For the Masses"}</p>
+              <p className="text-xs text-[#9B9B9B]">{branding.tagline || "AI Agents For the Masses"}</p>
             </div>
           </div>
 
           {/* Landing Page */}
-          <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6 space-y-4">
-            <h3 className="text-sm font-semibold text-jarvis-text-primary">Landing Page</h3>
+          <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-[#1A1A1A]">Landing Page</h3>
             <div className="grid grid-cols-2 gap-4">
               <Field label="Hero Title" value={landing.heroTitle} onChange={(v: string) => setLanding({ ...landing, heroTitle: v })} />
               <Field label="Hero Subtitle" value={landing.heroSubtitle} onChange={(v: string) => setLanding({ ...landing, heroSubtitle: v })} />
             </div>
             <Field label="CTA Button Text" value={landing.ctaText} onChange={(v: string) => setLanding({ ...landing, ctaText: v })} />
             <div className="flex gap-4">
-              <label className="flex items-center gap-2 text-xs text-jarvis-text-secondary cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-[#6B6B6B] cursor-pointer">
                 <input type="checkbox" checked={landing.showPricing ?? true} onChange={e => setLanding({ ...landing, showPricing: e.target.checked })} /> Show Pricing Section
               </label>
-              <label className="flex items-center gap-2 text-xs text-jarvis-text-secondary cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-[#6B6B6B] cursor-pointer">
                 <input type="checkbox" checked={landing.showComparison ?? true} onChange={e => setLanding({ ...landing, showComparison: e.target.checked })} /> Show Comparison Table
               </label>
             </div>

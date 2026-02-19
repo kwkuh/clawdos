@@ -52,18 +52,18 @@ export default function PromptsPage() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 flex items-center justify-center">
-            <FileText className="w-5 h-5 text-purple-400" />
+            <FileText className="w-5 h-5 text-purple-600" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary">System Prompts</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Edit SOUL.md — the agent's identity and instructions</p>
+            <h1 className="text-xl font-bold text-[#1A1A1A]">System Prompts</h1>
+            <p className="text-body-sm text-[#9B9B9B]">Edit SOUL.md — the agent's identity and instructions</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={copyContent} className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-white/[0.04] text-xs text-jarvis-text-muted">
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />} {copied ? "Copied" : "Copy"}
+          <button onClick={copyContent} className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-black/[0.04] text-xs text-[#9B9B9B]">
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />} {copied ? "Copied" : "Copy"}
           </button>
-          <button onClick={syncAll} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-purple-500/10 text-purple-400 text-xs font-medium hover:bg-purple-500/20">
+          <button onClick={syncAll} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-purple-50 text-purple-600 text-xs font-medium hover:bg-purple-500/20">
             <RefreshCw className="w-3.5 h-3.5" /> Sync to All Agents
           </button>
           <button onClick={savePrompt} disabled={saving} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-jarvis-accent text-white text-xs font-medium hover:bg-jarvis-accent/90 disabled:opacity-50">
@@ -73,23 +73,23 @@ export default function PromptsPage() {
       </div>
 
       {/* Agent directory tabs */}
-      <div className="flex gap-1 bg-white/[0.02] rounded-xl p-1 border border-white/[0.06]">
+      <div className="flex gap-1 bg-white/[0.02] rounded-xl p-1 border border-black/[0.08]">
         {["main", "conv", "user", "test"].map(dir => (
           <button key={dir} onClick={() => switchDir(dir)}
             className={cn("flex-1 px-4 py-2 rounded-lg text-xs font-medium transition-all",
-              activeDir === dir ? "bg-jarvis-accent/10 text-jarvis-accent" : "text-jarvis-text-muted hover:text-jarvis-text-primary hover:bg-white/[0.03]")}>
+              activeDir === dir ? "bg-[#E23D28]/[0.06] text-jarvis-accent" : "text-[#9B9B9B] hover:text-[#1A1A1A] hover:bg-black/[0.03]")}>
             {dir.charAt(0).toUpperCase() + dir.slice(1)} Agent
           </button>
         ))}
       </div>
 
       {/* Editor */}
-      {loading ? <Loader2 className="w-6 h-6 animate-spin text-jarvis-text-muted mx-auto" /> : (
+      {loading ? <Loader2 className="w-6 h-6 animate-spin text-[#9B9B9B] mx-auto" /> : (
         <div className="relative">
           <textarea value={content} onChange={e => setContent(e.target.value)}
-            className="w-full h-[500px] bg-white/[0.02] border border-white/[0.06] rounded-2xl p-5 text-xs text-jarvis-text-primary font-mono leading-relaxed resize-none focus:outline-none focus:border-jarvis-accent/30"
+            className="w-full h-[500px] bg-white/[0.02] border border-black/[0.08] rounded-2xl p-5 text-xs text-[#1A1A1A] font-mono leading-relaxed resize-none focus:outline-none focus:border-jarvis-accent/30"
             placeholder="Enter system prompt (SOUL.md) content..." />
-          <div className="absolute bottom-3 right-3 text-[10px] text-jarvis-text-muted/40">{content.length} chars</div>
+          <div className="absolute bottom-3 right-3 text-[10px] text-[#9B9B9B]/40">{content.length} chars</div>
         </div>
       )}
     </div>

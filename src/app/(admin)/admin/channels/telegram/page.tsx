@@ -75,28 +75,28 @@ export default function TelegramPage() {
           <Send className="w-5 h-5 text-[#2AABEE]" />
         </div>
         <div>
-          <h1 className="text-xl font-bold text-jarvis-text-primary">Telegram Bot</h1>
-          <p className="text-body-sm text-jarvis-text-muted">Connect and manage your Telegram bot</p>
+          <h1 className="text-xl font-bold text-[#1A1A1A]">Telegram Bot</h1>
+          <p className="text-body-sm text-[#9B9B9B]">Connect and manage your Telegram bot</p>
         </div>
       </div>
 
-      {loading ? <Loader2 className="w-6 h-6 animate-spin text-jarvis-text-muted mx-auto" /> : (
+      {loading ? <Loader2 className="w-6 h-6 animate-spin text-[#9B9B9B] mx-auto" /> : (
         <div className="space-y-4">
           {/* Connection Status */}
           <div className={cn("flex items-center gap-4 px-5 py-4 rounded-xl border",
             connected ? "bg-emerald-500/[0.05] border-emerald-500/10" : "bg-amber-500/[0.05] border-amber-500/10")}>
-            {connected ? <Check className="w-5 h-5 text-emerald-400" /> : <AlertTriangle className="w-5 h-5 text-amber-400" />}
+            {connected ? <Check className="w-5 h-5 text-emerald-600" /> : <AlertTriangle className="w-5 h-5 text-amber-600" />}
             <div className="flex-1">
-              <p className={cn("text-sm font-semibold", connected ? "text-emerald-400" : "text-amber-400")}>
+              <p className={cn("text-sm font-semibold", connected ? "text-emerald-600" : "text-amber-600")}>
                 {connected ? `Connected — @${data.botInfo.username}` : "Not Connected"}
               </p>
-              <p className="text-[10px] text-jarvis-text-muted">{connected ? "Bot is active and receiving messages" : "Connect a Telegram bot to enable messaging channel"}</p>
+              <p className="text-[10px] text-[#9B9B9B]">{connected ? "Bot is active and receiving messages" : "Connect a Telegram bot to enable messaging channel"}</p>
             </div>
             {connected && (
               <div className="flex gap-1">
-                <button onClick={refreshWebhook} className="p-2 rounded-lg hover:bg-white/[0.04]" title="Refresh webhook"><RefreshCw className="w-4 h-4 text-jarvis-text-muted" /></button>
-                <button onClick={disconnect} disabled={disconnecting} className="p-2 rounded-lg hover:bg-red-500/10" title="Disconnect">
-                  {disconnecting ? <Loader2 className="w-4 h-4 animate-spin text-red-400" /> : <Unlink className="w-4 h-4 text-red-400" />}
+                <button onClick={refreshWebhook} className="p-2 rounded-lg hover:bg-black/[0.04]" title="Refresh webhook"><RefreshCw className="w-4 h-4 text-[#9B9B9B]" /></button>
+                <button onClick={disconnect} disabled={disconnecting} className="p-2 rounded-lg hover:bg-red-50" title="Disconnect">
+                  {disconnecting ? <Loader2 className="w-4 h-4 animate-spin text-red-600" /> : <Unlink className="w-4 h-4 text-red-600" />}
                 </button>
               </div>
             )}
@@ -104,21 +104,21 @@ export default function TelegramPage() {
 
           {/* Connect Form (when not connected) */}
           {!connected && (
-            <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6 space-y-4">
-              <h3 className="text-sm font-semibold text-jarvis-text-primary">Connect Bot</h3>
+            <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6 space-y-4">
+              <h3 className="text-sm font-semibold text-[#1A1A1A]">Connect Bot</h3>
               <div className="space-y-3">
-                <ol className="text-xs text-jarvis-text-muted space-y-1.5 list-decimal list-inside">
+                <ol className="text-xs text-[#9B9B9B] space-y-1.5 list-decimal list-inside">
                   <li>Open <a href="https://t.me/BotFather" target="_blank" className="text-[#2AABEE] hover:underline">@BotFather</a> on Telegram</li>
-                  <li>Send <code className="px-1.5 py-0.5 bg-white/[0.04] rounded text-[10px] font-mono">/newbot</code> and follow the prompts</li>
+                  <li>Send <code className="px-1.5 py-0.5 bg-black/[0.04] rounded text-[10px] font-mono">/newbot</code> and follow the prompts</li>
                   <li>Copy the bot token and paste it below</li>
                 </ol>
                 <div className="relative">
                   <input type={showToken ? "text" : "password"} value={token} onChange={e => setToken(e.target.value)}
                     placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz..."
-                    className="w-full px-4 py-3 pr-10 bg-white/[0.03] border border-white/[0.06] rounded-xl text-xs text-jarvis-text-primary font-mono focus:outline-none focus:border-[#2AABEE]/30"
+                    className="w-full px-4 py-3 pr-10 bg-black/[0.03] border border-black/[0.08] rounded-xl text-xs text-[#1A1A1A] font-mono focus:outline-none focus:border-[#2AABEE]/30"
                     onKeyDown={e => e.key === "Enter" && connect()} />
                   <button onClick={() => setShowToken(!showToken)} className="absolute right-3 top-1/2 -translate-y-1/2">
-                    {showToken ? <EyeOff className="w-4 h-4 text-jarvis-text-muted" /> : <Eye className="w-4 h-4 text-jarvis-text-muted" />}
+                    {showToken ? <EyeOff className="w-4 h-4 text-[#9B9B9B]" /> : <Eye className="w-4 h-4 text-[#9B9B9B]" />}
                   </button>
                 </div>
                 <button onClick={connect} disabled={configuring || !token.trim()}
@@ -133,46 +133,46 @@ export default function TelegramPage() {
           {/* Bot Details (when connected) */}
           {connected && (
             <>
-              <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6">
-                <h3 className="text-sm font-semibold text-jarvis-text-primary mb-3 flex items-center gap-2"><Bot className="w-4 h-4" /> Bot Info</h3>
+              <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6">
+                <h3 className="text-sm font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2"><Bot className="w-4 h-4" /> Bot Info</h3>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="px-4 py-3 bg-white/[0.02] rounded-xl">
-                    <p className="text-[10px] text-jarvis-text-muted uppercase">Username</p>
-                    <p className="text-xs text-jarvis-text-primary font-medium mt-0.5">@{data.botInfo.username}</p>
+                    <p className="text-[10px] text-[#9B9B9B] uppercase">Username</p>
+                    <p className="text-xs text-[#1A1A1A] font-medium mt-0.5">@{data.botInfo.username}</p>
                   </div>
                   <div className="px-4 py-3 bg-white/[0.02] rounded-xl">
-                    <p className="text-[10px] text-jarvis-text-muted uppercase">Bot Name</p>
-                    <p className="text-xs text-jarvis-text-primary font-medium mt-0.5">{data.botInfo.first_name}</p>
+                    <p className="text-[10px] text-[#9B9B9B] uppercase">Bot Name</p>
+                    <p className="text-xs text-[#1A1A1A] font-medium mt-0.5">{data.botInfo.first_name}</p>
                   </div>
                   <div className="px-4 py-3 bg-white/[0.02] rounded-xl">
-                    <p className="text-[10px] text-jarvis-text-muted uppercase">Token</p>
-                    <p className="text-xs text-jarvis-text-muted font-mono mt-0.5">{data.tokenMasked}</p>
+                    <p className="text-[10px] text-[#9B9B9B] uppercase">Token</p>
+                    <p className="text-xs text-[#9B9B9B] font-mono mt-0.5">{data.tokenMasked}</p>
                   </div>
                 </div>
               </div>
 
               {/* Webhook */}
-              <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6">
-                <h3 className="text-sm font-semibold text-jarvis-text-primary mb-3 flex items-center gap-2"><Globe className="w-4 h-4" /> Webhook</h3>
+              <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6">
+                <h3 className="text-sm font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2"><Globe className="w-4 h-4" /> Webhook</h3>
                 <div className="px-4 py-3 bg-white/[0.02] rounded-xl">
-                  <p className="text-xs font-mono text-jarvis-text-muted break-all">{data.webhookUrl || "Not set"}</p>
+                  <p className="text-xs font-mono text-[#9B9B9B] break-all">{data.webhookUrl || "Not set"}</p>
                 </div>
               </div>
 
               {/* Linked Users */}
-              <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6">
-                <h3 className="text-sm font-semibold text-jarvis-text-primary mb-3 flex items-center gap-2"><Users className="w-4 h-4" /> Linked Users ({data.linkedUsers || 0})</h3>
+              <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6">
+                <h3 className="text-sm font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2"><Users className="w-4 h-4" /> Linked Users ({data.linkedUsers || 0})</h3>
                 {linkedUsers.length === 0 ? (
-                  <p className="text-xs text-jarvis-text-muted text-center py-4">No users have linked their Telegram accounts yet</p>
+                  <p className="text-xs text-[#9B9B9B] text-center py-4">No users have linked their Telegram accounts yet</p>
                 ) : (
                   <div className="space-y-1">
                     {linkedUsers.map((u: any) => (
                       <div key={u.id} className="flex items-center justify-between px-4 py-2.5 bg-white/[0.02] rounded-lg">
                         <div>
-                          <span className="text-xs text-jarvis-text-primary font-medium">{u.name || u.email}</span>
-                          <span className="text-[10px] text-jarvis-text-muted ml-2">@{u.telegramUsername || "—"}</span>
+                          <span className="text-xs text-[#1A1A1A] font-medium">{u.name || u.email}</span>
+                          <span className="text-[10px] text-[#9B9B9B] ml-2">@{u.telegramUsername || "—"}</span>
                         </div>
-                        <span className="text-[10px] text-jarvis-text-muted">{u.telegramLinkedAt ? new Date(u.telegramLinkedAt).toLocaleDateString() : "—"}</span>
+                        <span className="text-[10px] text-[#9B9B9B]">{u.telegramLinkedAt ? new Date(u.telegramLinkedAt).toLocaleDateString() : "—"}</span>
                       </div>
                     ))}
                   </div>

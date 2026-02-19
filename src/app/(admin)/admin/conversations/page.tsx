@@ -45,12 +45,12 @@ export default function ConversationsPage() {
             <MessageSquare className="w-5 h-5 text-jarvis-accent" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary">Conversations</h1>
-            <p className="text-body-sm text-jarvis-text-muted">{data.total} total conversations</p>
+            <h1 className="text-xl font-bold text-[#1A1A1A]">Conversations</h1>
+            <p className="text-body-sm text-[#9B9B9B]">{data.total} total conversations</p>
           </div>
         </div>
         {selected.size > 0 && (
-          <button onClick={deleteSelected} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-400 text-xs font-medium hover:bg-red-500/20">
+          <button onClick={deleteSelected} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-medium hover:bg-red-100">
             <Trash2 className="w-3.5 h-3.5" /> Delete {selected.size}
           </button>
         )}
@@ -58,26 +58,26 @@ export default function ConversationsPage() {
 
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-jarvis-text-muted" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9B9B9B]" />
         <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} placeholder="Search conversations..."
-          className="w-full pl-10 pr-4 py-2.5 bg-white/[0.02] border border-white/[0.06] rounded-xl text-sm text-jarvis-text-primary focus:outline-none focus:border-jarvis-accent/30" />
+          className="w-full pl-10 pr-4 py-2.5 bg-white/[0.02] border border-black/[0.08] rounded-xl text-sm text-[#1A1A1A] focus:outline-none focus:border-jarvis-accent/30" />
       </div>
 
       {/* Table */}
-      <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl overflow-hidden">
+      <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl overflow-hidden">
         <table className="w-full">
           <thead>
-            <tr className="border-b border-white/[0.06]">
-              <th className="px-4 py-3 text-left text-[10px] font-semibold text-jarvis-text-muted uppercase w-8"></th>
-              <th className="px-4 py-3 text-left text-[10px] font-semibold text-jarvis-text-muted uppercase">Title</th>
-              <th className="px-4 py-3 text-left text-[10px] font-semibold text-jarvis-text-muted uppercase">User</th>
-              <th className="px-4 py-3 text-center text-[10px] font-semibold text-jarvis-text-muted uppercase">Messages</th>
-              <th className="px-4 py-3 text-right text-[10px] font-semibold text-jarvis-text-muted uppercase">Updated</th>
+            <tr className="border-b border-black/[0.08]">
+              <th className="px-4 py-3 text-left text-[10px] font-semibold text-[#9B9B9B] uppercase w-8"></th>
+              <th className="px-4 py-3 text-left text-[10px] font-semibold text-[#9B9B9B] uppercase">Title</th>
+              <th className="px-4 py-3 text-left text-[10px] font-semibold text-[#9B9B9B] uppercase">User</th>
+              <th className="px-4 py-3 text-center text-[10px] font-semibold text-[#9B9B9B] uppercase">Messages</th>
+              <th className="px-4 py-3 text-right text-[10px] font-semibold text-[#9B9B9B] uppercase">Updated</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={5} className="text-center py-12"><Loader2 className="w-5 h-5 animate-spin text-jarvis-text-muted mx-auto" /></td></tr>
+              <tr><td colSpan={5} className="text-center py-12"><Loader2 className="w-5 h-5 animate-spin text-[#9B9B9B] mx-auto" /></td></tr>
             ) : data.conversations?.map((c: any) => (
               <tr key={c.id} className="border-b border-white/[0.03] hover:bg-white/[0.02] transition-colors">
                 <td className="px-4 py-3">
@@ -85,21 +85,21 @@ export default function ConversationsPage() {
                     className="rounded border-white/20" />
                 </td>
                 <td className="px-4 py-3">
-                  <p className="text-xs font-medium text-jarvis-text-primary truncate max-w-xs">{c.title || "Untitled"}</p>
+                  <p className="text-xs font-medium text-[#1A1A1A] truncate max-w-xs">{c.title || "Untitled"}</p>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
-                    <div className="w-6 h-6 rounded-full bg-white/[0.06] flex items-center justify-center">
-                      <User className="w-3 h-3 text-jarvis-text-muted" />
+                    <div className="w-6 h-6 rounded-full bg-black/[0.05] flex items-center justify-center">
+                      <User className="w-3 h-3 text-[#9B9B9B]" />
                     </div>
-                    <span className="text-[11px] text-jarvis-text-secondary">{c.user?.name || c.user?.email || "—"}</span>
+                    <span className="text-[11px] text-[#6B6B6B]">{c.user?.name || c.user?.email || "—"}</span>
                   </div>
                 </td>
                 <td className="px-4 py-3 text-center">
-                  <span className="text-[11px] text-jarvis-text-muted">{c._count?.messages || 0}</span>
+                  <span className="text-[11px] text-[#9B9B9B]">{c._count?.messages || 0}</span>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <span className="text-[10px] text-jarvis-text-muted">{timeAgo(c.updatedAt)}</span>
+                  <span className="text-[10px] text-[#9B9B9B]">{timeAgo(c.updatedAt)}</span>
                 </td>
               </tr>
             ))}
@@ -110,12 +110,12 @@ export default function ConversationsPage() {
       {/* Pagination */}
       {data.pages > 1 && (
         <div className="flex items-center justify-center gap-2">
-          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="p-2 rounded-lg hover:bg-white/[0.04] disabled:opacity-30">
-            <ChevronLeft className="w-4 h-4 text-jarvis-text-muted" />
+          <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="p-2 rounded-lg hover:bg-black/[0.04] disabled:opacity-30">
+            <ChevronLeft className="w-4 h-4 text-[#9B9B9B]" />
           </button>
-          <span className="text-xs text-jarvis-text-muted">Page {page} of {data.pages}</span>
-          <button onClick={() => setPage(p => Math.min(data.pages, p + 1))} disabled={page === data.pages} className="p-2 rounded-lg hover:bg-white/[0.04] disabled:opacity-30">
-            <ChevronRight className="w-4 h-4 text-jarvis-text-muted" />
+          <span className="text-xs text-[#9B9B9B]">Page {page} of {data.pages}</span>
+          <button onClick={() => setPage(p => Math.min(data.pages, p + 1))} disabled={page === data.pages} className="p-2 rounded-lg hover:bg-black/[0.04] disabled:opacity-30">
+            <ChevronRight className="w-4 h-4 text-[#9B9B9B]" />
           </button>
         </div>
       )}

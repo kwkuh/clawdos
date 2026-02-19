@@ -4,9 +4,9 @@ import { Activity, MessageSquare, UserPlus, DollarSign, RefreshCw, Clock, Search
 import { cn } from "@/lib/utils";
 
 const typeConfig: Record<string, { icon: any; color: string; bg: string }> = {
-  message: { icon: MessageSquare, color: "text-blue-400", bg: "bg-blue-500/10" },
-  signup: { icon: UserPlus, color: "text-emerald-400", bg: "bg-emerald-500/10" },
-  credit: { icon: DollarSign, color: "text-amber-400", bg: "bg-amber-500/10" },
+  message: { icon: MessageSquare, color: "text-blue-600", bg: "bg-blue-50" },
+  signup: { icon: UserPlus, color: "text-emerald-600", bg: "bg-emerald-50" },
+  credit: { icon: DollarSign, color: "text-amber-600", bg: "bg-amber-50" },
 };
 
 function timeAgo(d: string) {
@@ -48,18 +48,18 @@ export default function LiveActivityPage() {
             <Activity className="w-5 h-5 text-jarvis-accent" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">Live Activity</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Real-time platform activity feed</p>
+            <h1 className="text-xl font-bold text-[#1A1A1A] tracking-tight">Live Activity</h1>
+            <p className="text-body-sm text-[#9B9B9B]">Real-time platform activity feed</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setAutoRefresh(!autoRefresh)}
-            className={cn("px-3 py-1.5 rounded-lg text-[11px] font-medium border", autoRefresh ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400" : "border-white/[0.06] text-jarvis-text-muted")}>
+            className={cn("px-3 py-1.5 rounded-lg text-[11px] font-medium border", autoRefresh ? "border-emerald-200 bg-emerald-50 text-emerald-600" : "border-black/[0.08] text-[#9B9B9B]")}>
             {autoRefresh && <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1.5" />}
             {autoRefresh ? "Live" : "Paused"}
           </button>
-          <button onClick={fetchActivity} className="p-2 rounded-lg hover:bg-white/[0.04]">
-            <RefreshCw className={cn("w-4 h-4 text-jarvis-text-muted", loading && "animate-spin")} />
+          <button onClick={fetchActivity} className="p-2 rounded-lg hover:bg-black/[0.04]">
+            <RefreshCw className={cn("w-4 h-4 text-[#9B9B9B]", loading && "animate-spin")} />
           </button>
         </div>
       </div>
@@ -69,7 +69,7 @@ export default function LiveActivityPage() {
         {["all", "message", "signup", "credit"].map(f => (
           <button key={f} onClick={() => setFilter(f)}
             className={cn("px-3 py-1.5 rounded-lg text-[11px] font-medium capitalize",
-              filter === f ? "bg-jarvis-accent/10 text-jarvis-accent" : "text-jarvis-text-muted hover:bg-white/[0.04]")}>
+              filter === f ? "bg-[#E23D28]/[0.06] text-jarvis-accent" : "text-[#9B9B9B] hover:bg-black/[0.04]")}>
             {f}
           </button>
         ))}
@@ -78,9 +78,9 @@ export default function LiveActivityPage() {
       {/* Feed */}
       <div className="space-y-1">
         {loading ? (
-          <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-jarvis-text-muted" /></div>
+          <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-[#9B9B9B]" /></div>
         ) : filtered.length === 0 ? (
-          <p className="text-center py-20 text-jarvis-text-muted text-sm">No activity yet</p>
+          <p className="text-center py-20 text-[#9B9B9B] text-sm">No activity yet</p>
         ) : filtered.map((item, i) => {
           const cfg = typeConfig[item.type] || typeConfig.message;
           const Icon = cfg.icon;
@@ -91,12 +91,12 @@ export default function LiveActivityPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-semibold text-jarvis-text-primary">{item.user || "Unknown"}</span>
-                  <span className="text-[10px] text-jarvis-text-muted">{item.detail}</span>
+                  <span className="text-[11px] font-semibold text-[#1A1A1A]">{item.user || "Unknown"}</span>
+                  <span className="text-[10px] text-[#9B9B9B]">{item.detail}</span>
                 </div>
-                {item.extra && <p className="text-[10px] text-jarvis-text-muted/60 mt-0.5 truncate">{item.extra}</p>}
+                {item.extra && <p className="text-[10px] text-[#9B9B9B]/60 mt-0.5 truncate">{item.extra}</p>}
               </div>
-              <span className="text-[10px] text-jarvis-text-muted/50 flex-shrink-0">{timeAgo(item.time)}</span>
+              <span className="text-[10px] text-[#9B9B9B]/50 flex-shrink-0">{timeAgo(item.time)}</span>
             </div>
           );
         })}

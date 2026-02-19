@@ -20,10 +20,10 @@ const API_TYPES = [
   { value: "custom", label: "Custom" },
 ];
 const TIERS = ["light", "standard", "premium"];
-function tierColor(t: string) { return t === "light" ? "text-emerald-400" : t === "standard" ? "text-blue-400" : "text-amber-400"; }
-function tierBg(t: string) { return t === "light" ? "bg-emerald-500/10 text-emerald-400" : t === "standard" ? "bg-blue-500/10 text-blue-400" : "bg-amber-500/10 text-amber-400"; }
+function tierColor(t: string) { return t === "light" ? "text-emerald-600" : t === "standard" ? "text-blue-600" : "text-amber-600"; }
+function tierBg(t: string) { return t === "light" ? "bg-emerald-50 text-emerald-600" : t === "standard" ? "bg-blue-50 text-blue-600" : "bg-amber-50 text-amber-600"; }
 function marginPct(cost: number, price: number) { return price > 0 ? ((price - cost) / price * 100) : 0; }
-function marginColor(m: number) { return m >= 60 ? "text-emerald-400" : m >= 40 ? "text-amber-400" : "text-red-400"; }
+function marginColor(m: number) { return m >= 60 ? "text-emerald-600" : m >= 40 ? "text-amber-600" : "text-red-600"; }
 
 export default function ModelsPage() {
   const [providers, setProviders] = useState<Provider[]>([]);
@@ -124,7 +124,7 @@ export default function ModelsPage() {
     setSyncing(false);
   };
 
-  if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-jarvis-text-muted" /></div>;
+  if (loading) return <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 animate-spin text-[#9B9B9B]" /></div>;
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
@@ -134,8 +134,8 @@ export default function ModelsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-jarvis-text-primary">Models & Routing</h1>
-          <p className="text-body-sm text-jarvis-text-muted mt-1">Configure LLM providers, models, and routing chain.</p>
+          <h1 className="text-xl font-semibold text-[#1A1A1A]">Models & Routing</h1>
+          <p className="text-body-sm text-[#9B9B9B] mt-1">Configure LLM providers, models, and routing chain.</p>
         </div>
         <button onClick={syncToOpenClaw} disabled={syncing}
           className="flex items-center gap-2 px-4 py-2 rounded-lg bg-jarvis-accent text-white text-body-sm font-medium hover:bg-jarvis-accent/90 disabled:opacity-50">
@@ -150,43 +150,43 @@ export default function ModelsPage() {
         const primaryRule = routing.find(r => r.isPrimary);
 
         return (
-          <div key={p.id} className="bg-white/[0.02] border border-white/[0.06] rounded-2xl overflow-hidden">
+          <div key={p.id} className="bg-white/[0.02] border border-black/[0.08] rounded-2xl overflow-hidden">
             {/* Provider Header */}
-            <div className="px-6 py-4 border-b border-white/[0.06]">
+            <div className="px-6 py-4 border-b border-black/[0.08]">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <Server className="w-5 h-5 text-jarvis-accent" />
-                  <h2 className="text-lg font-semibold text-jarvis-text-primary">{p.displayName}</h2>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.04] text-jarvis-text-muted font-mono">{p.apiType}</span>
+                  <h2 className="text-lg font-semibold text-[#1A1A1A]">{p.displayName}</h2>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-black/[0.04] text-[#9B9B9B] font-mono">{p.apiType}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button onClick={() => deleteProvider(p.id)} className="p-1.5 rounded-lg hover:bg-red-500/10 text-jarvis-text-muted hover:text-red-400"><Trash2 className="w-4 h-4" /></button>
+                  <button onClick={() => deleteProvider(p.id)} className="p-1.5 rounded-lg hover:bg-red-50 text-[#9B9B9B] hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
                 </div>
               </div>
 
               <div className="space-y-3">
                 {/* Base URL */}
                 <div>
-                  <label className="text-micro text-jarvis-text-muted block mb-1">Endpoint URL</label>
+                  <label className="text-micro text-[#9B9B9B] block mb-1">Endpoint URL</label>
                   <input defaultValue={p.baseUrl}
                     onBlur={e => { if (e.target.value !== p.baseUrl) updateProvider(p, { baseUrl: e.target.value }); }}
-                    className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2.5 text-body-sm text-jarvis-text-primary font-mono focus:outline-none focus:border-jarvis-accent/50" />
+                    className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-jarvis-accent/50" />
                 </div>
 
                 {/* API Key */}
                 <div>
-                  <label className="text-micro text-jarvis-text-muted block mb-1">
+                  <label className="text-micro text-[#9B9B9B] block mb-1">
                     API Secret Key
-                    {p.apiKey && <span className="text-emerald-400 ml-2">(configured)</span>}
+                    {p.apiKey && <span className="text-emerald-600 ml-2">(configured)</span>}
                   </label>
                   <div className="flex gap-2">
                     <div className="flex-1 relative">
                       <input type={showKey[p.id] ? "text" : "password"}
                         defaultValue={p.apiKey || ""} placeholder="sk-..."
                         onBlur={e => { if (e.target.value && e.target.value !== p.apiKey) updateProvider(p, { apiKey: e.target.value }); }}
-                        className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2.5 text-body-sm text-jarvis-text-primary font-mono focus:outline-none focus:border-jarvis-accent/50 pr-10" />
+                        className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-jarvis-accent/50 pr-10" />
                       <button onClick={() => setShowKey(k => ({ ...k, [p.id]: !k[p.id] }))}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-jarvis-text-muted hover:text-jarvis-text-secondary">
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#9B9B9B] hover:text-[#6B6B6B]">
                         {showKey[p.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
                     </div>
@@ -195,13 +195,13 @@ export default function ModelsPage() {
 
                 {/* API Type */}
                 <div>
-                  <label className="text-micro text-jarvis-text-muted block mb-1">API Type</label>
+                  <label className="text-micro text-[#9B9B9B] block mb-1">API Type</label>
                   <select defaultValue={p.apiType}
                     onChange={e => updateProvider(p, { apiType: e.target.value })}
-                    className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2.5 text-body-sm text-jarvis-text-primary focus:outline-none focus:border-jarvis-accent/50">
+                    className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] focus:outline-none focus:border-jarvis-accent/50">
                     {API_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                   </select>
-                  <p className="text-[10px] text-jarvis-text-muted mt-1">OpenAI Compatible works with OpenRouter, Together, Groq, vLLM, Ollama, etc.</p>
+                  <p className="text-[10px] text-[#9B9B9B] mt-1">OpenAI Compatible works with OpenRouter, Together, Groq, vLLM, Ollama, etc.</p>
                 </div>
               </div>
             </div>
@@ -209,9 +209,9 @@ export default function ModelsPage() {
             {/* Models under this provider */}
             <div className="px-6 py-4">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-body-sm font-medium text-jarvis-text-secondary">Models</h3>
+                <h3 className="text-body-sm font-medium text-[#6B6B6B]">Models</h3>
                 <button onClick={() => { setAddModelTo(p.id); setShowAddModel(true); }}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.04] text-micro text-jarvis-text-muted hover:bg-white/[0.08] hover:text-jarvis-text-secondary">
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/[0.04] text-micro text-[#9B9B9B] hover:bg-black/[0.05] hover:text-[#6B6B6B]">
                   <Plus className="w-3 h-3" /> Add Model
                 </button>
               </div>
@@ -223,44 +223,44 @@ export default function ModelsPage() {
                   const isPrimary = primaryRule?.modelId === m.id;
                   return (
                     <div key={m.id} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl border transition-all",
-                      isPrimary ? "border-jarvis-accent/30 bg-jarvis-accent/[0.04]" : "border-white/[0.04] bg-white/[0.01] hover:bg-white/[0.03]",
+                      isPrimary ? "border-jarvis-accent/30 bg-jarvis-accent/[0.04]" : "border-white/[0.04] bg-white/[0.01] hover:bg-black/[0.03]",
                       !m.isActive && "opacity-40"
                     )}>
                       {/* Model info */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-body-sm font-medium text-jarvis-text-primary">{m.displayName}</span>
+                          <span className="text-body-sm font-medium text-[#1A1A1A]">{m.displayName}</span>
                           <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full font-medium", tierBg(m.tier))}>{m.tier}</span>
-                          {isPrimary && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-jarvis-accent/10 text-jarvis-accent font-medium">PRIMARY</span>}
-                          {inRouting && !isPrimary && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/[0.04] text-jarvis-text-muted font-medium">FALLBACK</span>}
+                          {isPrimary && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#E23D28]/[0.06] text-jarvis-accent font-medium">PRIMARY</span>}
+                          {inRouting && !isPrimary && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-black/[0.04] text-[#9B9B9B] font-medium">FALLBACK</span>}
                         </div>
-                        <div className="text-[11px] text-jarvis-text-muted font-mono mt-0.5">{m.modelId}</div>
-                        <div className="flex items-center gap-3 mt-1 text-[10px] text-jarvis-text-muted">
+                        <div className="text-[11px] text-[#9B9B9B] font-mono mt-0.5">{m.modelId}</div>
+                        <div className="flex items-center gap-3 mt-1 text-[10px] text-[#9B9B9B]">
                           <span>Cost: ${m.costInput}/{m.costOutput}</span>
-                          <span>Price: <span className="text-jarvis-text-secondary">${m.priceInput}/{m.priceOutput}</span></span>
+                          <span>Price: <span className="text-[#6B6B6B]">${m.priceInput}/{m.priceOutput}</span></span>
                           <span className={marginColor(outM)}>Margin: {outM.toFixed(0)}%</span>
                           <span>{(m.contextWindow / 1000).toFixed(0)}K ctx</span>
                           <span>{(m.maxTokens / 1000).toFixed(0)}K max</span>
-                          {m.reasoning && <Brain className="w-3 h-3 text-purple-400" />}
-                          {m.vision && <ImageIcon className="w-3 h-3 text-blue-400" />}
-                          {m.tools && <Wrench className="w-3 h-3 text-amber-400" />}
+                          {m.reasoning && <Brain className="w-3 h-3 text-purple-600" />}
+                          {m.vision && <ImageIcon className="w-3 h-3 text-blue-600" />}
+                          {m.tools && <Wrench className="w-3 h-3 text-amber-600" />}
                         </div>
                       </div>
 
                       {/* Actions */}
                       <div className="flex items-center gap-1 flex-shrink-0">
-                        {!inRouting && <button onClick={() => addToRouting(m.id)} title="Add to routing" className="px-2 py-1 rounded-lg text-[10px] bg-jarvis-accent/10 text-jarvis-accent hover:bg-jarvis-accent/20">Route</button>}
-                        {inRouting && !isPrimary && <button onClick={() => setAsPrimary(m.id)} className="px-2 py-1 rounded-lg text-[10px] bg-jarvis-accent/10 text-jarvis-accent hover:bg-jarvis-accent/20">Set Primary</button>}
-                        {inRouting && <button onClick={() => removeFromRouting(m.id)} title="Remove from routing" className="p-1 rounded-lg hover:bg-white/[0.06] text-jarvis-text-muted"><X className="w-3 h-3" /></button>}
-                        <button onClick={() => toggleModel(m)} className="p-1 rounded-lg hover:bg-white/[0.06]">
-                          {m.isActive ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeOff className="w-3.5 h-3.5 text-red-400" />}
+                        {!inRouting && <button onClick={() => addToRouting(m.id)} title="Add to routing" className="px-2 py-1 rounded-lg text-[10px] bg-[#E23D28]/[0.06] text-jarvis-accent hover:bg-[#E23D28]/[0.1]">Route</button>}
+                        {inRouting && !isPrimary && <button onClick={() => setAsPrimary(m.id)} className="px-2 py-1 rounded-lg text-[10px] bg-[#E23D28]/[0.06] text-jarvis-accent hover:bg-[#E23D28]/[0.1]">Set Primary</button>}
+                        {inRouting && <button onClick={() => removeFromRouting(m.id)} title="Remove from routing" className="p-1 rounded-lg hover:bg-black/[0.05] text-[#9B9B9B]"><X className="w-3 h-3" /></button>}
+                        <button onClick={() => toggleModel(m)} className="p-1 rounded-lg hover:bg-black/[0.05]">
+                          {m.isActive ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-red-600" />}
                         </button>
-                        <button onClick={() => deleteModel(m.id)} className="p-1 rounded-lg hover:bg-red-500/10 text-jarvis-text-muted hover:text-red-400"><Trash2 className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => deleteModel(m.id)} className="p-1 rounded-lg hover:bg-red-50 text-[#9B9B9B] hover:text-red-600"><Trash2 className="w-3.5 h-3.5" /></button>
                       </div>
                     </div>
                   );
                 })}
-                {pModels.length === 0 && <p className="text-micro text-jarvis-text-muted text-center py-4">No models yet. Add one above.</p>}
+                {pModels.length === 0 && <p className="text-micro text-[#9B9B9B] text-center py-4">No models yet. Add one above.</p>}
               </div>
             </div>
           </div>
@@ -269,16 +269,16 @@ export default function ModelsPage() {
 
       {/* ====== SECTION 2: Routing Chain ====== */}
       {routing.length > 0 && (
-        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl px-6 py-4">
-          <h2 className="text-body-sm font-medium text-jarvis-text-secondary mb-3">Routing Priority</h2>
+        <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl px-6 py-4">
+          <h2 className="text-body-sm font-medium text-[#6B6B6B] mb-3">Routing Priority</h2>
           <div className="space-y-1.5">
             {routing.map((r, i) => (
               <div key={r.id} className="flex items-center gap-3 px-3 py-2 rounded-lg bg-white/[0.01]">
-                <span className="w-6 h-6 rounded-md bg-white/[0.06] flex items-center justify-center text-micro font-bold text-jarvis-text-muted">{i + 1}</span>
-                <span className="text-body-sm text-jarvis-text-primary font-medium">{r.displayName}</span>
+                <span className="w-6 h-6 rounded-md bg-black/[0.05] flex items-center justify-center text-micro font-bold text-[#9B9B9B]">{i + 1}</span>
+                <span className="text-body-sm text-[#1A1A1A] font-medium">{r.displayName}</span>
                 <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full font-medium", tierBg(r.tier))}>{r.tier}</span>
                 {r.isPrimary && <Zap className="w-3.5 h-3.5 text-jarvis-accent" />}
-                <span className="text-micro text-jarvis-text-muted ml-auto">{r.providerName}</span>
+                <span className="text-micro text-[#9B9B9B] ml-auto">{r.providerName}</span>
               </div>
             ))}
           </div>
@@ -288,41 +288,41 @@ export default function ModelsPage() {
       {/* ====== Add Provider Button ====== */}
       {!showAddProvider ? (
         <button onClick={() => setShowAddProvider(true)}
-          className="w-full py-3 rounded-2xl border border-dashed border-white/[0.08] text-body-sm text-jarvis-text-muted hover:border-jarvis-accent/30 hover:text-jarvis-accent transition-all flex items-center justify-center gap-2">
+          className="w-full py-3 rounded-2xl border border-dashed border-black/[0.08] text-body-sm text-[#9B9B9B] hover:border-jarvis-accent/30 hover:text-jarvis-accent transition-all flex items-center justify-center gap-2">
           <Plus className="w-4 h-4" /> Add Another Provider
         </button>
       ) : (
-        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl px-6 py-4 space-y-3">
+        <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl px-6 py-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-body-sm font-medium text-jarvis-text-secondary">New Provider</h2>
-            <button onClick={() => setShowAddProvider(false)} className="text-jarvis-text-muted hover:text-jarvis-text-secondary"><X className="w-4 h-4" /></button>
+            <h2 className="text-body-sm font-medium text-[#6B6B6B]">New Provider</h2>
+            <button onClick={() => setShowAddProvider(false)} className="text-[#9B9B9B] hover:text-[#6B6B6B]"><X className="w-4 h-4" /></button>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-micro text-jarvis-text-muted block mb-1">Name (slug)</label>
+              <label className="text-micro text-[#9B9B9B] block mb-1">Name (slug)</label>
               <input value={newProv.name} onChange={e => setNewProv(p => ({ ...p, name: e.target.value }))} placeholder="openai"
-                className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2.5 text-body-sm text-jarvis-text-primary font-mono focus:outline-none focus:border-jarvis-accent/50" />
+                className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-jarvis-accent/50" />
             </div>
             <div>
-              <label className="text-micro text-jarvis-text-muted block mb-1">Display Name</label>
+              <label className="text-micro text-[#9B9B9B] block mb-1">Display Name</label>
               <input value={newProv.displayName} onChange={e => setNewProv(p => ({ ...p, displayName: e.target.value }))} placeholder="OpenAI"
-                className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2.5 text-body-sm text-jarvis-text-primary focus:outline-none focus:border-jarvis-accent/50" />
+                className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] focus:outline-none focus:border-jarvis-accent/50" />
             </div>
           </div>
           <div>
-            <label className="text-micro text-jarvis-text-muted block mb-1">Base URL</label>
+            <label className="text-micro text-[#9B9B9B] block mb-1">Base URL</label>
             <input value={newProv.baseUrl} onChange={e => setNewProv(p => ({ ...p, baseUrl: e.target.value }))} placeholder="https://api.openai.com/v1"
-              className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2.5 text-body-sm text-jarvis-text-primary font-mono focus:outline-none focus:border-jarvis-accent/50" />
+              className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-jarvis-accent/50" />
           </div>
           <div>
-            <label className="text-micro text-jarvis-text-muted block mb-1">API Key</label>
+            <label className="text-micro text-[#9B9B9B] block mb-1">API Key</label>
             <input type="password" value={newProv.apiKey} onChange={e => setNewProv(p => ({ ...p, apiKey: e.target.value }))} placeholder="sk-..."
-              className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2.5 text-body-sm text-jarvis-text-primary font-mono focus:outline-none focus:border-jarvis-accent/50" />
+              className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-jarvis-accent/50" />
           </div>
           <div>
-            <label className="text-micro text-jarvis-text-muted block mb-1">API Type</label>
+            <label className="text-micro text-[#9B9B9B] block mb-1">API Type</label>
             <select value={newProv.apiType} onChange={e => setNewProv(p => ({ ...p, apiType: e.target.value }))}
-              className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2.5 text-body-sm text-jarvis-text-primary focus:outline-none focus:border-jarvis-accent/50">
+              className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] focus:outline-none focus:border-jarvis-accent/50">
               {API_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
           </div>
@@ -336,28 +336,28 @@ export default function ModelsPage() {
       {/* ====== Add Model Modal ====== */}
       {showAddModel && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" onClick={() => setShowAddModel(false)}>
-          <div className="bg-[#0a0a0a] border border-white/[0.08] rounded-2xl p-6 w-full max-w-lg space-y-4 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <h2 className="text-lg font-semibold text-jarvis-text-primary">Add Model</h2>
+          <div className="bg-[#F7F7F8] border border-black/[0.08] rounded-2xl p-6 w-full max-w-lg space-y-4 max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <h2 className="text-lg font-semibold text-[#1A1A1A]">Add Model</h2>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-micro text-jarvis-text-muted block mb-1">Model ID</label>
+                <label className="text-micro text-[#9B9B9B] block mb-1">Model ID</label>
                 <input value={newModel.modelId} onChange={e => setNewModel(m => ({ ...m, modelId: e.target.value }))} placeholder="gpt-4o"
-                  className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2 text-body-sm text-jarvis-text-primary font-mono focus:outline-none" />
+                  className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2 text-body-sm text-[#1A1A1A] font-mono focus:outline-none" />
               </div>
               <div>
-                <label className="text-micro text-jarvis-text-muted block mb-1">Display Name</label>
+                <label className="text-micro text-[#9B9B9B] block mb-1">Display Name</label>
                 <input value={newModel.displayName} onChange={e => setNewModel(m => ({ ...m, displayName: e.target.value }))} placeholder="GPT-4o"
-                  className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2 text-body-sm text-jarvis-text-primary focus:outline-none" />
+                  className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2 text-body-sm text-[#1A1A1A] focus:outline-none" />
               </div>
             </div>
 
             <div className="flex items-center gap-3">
-              <label className="text-micro text-jarvis-text-muted">Tier</label>
+              <label className="text-micro text-[#9B9B9B]">Tier</label>
               <div className="flex gap-1">
                 {TIERS.map(t => (
                   <button key={t} onClick={() => setNewModel(m => ({ ...m, tier: t }))}
-                    className={cn("px-2.5 py-1 rounded text-micro font-medium", newModel.tier === t ? tierBg(t) : "bg-white/[0.04] text-jarvis-text-muted hover:bg-white/[0.08]")}>
+                    className={cn("px-2.5 py-1 rounded text-micro font-medium", newModel.tier === t ? tierBg(t) : "bg-black/[0.04] text-[#9B9B9B] hover:bg-black/[0.05]")}>
                     {t}
                   </button>
                 ))}
@@ -365,44 +365,44 @@ export default function ModelsPage() {
             </div>
 
             {/* Pricing */}
-            <div className="border border-white/[0.06] rounded-lg p-3 space-y-2">
+            <div className="border border-black/[0.08] rounded-lg p-3 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-micro text-jarvis-text-muted">Pricing (per 1M tokens)</span>
-                <label className="flex items-center gap-1.5 text-micro text-jarvis-text-muted cursor-pointer">
+                <span className="text-micro text-[#9B9B9B]">Pricing (per 1M tokens)</span>
+                <label className="flex items-center gap-1.5 text-micro text-[#9B9B9B] cursor-pointer">
                   <input type="checkbox" checked={autoMarkup} onChange={e => setAutoMarkup(e.target.checked)} className="rounded" />
                   Auto markup (2.5-3×)
                 </label>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[10px] text-jarvis-text-muted">Cost Input</label>
-                  <div className="flex items-center gap-1"><span className="text-jarvis-text-muted text-micro">$</span>
+                  <label className="text-[10px] text-[#9B9B9B]">Cost Input</label>
+                  <div className="flex items-center gap-1"><span className="text-[#9B9B9B] text-micro">$</span>
                     <input type="number" step="0.01" value={newModel.costInput} onChange={e => setNewModel(m => ({ ...m, costInput: Number(e.target.value) }))}
-                      className="w-full bg-white/[0.04] rounded px-2 py-1.5 text-micro text-jarvis-text-primary focus:outline-none" />
+                      className="w-full bg-black/[0.04] rounded px-2 py-1.5 text-micro text-[#1A1A1A] focus:outline-none" />
                   </div>
                 </div>
                 <div>
-                  <label className="text-[10px] text-jarvis-text-muted">Cost Output</label>
-                  <div className="flex items-center gap-1"><span className="text-jarvis-text-muted text-micro">$</span>
+                  <label className="text-[10px] text-[#9B9B9B]">Cost Output</label>
+                  <div className="flex items-center gap-1"><span className="text-[#9B9B9B] text-micro">$</span>
                     <input type="number" step="0.01" value={newModel.costOutput} onChange={e => setNewModel(m => ({ ...m, costOutput: Number(e.target.value) }))}
-                      className="w-full bg-white/[0.04] rounded px-2 py-1.5 text-micro text-jarvis-text-primary focus:outline-none" />
+                      className="w-full bg-black/[0.04] rounded px-2 py-1.5 text-micro text-[#1A1A1A] focus:outline-none" />
                   </div>
                 </div>
               </div>
               {!autoMarkup && (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] text-jarvis-text-muted">Price Input (user pays)</label>
-                    <div className="flex items-center gap-1"><span className="text-jarvis-text-muted text-micro">$</span>
+                    <label className="text-[10px] text-[#9B9B9B]">Price Input (user pays)</label>
+                    <div className="flex items-center gap-1"><span className="text-[#9B9B9B] text-micro">$</span>
                       <input type="number" step="0.01" value={newModel.priceInput} onChange={e => setNewModel(m => ({ ...m, priceInput: Number(e.target.value) }))}
-                        className="w-full bg-white/[0.04] rounded px-2 py-1.5 text-micro text-jarvis-text-primary focus:outline-none" />
+                        className="w-full bg-black/[0.04] rounded px-2 py-1.5 text-micro text-[#1A1A1A] focus:outline-none" />
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] text-jarvis-text-muted">Price Output (user pays)</label>
-                    <div className="flex items-center gap-1"><span className="text-jarvis-text-muted text-micro">$</span>
+                    <label className="text-[10px] text-[#9B9B9B]">Price Output (user pays)</label>
+                    <div className="flex items-center gap-1"><span className="text-[#9B9B9B] text-micro">$</span>
                       <input type="number" step="0.01" value={newModel.priceOutput} onChange={e => setNewModel(m => ({ ...m, priceOutput: Number(e.target.value) }))}
-                        className="w-full bg-white/[0.04] rounded px-2 py-1.5 text-micro text-jarvis-text-primary focus:outline-none" />
+                        className="w-full bg-black/[0.04] rounded px-2 py-1.5 text-micro text-[#1A1A1A] focus:outline-none" />
                     </div>
                   </div>
                 </div>
@@ -411,20 +411,20 @@ export default function ModelsPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-micro text-jarvis-text-muted block mb-1">Max Context Tokens</label>
+                <label className="text-micro text-[#9B9B9B] block mb-1">Max Context Tokens</label>
                 <input type="number" value={newModel.contextWindow} onChange={e => setNewModel(m => ({ ...m, contextWindow: Number(e.target.value) }))}
-                  className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2 text-body-sm text-jarvis-text-primary focus:outline-none" />
+                  className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2 text-body-sm text-[#1A1A1A] focus:outline-none" />
               </div>
               <div>
-                <label className="text-micro text-jarvis-text-muted block mb-1">Max Response Tokens</label>
+                <label className="text-micro text-[#9B9B9B] block mb-1">Max Response Tokens</label>
                 <input type="number" value={newModel.maxTokens} onChange={e => setNewModel(m => ({ ...m, maxTokens: Number(e.target.value) }))}
-                  className="w-full bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2 text-body-sm text-jarvis-text-primary focus:outline-none" />
+                  className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2 text-body-sm text-[#1A1A1A] focus:outline-none" />
               </div>
             </div>
 
             <div className="flex gap-4">
               {[{ key: "reasoning", label: "Reasoning", icon: Brain }, { key: "vision", label: "Vision", icon: ImageIcon }, { key: "tools", label: "Tools", icon: Wrench }].map(({ key, label, icon: Icon }) => (
-                <label key={key} className="flex items-center gap-1.5 text-micro text-jarvis-text-secondary cursor-pointer">
+                <label key={key} className="flex items-center gap-1.5 text-micro text-[#6B6B6B] cursor-pointer">
                   <input type="checkbox" checked={(newModel as any)[key]} onChange={e => setNewModel(m => ({ ...m, [key]: e.target.checked }))} className="rounded" />
                   <Icon className="w-3 h-3" /> {label}
                 </label>
@@ -432,7 +432,7 @@ export default function ModelsPage() {
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
-              <button onClick={() => setShowAddModel(false)} className="px-4 py-2 rounded-lg text-body-sm text-jarvis-text-muted hover:bg-white/[0.04]">Cancel</button>
+              <button onClick={() => setShowAddModel(false)} className="px-4 py-2 rounded-lg text-body-sm text-[#9B9B9B] hover:bg-black/[0.04]">Cancel</button>
               <button onClick={addModel} className="px-4 py-2 rounded-lg bg-jarvis-accent text-white text-body-sm font-medium hover:bg-jarvis-accent/90">
                 <Save className="w-3.5 h-3.5 inline mr-1.5" /> Add Model
               </button>

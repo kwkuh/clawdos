@@ -154,15 +154,68 @@
   --admin-red: #FF3B30;
   --admin-purple: #AF52DE;
 
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-  background: var(--admin-bg);
-  color: var(--admin-text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif !important;
+  background: var(--admin-bg) !important;
+  color: #1A1A1A !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Force ALL text inside admin to be dark — override Tailwind dark-theme classes */
+.admin-light,
+.admin-light *,
+.admin-light p,
+.admin-light span,
+.admin-light div,
+.admin-light h1,
+.admin-light h2,
+.admin-light h3,
+.admin-light h4,
+.admin-light h5,
+.admin-light h6,
+.admin-light td,
+.admin-light th,
+.admin-light label,
+.admin-light a,
+.admin-light li,
+.admin-light button {
+  color: inherit;
+}
+
 .admin-light * {
   border-color: var(--admin-border);
+}
+
+/* Override Tailwind jarvis dark text classes */
+.admin-light .text-jarvis-text-primary,
+.admin-light .text-jarvis-text-secondary,
+.admin-light .text-jarvis-text-muted,
+.admin-light .text-white,
+.admin-light .text-white\/90,
+.admin-light .text-white\/80,
+.admin-light .text-white\/70,
+.admin-light .text-white\/60,
+.admin-light .text-white\/50 {
+  color: #1A1A1A !important;
+}
+
+/* Override dark backgrounds */
+.admin-light .bg-\[\#050707\],
+.admin-light .bg-\[\#050505\],
+.admin-light .bg-\[\#0a0a0a\],
+.admin-light .bg-jarvis-bg,
+.admin-light .bg-jarvis-surface,
+.admin-light .bg-jarvis-card,
+.admin-light .bg-jarvis-bg-secondary {
+  background: var(--admin-bg) !important;
+}
+
+/* Glass overrides */
+.admin-light .glass-strong,
+.admin-light .glass-hover {
+  background: var(--admin-card) !important;
+  border: 1px solid var(--admin-border) !important;
+  backdrop-filter: none !important;
 }
 
 .admin-light ::selection {

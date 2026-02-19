@@ -28,25 +28,25 @@ export default function IntegrationsPage() {
     },
     {
       name: "OpenClaw Engine", desc: "Agent runtime — handles AI model routing, tools, memory, and skills",
-      icon: Server, color: "text-emerald-400", bg: "bg-emerald-500/10",
+      icon: Server, color: "text-emerald-600", bg: "bg-emerald-50",
       connected: true, detail: "Running on ws://127.0.0.1:18789",
       configUrl: "/admin/system", actionLabel: "Monitor",
     },
     {
       name: "PostgreSQL", desc: "Primary database — users, conversations, messages, credits",
-      icon: Server, color: "text-blue-400", bg: "bg-blue-500/10",
+      icon: Server, color: "text-blue-600", bg: "bg-blue-50",
       connected: true, detail: system?.db?.size || "Connected",
       configUrl: "/admin/database", actionLabel: "Browse",
     },
     {
       name: "Stripe Payments", desc: "Payment processing for subscriptions and credit top-ups",
-      icon: CreditCard, color: "text-purple-400", bg: "bg-purple-500/10",
+      icon: CreditCard, color: "text-purple-600", bg: "bg-purple-50",
       connected: false, detail: "Not configured — needed for live billing",
       configUrl: "/admin/settings", actionLabel: "Setup",
     },
     {
       name: "GitHub CI/CD", desc: "Auto-deploy on push to main branch",
-      icon: Settings, color: "text-jarvis-text-muted", bg: "bg-white/[0.04]",
+      icon: Settings, color: "text-[#9B9B9B]", bg: "bg-black/[0.04]",
       connected: true, detail: "github.com/kwkuh/jarvis-md → deploy on push",
       configUrl: "https://github.com/kwkuh/jarvis-md/actions", actionLabel: "View Runs", external: true,
     },
@@ -59,33 +59,33 @@ export default function IntegrationsPage() {
           <Plug className="w-5 h-5 text-jarvis-accent" />
         </div>
         <div>
-          <h1 className="text-xl font-bold text-jarvis-text-primary">Integrations</h1>
-          <p className="text-body-sm text-jarvis-text-muted">Connected services and third-party integrations</p>
+          <h1 className="text-xl font-bold text-[#1A1A1A]">Integrations</h1>
+          <p className="text-body-sm text-[#9B9B9B]">Connected services and third-party integrations</p>
         </div>
       </div>
 
-      {loading ? <Loader2 className="w-6 h-6 animate-spin text-jarvis-text-muted mx-auto" /> : (
+      {loading ? <Loader2 className="w-6 h-6 animate-spin text-[#9B9B9B] mx-auto" /> : (
         <div className="space-y-3">
           {integrations.map(int => (
-            <div key={int.name} className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-5 hover:border-white/[0.1] transition-all">
+            <div key={int.name} className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-5 hover:border-black/[0.1] transition-all">
               <div className="flex items-center gap-4">
                 <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0", int.bg)}>
                   <int.icon className={cn("w-6 h-6", int.color)} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-0.5">
-                    <h3 className="text-sm font-semibold text-jarvis-text-primary">{int.name}</h3>
+                    <h3 className="text-sm font-semibold text-[#1A1A1A]">{int.name}</h3>
                     {int.connected ? (
-                      <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-0.5"><Check className="w-2.5 h-2.5" />Connected</span>
+                      <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-bold uppercase tracking-wider flex items-center gap-0.5"><Check className="w-2.5 h-2.5" />Connected</span>
                     ) : (
-                      <span className="text-[9px] px-2 py-0.5 rounded-full bg-white/[0.04] text-jarvis-text-muted/60 font-bold uppercase tracking-wider flex items-center gap-0.5"><X className="w-2.5 h-2.5" />Not Connected</span>
+                      <span className="text-[9px] px-2 py-0.5 rounded-full bg-black/[0.04] text-[#9B9B9B]/60 font-bold uppercase tracking-wider flex items-center gap-0.5"><X className="w-2.5 h-2.5" />Not Connected</span>
                     )}
                   </div>
-                  <p className="text-[10px] text-jarvis-text-muted">{int.desc}</p>
-                  <p className="text-[10px] text-jarvis-text-muted/50 mt-0.5 font-mono">{int.detail}</p>
+                  <p className="text-[10px] text-[#9B9B9B]">{int.desc}</p>
+                  <p className="text-[10px] text-[#9B9B9B]/50 mt-0.5 font-mono">{int.detail}</p>
                 </div>
                 <a href={int.configUrl} target={int.external ? "_blank" : undefined} rel={int.external ? "noopener noreferrer" : undefined}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.06] text-xs text-jarvis-text-primary font-medium transition-colors">
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-black/[0.04] hover:bg-black/[0.05] text-xs text-[#1A1A1A] font-medium transition-colors">
                   {int.actionLabel} {int.external && <ExternalLink className="w-3 h-3" />}
                 </a>
               </div>
