@@ -64,7 +64,7 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-jarvis-bg flex items-center justify-center relative overflow-hidden">
       {/* Ambient */}
       <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-[-20%] left-[10%] w-[600px] h-[600px] bg-jarvis-sea/40 rounded-full blur-[200px]" />
+        <div className="absolute top-[-20%] left-[10%] w-[600px] h-[600px] bg-jarvis-bg-secondary/40 rounded-full blur-[200px]" />
         <div className="absolute bottom-[-20%] right-[-5%] w-[500px] h-[500px] bg-jarvis-accent/[0.04] rounded-full blur-[160px]" />
       </div>
 

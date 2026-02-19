@@ -105,7 +105,7 @@ export default function GetStartedPage() {
 
   return (
     <div className="min-h-screen bg-jarvis-bg flex flex-col items-center justify-center relative overflow-hidden noise">
-      <div className="absolute top-[-30%] left-[-10%] w-[600px] h-[600px] bg-jarvis-sea/40 rounded-full blur-[200px]" />
+      <div className="absolute top-[-30%] left-[-10%] w-[600px] h-[600px] bg-white/40 rounded-full blur-[200px]" />
       <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-jarvis-accent/[0.04] rounded-full blur-[160px]" />
 
       <div className="w-full max-w-[520px] mx-auto px-6 relative z-10">

@@ -56,7 +56,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="flex h-screen bg-[#050707] overflow-hidden">
       <AdminSidebar />
-      <main className="flex-1 overflow-y-auto bg-gradient-to-br from-[#050707] via-[#060808] to-[#070909]">
+      <main className="flex-1 overflow-y-auto bg-gradient-to-br from-[#050707] via-[#0A1220] to-[#070909]">
         {/* Subtle ambient glow on content area */}
         <div className="relative min-h-full">
           <div className="absolute top-0 right-0 w-[600px] h-[400px] bg-jarvis-accent/[0.015] rounded-full blur-[120px] pointer-events-none" />

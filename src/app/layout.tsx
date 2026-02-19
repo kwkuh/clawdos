@@ -3,7 +3,7 @@ import "@/styles/globals.css";
 import { Providers } from "@/components/providers";
 
 export const viewport: Viewport = {
-  themeColor: "#060808",
+  themeColor: "#0A1220",
   width: "device-width",
   initialScale: 1,
 };
