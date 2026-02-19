@@ -1,0 +1,286 @@
+import WebSocket from "ws";
+import crypto, { randomUUID } from "crypto";
+import fs from "fs";
+import path from "path";
+
+const GATEWAY_URL = process.env.OPENCLAW_GATEWAY_URL || "ws://localhost:18789";
+const GATEWAY_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN || "";
+const PROTOCOL_VERSION = 3;
+const IDENTITY_PATH = "/tmp/jarvis-device-identity.json";
+
+const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
+
+function base64UrlEncode(buf: Buffer): string {
+  return buf.toString("base64").replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/g, "");
+}
+
+function derivePublicKeyRaw(publicKeyPem: string): Buffer {
+  const spki = crypto.createPublicKey(publicKeyPem).export({ type: "spki", format: "der" });
+  if (spki.length === ED25519_SPKI_PREFIX.length + 32 && spki.subarray(0, ED25519_SPKI_PREFIX.length).equals(ED25519_SPKI_PREFIX))
+    return spki.subarray(ED25519_SPKI_PREFIX.length);
+  return spki;
+}
+
+function fingerprintPublicKey(publicKeyPem: string): string {
+  return crypto.createHash("sha256").update(derivePublicKeyRaw(publicKeyPem)).digest("hex");
+}
+
+function publicKeyRawBase64Url(publicKeyPem: string): string {
+  return base64UrlEncode(derivePublicKeyRaw(publicKeyPem));
+}
+
+function signPayload(privateKeyPem: string, payload: string): string {
+  const key = crypto.createPrivateKey(privateKeyPem);
+  return base64UrlEncode(crypto.sign(null, Buffer.from(payload, "utf8"), key));
+}
+
+interface DeviceIdentity {
+  deviceId: string;
+  publicKeyPem: string;
+  privateKeyPem: string;
+}
+
+function loadOrCreateIdentity(): DeviceIdentity {
+  try {
+    if (fs.existsSync(IDENTITY_PATH)) {
+      return JSON.parse(fs.readFileSync(IDENTITY_PATH, "utf8"));
+    }
+  } catch {}
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
+  const publicKeyPem = publicKey.export({ type: "spki", format: "pem" }).toString();
+  const privateKeyPem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
+  const identity: DeviceIdentity = { deviceId: fingerprintPublicKey(publicKeyPem), publicKeyPem, privateKeyPem };
+  try { fs.writeFileSync(IDENTITY_PATH, JSON.stringify(identity)); } catch {}
+  return identity;
+}
+
+interface SendOptions {
+  sessionId?: string;
+  message: string;
+  model?: string;
+  onChunk: (chunk: string) => void;
+  onThinking?: (thought: string) => void;
+  onDone: () => void;
+  onError: (error: string) => void;
+}
+
+export class OpenClawClient {
+  private ws: WebSocket | null = null;
+  private connected = false;
+  private handshakeComplete = false;
+  private connectNonce: string | null = null;
+  private defaultSessionKey: string = "agent:main:main";
+  private identity: DeviceIdentity;
+  private pendingRequests = new Map<string, { resolve: (v: any) => void; reject: (e: Error) => void }>();
+  private eventHandlers = new Map<string, (evt: any) => void>();
+  private reconnectTimer: NodeJS.Timeout | null = null;
+  private connectPromise: Promise<void> | null = null;
+
+  constructor() {
+    this.identity = loadOrCreateIdentity();
+    console.log("[OpenClaw] Device ID:", this.identity.deviceId.slice(0, 16) + "...");
+  }
+
+  async ensureConnected(): Promise<void> {
+    if (this.handshakeComplete) return;
+    if (this.connectPromise) return this.connectPromise;
+    this.connectPromise = this._connect();
+    try { await this.connectPromise; } finally { this.connectPromise = null; }
+  }
+
+  private _connect(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      this.handshakeComplete = false;
+      this.connectNonce = null;
+      this.ws = new WebSocket(GATEWAY_URL, { headers: { Host: "127.0.0.1:18789" } });
+
+      const timeout = setTimeout(() => { reject(new Error("Connection timeout")); this.ws?.close(); }, 15000);
+
+      this.ws.on("open", () => { this.connected = true; });
+
+      this.ws.on("message", (data) => {
+        try {
+          const msg = JSON.parse(data.toString());
+
+          if (msg.type === "event") {
+            if (msg.event === "connect.challenge") {
+              this.connectNonce = msg.payload?.nonce || null;
+              this.sendConnectFrame();
+              return;
+            }
+            const handler = this.eventHandlers.get("active");
+            if (handler) handler(msg);
+            return;
+          }
+
+          if (msg.type === "res") {
+            if (!this.handshakeComplete) {
+              clearTimeout(timeout);
+              if (msg.ok) {
+                this.handshakeComplete = true;
+                this.defaultSessionKey = msg.payload?.snapshot?.sessionDefaults?.mainSessionKey || "agent:main:main";
+                console.log("[OpenClaw] Connected (protocol v" + msg.payload?.protocol + ", session: " + this.defaultSessionKey + ")");
+                resolve();
+              } else {
+                reject(new Error(msg.error?.message || "Connect rejected"));
+              }
+              return;
+            }
+            const pending = this.pendingRequests.get(msg.id);
+            if (pending) {
+              this.pendingRequests.delete(msg.id);
+              if (msg.ok) pending.resolve(msg.payload);
+              else pending.reject(new Error(msg.error?.message || "Request failed"));
+            }
+          }
+        } catch (e) {
+          console.error("[OpenClaw] Parse error:", e);
+        }
+      });
+
+      this.ws.on("close", (code, reason) => {
+        const was = this.handshakeComplete;
+        this.connected = false;
+        this.handshakeComplete = false;
+        console.log("[OpenClaw] Closed:", code, reason?.toString() || "");
+        clearTimeout(timeout);
+        if (!was) reject(new Error(`Closed: ${code}`));
+        this.flushPending(new Error("Connection closed"));
+        this.scheduleReconnect();
+      });
+
+      this.ws.on("error", (err) => {
+        clearTimeout(timeout);
+        if (!this.handshakeComplete) reject(err);
+      });
+    });
+  }
+
+  private sendConnectFrame() {
+    const role = "operator";
+    const scopes = ["operator.admin", "operator.write", "operator.read"];
+    const signedAtMs = Date.now();
+    const nonce = this.connectNonce ?? undefined;
+
+    const payload = [
+      "v2",
+      this.identity.deviceId,
+      "gateway-client",
+      "backend",
+      role,
+      scopes.join(","),
+      String(signedAtMs),
+      GATEWAY_TOKEN || "",
+      nonce ?? ""
+    ].join("|");
+
+    const signature = signPayload(this.identity.privateKeyPem, payload);
+
+    const frame = {
+      type: "req",
+      id: randomUUID(),
+      method: "connect",
+      params: {
+        minProtocol: PROTOCOL_VERSION,
+        maxProtocol: PROTOCOL_VERSION,
+        client: {
+          id: "gateway-client",
+          displayName: "Jarvis.md",
+          version: "0.1.0",
+          platform: process.platform,
+          mode: "backend",
+        },
+        caps: [],
+        auth: GATEWAY_TOKEN ? { token: GATEWAY_TOKEN } : undefined,
+        role,
+        scopes,
+        device: {
+          id: this.identity.deviceId,
+          publicKey: publicKeyRawBase64Url(this.identity.publicKeyPem),
+          signature,
+          signedAt: signedAtMs,
+          nonce,
+        },
+      },
+    };
+
+    this.send(frame);
+  }
+
+  private send(payload: object) {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) throw new Error("WS not open");
+    this.ws.send(JSON.stringify(payload));
+  }
+
+  private request(method: string, params: any): Promise<any> {
+    const id = randomUUID();
+    return new Promise((resolve, reject) => {
+      this.pendingRequests.set(id, { resolve, reject });
+      this.send({ type: "req", id, method, params });
+      setTimeout(() => { if (this.pendingRequests.has(id)) { this.pendingRequests.delete(id); reject(new Error(`Timeout: ${method}`)); } }, 120000);
+    });
+  }
+
+  private flushPending(err: Error) {
+    for (const [, p] of this.pendingRequests) p.reject(err);
+    this.pendingRequests.clear();
+  }
+
+  private scheduleReconnect() {
+    if (this.reconnectTimer) return;
+    this.reconnectTimer = setTimeout(async () => {
+      this.reconnectTimer = null;
+      try { await this.ensureConnected(); } catch { this.scheduleReconnect(); }
+    }, 5000);
+  }
+
+  async sendMessage(opts: SendOptions): Promise<void> {
+    await this.ensureConnected();
+
+    return new Promise<void>((resolveMsg, rejectMsg) => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; this.eventHandlers.delete("active"); } };
+
+      this.eventHandlers.set("active", (evt: any) => {
+        const p = evt.payload;
+        if (!p) return;
+
+        if (evt.event === "agent") {
+          const stream = p.stream;
+          const data = p.data;
+          if (!data) return;
+          if (stream === "assistant") {
+            if (data.delta) opts.onChunk(data.delta);
+            else if (data.text && !data.delta) opts.onChunk(data.text);
+          } else if (stream === "thinking") {
+            if (data.delta || data.text) opts.onThinking?.(data.delta || data.text);
+          } else if (stream === "lifecycle") {
+            if (data.phase === "end") { finish(); opts.onDone(); resolveMsg(); }
+            else if (data.phase === "error") { finish(); opts.onError(data.message || "Agent error"); rejectMsg(new Error(data.message)); }
+          }
+        } else if (evt.event === "chat") {
+          if (p.state === "final") { finish(); opts.onDone(); resolveMsg(); }
+          else if (p.state === "error") { finish(); opts.onError(p.error || "Chat error"); rejectMsg(new Error(p.error)); }
+        }
+      });
+
+      this.request("chat.send", {
+        sessionKey: opts.sessionId || this.defaultSessionKey || "agent:main:main",
+        message: opts.message,
+        idempotencyKey: randomUUID(),
+
+      }).catch((err: Error) => {
+        finish(); opts.onError(err.message); rejectMsg(err);
+      });
+    });
+  }
+
+  async getOrCreateSession(userId: string): Promise<string> { return `jarvis_${userId}`; }
+  async resetSession(sessionId: string): Promise<void> { await this.ensureConnected(); try { await this.request("sessions.reset", { session: sessionId }); } catch {} }
+  async getHistory(sessionId: string): Promise<any[]> { await this.ensureConnected(); try { const r = await this.request("chat.history", { session: sessionId }); return r?.messages || []; } catch { return []; } }
+  disconnect() { if (this.reconnectTimer) clearTimeout(this.reconnectTimer); this.ws?.close(); this.connected = false; this.handshakeComplete = false; }
+}
+
+let inst: OpenClawClient | null = null;
+export function getOpenClawClient(): OpenClawClient { if (!inst) inst = new OpenClawClient(); return inst; }
+

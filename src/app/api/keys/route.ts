@@ -1,0 +1,50 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { db } from "@/lib/db";
+import { encrypt, decrypt } from "@/lib/encryption";
+
+async function getUserId() {
+  const session = await getServerSession();
+  if (!session?.user?.email) return null;
+  const user = await db.user.findUnique({ where: { email: session.user.email } });
+  return user?.id || null;
+}
+
+export async function GET() {
+  const userId = await getUserId();
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const keys = await db.userApiKey.findMany({
+    where: { userId },
+    select: { id: true, provider: true, label: true, isActive: true, createdAt: true },
+  });
+
+  return NextResponse.json(keys);
+}
+
+export async function POST(req: NextRequest) {
+  const userId = await getUserId();
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { provider, apiKey, label } = await req.json();
+  if (!provider || !apiKey) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
+
+  const encryptedKey = encrypt(apiKey);
+  const result = await db.userApiKey.upsert({
+    where: { userId_provider: { userId, provider } },
+    create: { userId, provider, encryptedKey, label },
+    update: { encryptedKey, label, isActive: true },
+  });
+
+  return NextResponse.json({ id: result.id, provider, label });
+}
+
+export async function DELETE(req: NextRequest) {
+  const userId = await getUserId();
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { id } = await req.json();
+  await db.userApiKey.deleteMany({ where: { id, userId } });
+  return NextResponse.json({ deleted: true });
+}
+

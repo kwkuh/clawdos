@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+.gitignore
+docker-compose.yml
+nginx
+*.md
+.env.example
