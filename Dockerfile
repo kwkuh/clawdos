@@ -1,9 +1,9 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 RUN apk add --no-cache openssl docker-cli
-COPY package.json ./
+COPY package.json package-lock.json ./
 COPY prisma ./prisma/
-RUN npm install --legacy-peer-deps
+RUN npm ci --legacy-peer-deps
 
 FROM node:22-alpine AS builder
 WORKDIR /app
