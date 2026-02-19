@@ -126,3 +126,215 @@
   0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
   30% { opacity: 1; transform: scale(1); }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   ADMIN THEME — Light × Notion × Apple
+   ══════════════════════════════════════════════════════════════ */
+
+/* Admin-scoped light theme using SF Pro / system fonts */
+.admin-light {
+  --admin-bg: #FFFFFF;
+  --admin-bg-secondary: #F7F7F8;
+  --admin-bg-tertiary: #F0F0F2;
+  --admin-surface: #FFFFFF;
+  --admin-card: #FFFFFF;
+  --admin-sidebar: #FBFBFC;
+  --admin-border: rgba(0, 0, 0, 0.08);
+  --admin-border-hover: rgba(0, 0, 0, 0.14);
+  --admin-text: #1A1A1A;
+  --admin-text-secondary: #6B6B6B;
+  --admin-text-muted: #9B9B9B;
+  --admin-accent: #E23D28;
+  --admin-accent-hover: #D03520;
+  --admin-accent-bg: rgba(226, 61, 40, 0.06);
+  --admin-accent-border: rgba(226, 61, 40, 0.15);
+  --admin-blue: #0071E3;
+  --admin-green: #30B850;
+  --admin-amber: #FF9F0A;
+  --admin-red: #FF3B30;
+  --admin-purple: #AF52DE;
+
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.admin-light * {
+  border-color: var(--admin-border);
+}
+
+.admin-light ::selection {
+  background: rgba(226, 61, 40, 0.15);
+  color: #1A1A1A;
+}
+
+.admin-light ::-webkit-scrollbar { width: 6px; height: 6px; }
+.admin-light ::-webkit-scrollbar-track { background: transparent; }
+.admin-light ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); border-radius: 10px; }
+.admin-light ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.22); }
+
+/* Notion-style sidebar */
+.admin-sidebar {
+  background: var(--admin-sidebar);
+  border-right: 1px solid var(--admin-border);
+}
+
+.admin-sidebar-item {
+  @apply flex items-center gap-2.5 px-3 py-[7px] rounded-lg text-[13px] font-medium transition-all duration-150 cursor-pointer;
+  color: var(--admin-text-secondary);
+}
+.admin-sidebar-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--admin-text);
+}
+.admin-sidebar-item.active {
+  background: var(--admin-accent-bg);
+  color: var(--admin-accent);
+  font-weight: 600;
+}
+
+.admin-sidebar-section {
+  @apply text-[11px] font-semibold uppercase tracking-[0.08em] px-3 pt-5 pb-1.5;
+  color: var(--admin-text-muted);
+  letter-spacing: 0.06em;
+}
+
+/* Cards */
+.admin-card {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 14px;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.admin-card:hover {
+  border-color: var(--admin-border-hover);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+/* Stat cards — large font, web3-ish */
+.admin-stat-card {
+  @apply relative overflow-hidden;
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  padding: 24px;
+}
+.admin-stat-card .stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--admin-text);
+}
+.admin-stat-card .stat-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--admin-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 6px;
+}
+.admin-stat-card .stat-change {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+/* Buttons */
+.admin-btn {
+  @apply px-4 py-2 rounded-xl text-[13px] font-semibold transition-all duration-150;
+  background: var(--admin-bg-tertiary);
+  color: var(--admin-text);
+  border: 1px solid var(--admin-border);
+}
+.admin-btn:hover {
+  background: var(--admin-bg-secondary);
+  border-color: var(--admin-border-hover);
+}
+.admin-btn-primary {
+  @apply px-5 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-150;
+  background: var(--admin-accent);
+  color: white;
+  border: none;
+}
+.admin-btn-primary:hover {
+  background: var(--admin-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(226, 61, 40, 0.2);
+}
+
+/* Badge / Tags */
+.admin-badge {
+  @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold;
+}
+.admin-badge-green { background: #E8F8ED; color: #1E7735; }
+.admin-badge-red { background: #FFEBEA; color: #CC1F11; }
+.admin-badge-amber { background: #FFF4E0; color: #956B08; }
+.admin-badge-blue { background: #E8F0FE; color: #1A56DB; }
+.admin-badge-purple { background: #F3E8FF; color: #7C3AED; }
+.admin-badge-gray { background: #F0F0F2; color: #6B6B6B; }
+
+/* Tables */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.admin-table th {
+  @apply text-left text-[11px] font-semibold uppercase tracking-wider px-4 py-3;
+  color: var(--admin-text-muted);
+  border-bottom: 1px solid var(--admin-border);
+  background: var(--admin-bg-secondary);
+}
+.admin-table td {
+  @apply px-4 py-3.5 text-[13px];
+  color: var(--admin-text);
+  border-bottom: 1px solid var(--admin-border);
+}
+.admin-table tbody tr:hover {
+  background: var(--admin-bg-secondary);
+}
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Page header */
+.admin-page-header {
+  @apply mb-8;
+}
+.admin-page-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--admin-text);
+  line-height: 1.2;
+}
+.admin-page-header p {
+  font-size: 14px;
+  color: var(--admin-text-secondary);
+  margin-top: 4px;
+}
+
+/* Gauge / Donut for system metrics */
+.admin-gauge-card {
+  background: var(--admin-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+}
+
+/* Input */
+.admin-input {
+  @apply w-full px-3.5 py-2.5 rounded-xl text-[13px] transition-all duration-150;
+  background: var(--admin-bg-secondary);
+  border: 1px solid var(--admin-border);
+  color: var(--admin-text);
+}
+.admin-input:focus {
+  outline: none;
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 3px var(--admin-accent-bg);
+}
+.admin-input::placeholder { color: var(--admin-text-muted); }
