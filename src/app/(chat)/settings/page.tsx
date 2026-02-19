@@ -173,6 +173,7 @@ export default function SettingsPage() {
   const [toast, setToast] = useState("");
   const [showPersonality, setShowPersonality] = useState(false);
   const [exportType, setExportType] = useState("full");
+  const [models, setModels] = useState<{ id: string; name: string; desc?: string; cost?: string }[]>([]);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
 
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 3000); };
@@ -183,6 +184,16 @@ export default function SettingsPage() {
       if (d.agentPersonality) setPersonality(d.agentPersonality);
     }).catch(() => {});
     fetch("/api/keys").then(r => r.json()).then(d => { if (Array.isArray(d)) setApiKeys(d); }).catch(() => {});
+    fetch("/api/models").then(r => r.json()).then(d => {
+      const modelList = (d.models || []).map((m: any) => ({
+        id: m.id,
+        name: m.name,
+        desc: m.provider ? `via ${m.provider}` : undefined,
+        cost: m.costInput ? (m.costInput > 3 ? "HIGH" : m.costInput > 1 ? "MEDIUM" : "LOW") : undefined,
+      }));
+      // Prepend "Auto Router" option
+      setModels([{ id: "auto", name: "Auto Router", desc: "Best model for each request" }, ...modelList]);
+    }).catch(() => { setModels([{ id: "auto", name: "Auto Router", desc: "Best model for each request" }]); });
   }, []);
 
   const saveField = async (field: string, value: any) => {
