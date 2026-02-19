@@ -1,583 +1,426 @@
-"use client";
+'use client';
 
-import { motion, useScroll, useTransform } from "framer-motion";
-import Link from "next/link";
-import { useRef } from "react";
-import { ArrowRight, Check, ChevronRight, Star, Mail, Calendar, Search, FileText, Brain, MessageSquare, Shield, Clock, Globe, Users } from "lucide-react";
-import { LobsterIcon, ClawIcon, BubbleIcon, WaveIcon, TridentIcon, CoralIcon, ShellIcon, StarfishIcon, AnchorIcon } from "@/components/icons/lobster-icons";
+import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
+import { useRef, useState, useEffect } from 'react';
+import { ArrowRight, Check, ChevronRight, Star, Mail, Calendar, Search, Brain, MessageSquare, Shield, Clock, Globe, Users, Sparkles, Zap, Bot, FileText, Send, Play } from 'lucide-react';
+import { LobsterIcon, ClawIcon, TridentIcon, CoralIcon, ShellIcon, StarfishIcon, WaveIcon } from '@/components/icons/lobster-icons';
 
-/* ─── Animation variants ─── */
-const stagger = { animate: { transition: { staggerChildren: 0.08 } } };
-const fadeUp = {
-  initial: { opacity: 0, y: 24 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] } },
-};
-const fadeScale = {
-  initial: { opacity: 0, scale: 0.92 },
-  animate: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] } },
-};
-const inV = (d = 0) => ({
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-  transition: { duration: 0.6, delay: d, ease: [0.25, 0.46, 0.45, 0.94] },
-});
-const cardHover = {
-  whileHover: { y: -4, transition: { duration: 0.25 } },
-};
-const floatY = (dur: number, amp: number) => ({
-  animate: { y: [0, -amp, 0], transition: { duration: dur, repeat: Infinity, ease: "easeInOut" } },
-});
-const floatRotate = (dur: number) => ({
-  animate: { rotate: [0, 360], transition: { duration: dur, repeat: Infinity, ease: "linear" } },
-});
-const pulseGlow = (dur: number) => ({
-  animate: { opacity: [0.3, 0.7, 0.3], scale: [1, 1.05, 1], transition: { duration: dur, repeat: Infinity, ease: "easeInOut" } },
-});
+/* ─── Typing animation ─── */
+function TypeWriter({ words, className }: { words: string[]; className?: string }) {
+  const [idx, setIdx] = useState(0);
+  const [text, setText] = useState('');
+  const [deleting, setDeleting] = useState(false);
 
-const useCases = [
-  "Read & summarize emails", "Draft replies for you", "Schedule meetings",
-  "Translate messages", "Summarize documents", "Remind you of deadlines",
-  "Plan your week", "Research competitors", "Track expenses",
-  "Write social posts", "Generate reports", "Answer support tickets",
-  "Find best prices", "Create presentations", "Take meeting notes",
-  "Read & summarize emails", "Draft replies for you", "Schedule meetings",
-  "Translate messages", "Summarize documents", "Remind you of deadlines",
-  "Plan your week", "Research competitors", "Track expenses",
-  "Write social posts", "Generate reports", "Answer support tickets",
-];
-
-export default function LandingPage() {
-  const heroRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroParallax = useTransform(scrollYProgress, [0, 1], [0, -60]);
-  const heroBentoParallax = useTransform(scrollYProgress, [0, 1], [0, -30]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  useEffect(() => {
+    const word = words[idx];
+    const speed = deleting ? 40 : 80;
+    if (!deleting && text === word) {
+      setTimeout(() => setDeleting(true), 2000);
+      return;
+    }
+    if (deleting && text === '') {
+      setDeleting(false);
+      setIdx((i) => (i + 1) % words.length);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setText(deleting ? word.slice(0, text.length - 1) : word.slice(0, text.length + 1));
+    }, speed);
+    return () => clearTimeout(timer);
+  }, [text, deleting, idx, words]);
 
   return (
-    <div className="relative min-h-screen bg-jarvis-bg overflow-hidden">
-      {/* ═══ Animated ambient orbs ═══ */}
+    <span className={className}>
+      {text}
+      <span className="animate-pulse text-jarvis-accent">|</span>
+    </span>
+  );
+}
+
+/* ─── Anim helpers ─── */
+const inV = (d = 0) => ({
+  initial: { opacity: 0, y: 28 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-60px' },
+  transition: { duration: 0.7, delay: d, ease: [0.25, 0.46, 0.45, 0.94] },
+});
+const fadeUp = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] } },
+};
+
+const sidebarItems = [
+  { icon: MessageSquare, label: 'Chat', active: true },
+  { icon: Bot, label: 'Agents' },
+  { icon: Zap, label: 'Skills' },
+  { icon: Globe, label: 'Channels' },
+  { icon: Brain, label: 'Memory' },
+  { icon: FileText, label: 'History' },
+];
+
+const features = [
+  { icon: Mail, title: 'Handles your email', desc: 'Reads, drafts, and sends — you just approve.', accent: '#E23D28' },
+  { icon: Calendar, title: 'Manages your calendar', desc: 'Schedules, reschedules, and reminds. Never miss a beat.', accent: '#2AA5DC' },
+  { icon: Search, title: 'Does your research', desc: 'Finds answers, compares options, summarizes pages.', accent: '#E23D28' },
+  { icon: Brain, title: 'Remembers everything', desc: 'Context-aware memory that grows with every interaction.', accent: '#2AA5DC' },
+  { icon: Shield, title: 'Always private', desc: 'Your data stays yours. BYOK for full control.', accent: '#E23D28' },
+  { icon: Globe, title: 'Works everywhere', desc: 'Web, Telegram, API — your agent meets you where you are.', accent: '#2AA5DC' },
+];
+
+const steps = [
+  { num: '01', title: 'Name your agent', desc: 'Give it a personality, a purpose, and a name. It takes 30 seconds.' },
+  { num: '02', title: 'Choose your brain', desc: 'Use our managed AI with 50 free messages, or bring your own API key.' },
+  { num: '03', title: 'Start chatting', desc: 'Your agent is live. Message it like a coworker — it handles the rest.' },
+];
+
+const plans = [
+  { name: 'Starter', price: '$9', period: '/mo', desc: 'Bring your own API key. Full platform access.', badge: '', features: ['BYOK — use your own key', 'All AI models', 'Web + Telegram', 'Persistent memory', 'Agent skills & tools'], accent: 'border-white/[0.08]', btnClass: 'bg-white/[0.06] hover:bg-white/[0.1] text-white' },
+  { name: 'Pro', price: '$19', period: '/mo', desc: "Don't have an API key? This one's for you.", badge: 'Most Popular', features: ['500K managed AI tokens', 'Everything in Starter', '15% credit discount', 'Priority support', 'Advanced analytics'], accent: 'border-jarvis-accent/40', btnClass: 'bg-jarvis-accent hover:bg-jarvis-accent-hover text-white' },
+  { name: 'Team', price: '$39', period: '/mo', desc: 'For teams that want AI working across the board.', badge: '', features: ['2M managed tokens', 'Up to 5 team seats', 'API access', '25% credit discount', 'Everything in Pro'], accent: 'border-jarvis-sea/30', btnClass: 'bg-jarvis-sea hover:bg-jarvis-sea-deep text-white' },
+];
+
+const faqs = [
+  { q: 'Do I need to know anything technical?', a: 'Nope. If you can type a message, you can use Jarvis.md. No code, no setup, no API jargon.' },
+  { q: 'What does "bring your own key" mean?', a: 'You can plug in your own OpenAI, Anthropic, or Google API key. You pay them directly — we just provide the platform.' },
+  { q: 'Can I try it for free?', a: 'Yes! Every new account gets 50 free AI messages. No credit card required.' },
+  { q: "What's the difference between Starter and Pro?", a: "Starter is for people who have their own API key. Pro includes managed AI tokens so you don't need one." },
+  { q: 'Can my agent use Telegram?', a: 'Yes — connect in one click or bring your own Telegram bot. Your agent responds there too.' },
+];
+
+const modelLogos = ['Anthropic', 'OpenAI', 'Google', 'Moonshot', 'DeepSeek', 'Mistral'];
+
+export default function LandingPage() {
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  return (
+    <div className="relative min-h-screen bg-[#050510] overflow-hidden">
+      {/* ═══ Ambient glow ═══ */}
       <div className="fixed inset-0 pointer-events-none z-0">
-        <motion.div {...pulseGlow(6)} className="absolute top-[-25%] left-[-5%] w-[800px] h-[800px] bg-[#E23D28]/[0.04] rounded-full blur-[280px]" />
-        <motion.div {...pulseGlow(8)} className="absolute top-[30%] right-[-15%] w-[700px] h-[700px] bg-[#2AA5DC]/[0.035] rounded-full blur-[250px]" />
-        <motion.div {...pulseGlow(7)} className="absolute bottom-[-20%] left-[40%] w-[500px] h-[500px] bg-[#E23D28]/[0.025] rounded-full blur-[200px]" />
+        <div className="absolute top-[-20%] left-[10%] w-[900px] h-[900px] bg-[#E23D28]/[0.03] rounded-full blur-[300px]" />
+        <div className="absolute top-[40%] right-[-10%] w-[700px] h-[700px] bg-[#2AA5DC]/[0.025] rounded-full blur-[250px]" />
+        <div className="absolute bottom-[-15%] left-[50%] w-[600px] h-[600px] bg-[#E23D28]/[0.02] rounded-full blur-[200px]" />
       </div>
 
-      {/* ═══ Floating sea creatures — decorative ═══ */}
-      <div className="fixed inset-0 pointer-events-none z-[1] overflow-hidden">
-        <motion.div {...floatY(12, 15)} className="absolute top-[15%] right-[8%]">
-          <motion.div {...floatRotate(40)}>
-            <StarfishIcon size={32} className="text-jarvis-accent/[0.06]" />
-          </motion.div>
-        </motion.div>
-        <motion.div {...floatY(10, 12)} className="absolute top-[55%] left-[5%]">
-          <BubbleIcon size={28} className="text-jarvis-sea/[0.06]" />
-        </motion.div>
-        <motion.div {...floatY(14, 10)} className="absolute bottom-[25%] right-[12%]">
-          <ShellIcon size={24} className="text-jarvis-accent/[0.05]" />
-        </motion.div>
-        <motion.div {...floatY(16, 18)} className="absolute top-[75%] left-[15%]">
-          <motion.div {...floatRotate(50)}>
-            <StarfishIcon size={20} className="text-jarvis-sea/[0.04]" />
-          </motion.div>
-        </motion.div>
-        <motion.div {...floatY(11, 8)} className="absolute top-[35%] left-[85%]">
-          <CoralIcon size={22} className="text-jarvis-accent/[0.04]" />
-        </motion.div>
-      </div>
+      {/* ═══ Subtle grid bg ═══ */}
+      <div className="fixed inset-0 pointer-events-none z-0 opacity-[0.03]"
+        style={{ backgroundImage: 'radial-gradient(circle, rgba(255,255,255,0.15) 1px, transparent 1px)', backgroundSize: '32px 32px' }} />
 
-      <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.8, ease: "easeOut" }} style={{ transformOrigin: "left" }} className="gradient-bar w-full relative z-20" />
+      {/* ═══ Gradient bar ═══ */}
+      <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.8 }} style={{ transformOrigin: 'left' }} className="gradient-bar w-full relative z-20" />
 
-      {/* ═══ NAV — fade in ═══ */}
-      <motion.nav
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.2 }}
-        className="relative z-20 flex items-center justify-between max-w-[1200px] mx-auto px-6 py-5"
-      >
+      {/* ═══ NAV ═══ */}
+      <motion.nav {...fadeUp} className="relative z-20 flex items-center justify-between max-w-[1280px] mx-auto px-8 py-5">
         <Link href="/" className="flex items-center gap-2.5 group">
-          <motion.div whileHover={{ rotate: 10, scale: 1.1 }} transition={{ type: "spring", stiffness: 300 }} className="w-8 h-8 rounded-lg bg-jarvis-accent/15 border border-jarvis-accent/25 flex items-center justify-center">
-            <LobsterIcon className="text-jarvis-accent" size={18} />
+          <motion.div whileHover={{ rotate: 10, scale: 1.08 }} className="w-9 h-9 rounded-xl bg-jarvis-accent/15 border border-jarvis-accent/25 flex items-center justify-center">
+            <LobsterIcon className="text-jarvis-accent" size={20} />
           </motion.div>
-          <span className="font-bold text-[17px] tracking-tight text-jarvis-text-primary">
-            Jarvis<span className="text-jarvis-accent">.md</span>
-          </span>
+          <span className="text-[17px] font-bold tracking-[-0.02em] text-white">Jarvis.md</span>
         </Link>
-        <div className="hidden sm:flex items-center gap-6 text-[14px]">
-          <a href="#what-it-does" className="text-jarvis-text-secondary hover:text-jarvis-text-primary transition-colors font-medium">Features</a>
-          <a href="#pricing" className="text-jarvis-text-secondary hover:text-jarvis-text-primary transition-colors font-medium">Pricing</a>
-          <Link href="/get-started" className="text-jarvis-text-secondary hover:text-jarvis-text-primary transition-colors font-medium">Log in</Link>
-          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
-            <Link href="/get-started" className="btn-primary flex items-center gap-2">
-              Try Free <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </motion.div>
+        <div className="hidden md:flex items-center gap-8 text-[13px] font-medium text-white/50">
+          <a href="#features" className="hover:text-white transition-colors">Features</a>
+          <a href="#how" className="hover:text-white transition-colors">How It Works</a>
+          <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
+          <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
         </div>
-        <Link href="/get-started" className="sm:hidden btn-primary !px-5">Try Free</Link>
+        <div className="flex items-center gap-3">
+          <Link href="/login" className="text-[13px] font-medium text-white/60 hover:text-white transition-colors px-3 py-2">Login</Link>
+          <Link href="/get-started" className="text-[13px] font-semibold bg-jarvis-accent hover:bg-jarvis-accent-hover text-white px-5 py-2.5 rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-lg hover:shadow-jarvis-accent/20 flex items-center gap-2">
+            <Sparkles className="w-3.5 h-3.5" />
+            Get My AI Agent
+          </Link>
+        </div>
       </motion.nav>
 
-      {/* ═══ HERO — parallax + stagger ═══ */}
-      <section ref={heroRef} className="relative z-10 max-w-[1200px] mx-auto px-6 pt-16 sm:pt-24 pb-20">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-          {/* Left text — parallax */}
-          <motion.div style={{ y: heroParallax, opacity: heroOpacity }}>
-            <motion.div variants={stagger} initial="initial" animate="animate">
-              <motion.div variants={fadeUp} className="mb-8">
-                <motion.div animate={{ opacity: [0.8, 1, 0.8] }} transition={{ duration: 2, repeat: Infinity }} className="badge">
-                  <span className="w-1.5 h-1.5 bg-jarvis-accent rounded-full animate-pulse-soft" />
-                  50 free messages — no credit card
+      {/* ═══════════════════════════════════════════════
+           HERO — Agent.so-style inset container
+           ═══════════════════════════════════════════════ */}
+      <section className="relative z-10 max-w-[1280px] mx-auto px-8 pt-8 pb-20">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
+          className="relative rounded-[28px] border border-white/[0.08] bg-gradient-to-br from-white/[0.03] to-transparent overflow-hidden"
+        >
+          {/* Corner diamond accents */}
+          <div className="absolute top-4 left-4 w-2 h-2 rotate-45 border border-white/[0.15]" />
+          <div className="absolute top-4 right-4 w-2 h-2 rotate-45 border border-white/[0.15]" />
+          <div className="absolute bottom-4 left-4 w-2 h-2 rotate-45 border border-white/[0.15]" />
+          <div className="absolute bottom-4 right-4 w-2 h-2 rotate-45 border border-white/[0.15]" />
+
+          <div className="flex min-h-[560px]">
+            {/* Left sidebar preview */}
+            <div className="hidden lg:flex flex-col w-[200px] border-r border-white/[0.06] px-4 pt-8 pb-6 flex-shrink-0">
+              <div className="flex items-center gap-2 mb-8 px-2">
+                <div className="w-6 h-6 rounded-lg bg-jarvis-accent/20 flex items-center justify-center">
+                  <LobsterIcon size={13} className="text-jarvis-accent" />
+                </div>
+                <span className="text-[12px] font-bold text-white/70">Jarvis.md</span>
+              </div>
+              <div className="space-y-1">
+                {sidebarItems.map((item, i) => (
+                  <motion.div
+                    key={item.label}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.5 + i * 0.08 }}
+                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] font-medium transition-colors ${item.active ? 'bg-jarvis-accent/10 text-jarvis-accent' : 'text-white/30 hover:text-white/50'}`}
+                  >
+                    <item.icon className="w-3.5 h-3.5" />
+                    {item.label}
+                  </motion.div>
+                ))}
+              </div>
+              <div className="mt-auto pt-6 border-t border-white/[0.06]">
+                <div className="px-2 text-[10px] text-white/20 font-medium">Powered by</div>
+                <div className="px-2 mt-1 text-[11px] text-white/40 font-semibold">OpenClaw Engine</div>
+              </div>
+            </div>
+
+            {/* Main hero content */}
+            <div className="flex-1 flex flex-col lg:flex-row items-center gap-12 p-10 lg:p-16">
+              {/* Text */}
+              <div className="flex-1 max-w-[560px]">
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-jarvis-accent/20 bg-jarvis-accent/[0.06] mb-6"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-jarvis-accent animate-pulse" />
+                  <span className="text-[11px] font-semibold text-jarvis-accent tracking-wide uppercase">AI Agents Platform</span>
                 </motion.div>
-              </motion.div>
 
-              <motion.h1 variants={fadeUp} className="text-hero-mobile sm:text-hero mb-6">
-                <motion.span
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.7, delay: 0.1 }}
-                  className="text-gradient-subtle block"
-                >Your own AI.</motion.span>
-                <motion.span
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.7, delay: 0.25 }}
-                  className="text-gradient-red block"
-                >Always on.</motion.span>
-                <motion.span
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.7, delay: 0.4 }}
-                  className="text-gradient-sea block"
-                >Always ready.</motion.span>
-              </motion.h1>
+                <motion.h1
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4, duration: 0.7 }}
+                  className="text-[3.5rem] sm:text-[4.2rem] font-extrabold tracking-[-0.04em] leading-[1.05] mb-5"
+                >
+                  <span className="text-white">Your AI is</span><br />
+                  <TypeWriter
+                    words={['unstoppable.', 'always on.', 'everywhere.', 'yours.']}
+                    className="bg-gradient-to-r from-jarvis-accent via-[#F06449] to-jarvis-sea bg-clip-text text-transparent"
+                  />
+                </motion.h1>
 
-              <motion.p variants={fadeUp} className="text-body-xl sm:text-[1.35rem] leading-[1.65] text-jarvis-text-secondary max-w-[520px] mb-10">
-                Message it like a coworker. It reads your emails, drafts replies, schedules meetings, does research, and remembers everything.
-                <span className="text-jarvis-text-primary font-medium"> No servers. No setup. No tech skills.</span>
-              </motion.p>
+                <motion.p
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.55 }}
+                  className="text-[16px] leading-[1.7] text-white/50 mb-8 max-w-[460px]"
+                >
+                  Deploy your personal AI agent in 30 seconds. It handles email, schedules, research, and more — while you focus on what matters.
+                </motion.p>
 
-              <motion.div variants={fadeUp} className="flex items-center gap-4 flex-wrap">
-                <motion.div whileHover={{ scale: 1.04, boxShadow: "0 12px 40px rgba(226,61,40,0.3)" }} whileTap={{ scale: 0.97 }}>
-                  <Link href="/get-started" className="btn-primary flex items-center gap-2.5 !px-8 !py-3.5 !text-[16px]">
-                    Get Your AI Assistant <ArrowRight className="w-4 h-4" />
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.65 }}
+                  className="flex items-center gap-3"
+                >
+                  <Link href="/get-started" className="bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-semibold text-[14px] px-7 py-3.5 rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-jarvis-accent/25 flex items-center gap-2.5">
+                    <Sparkles className="w-4 h-4" />
+                    Start for Free
                   </Link>
-                </motion.div>
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                  <a href="#what-it-does" className="btn-secondary flex items-center gap-2 !px-6">
-                    See what it can do <ChevronRight className="w-4 h-4" />
+                  <a href="#pricing" className="text-[13px] font-medium text-white/40 hover:text-white/70 transition-colors flex items-center gap-1.5 px-4 py-3.5">
+                    Explore Pricing
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </a>
                 </motion.div>
-              </motion.div>
-            </motion.div>
-          </motion.div>
 
-          {/* Right — Animated bento grid with parallax */}
-          <motion.div
-            style={{ y: heroBentoParallax }}
-            initial={{ opacity: 0, scale: 0.9, x: 30 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-            className="hidden lg:block"
-          >
-            <motion.div variants={stagger} initial="initial" animate="animate" className="grid grid-cols-3 grid-rows-3 gap-3 max-w-[440px] ml-auto">
-              {/* Big lobster card */}
-              <motion.div variants={fadeScale} {...cardHover} className="col-span-2 row-span-2 rounded-2xl bg-gradient-to-br from-jarvis-accent/[0.08] to-jarvis-accent/[0.02] border border-jarvis-accent/15 p-6 flex flex-col justify-between relative overflow-hidden group hover:border-jarvis-accent/30 transition-all duration-500">
-                <motion.div {...floatY(6, 5)}>
-                  <LobsterIcon className="text-jarvis-accent/60 group-hover:text-jarvis-accent transition-colors duration-500" size={48} />
-                </motion.div>
-                <div>
-                  <div className="text-[22px] font-bold text-jarvis-text-primary tracking-tight mb-1">AI that does things.</div>
-                  <div className="text-[13px] text-jarvis-text-secondary leading-relaxed">Not another chatbot. A real assistant that handles your work.</div>
-                </div>
-                <motion.div {...floatY(8, 4)} className="absolute bottom-2 right-2 opacity-[0.04] group-hover:opacity-[0.08] transition-opacity duration-700">
-                  <WaveIcon size={120} className="text-jarvis-accent" />
-                </motion.div>
-              </motion.div>
-
-              {/* Email card */}
-              <motion.div variants={fadeScale} {...cardHover} className="rounded-2xl bg-jarvis-sea/[0.06] border border-jarvis-sea/12 p-4 flex flex-col justify-between group hover:border-jarvis-sea/30 hover:bg-jarvis-sea/[0.1] transition-all duration-500">
-                <motion.div whileHover={{ rotate: -10, scale: 1.15 }} transition={{ type: "spring" }}>
-                  <ClawIcon className="text-jarvis-sea/60 group-hover:text-jarvis-sea transition-colors duration-500" size={24} />
-                </motion.div>
-                <div>
-                  <div className="text-[13px] font-bold text-jarvis-text-primary">Email</div>
-                  <div className="text-[11px] text-white/30">Reads, replies, sorts</div>
-                </div>
-              </motion.div>
-
-              {/* Schedule card */}
-              <motion.div variants={fadeScale} {...cardHover} className="rounded-2xl bg-jarvis-accent/[0.06] border border-jarvis-accent/12 p-4 flex flex-col justify-between group hover:border-jarvis-accent/30 hover:bg-jarvis-accent/[0.1] transition-all duration-500">
-                <motion.div whileHover={{ rotate: 15 }} transition={{ type: "spring" }}>
-                  <TridentIcon className="text-jarvis-accent/60 group-hover:text-jarvis-accent transition-colors duration-500" size={24} />
-                </motion.div>
-                <div>
-                  <div className="text-[13px] font-bold text-jarvis-text-primary">Schedule</div>
-                  <div className="text-[11px] text-white/30">Books & reminds</div>
-                </div>
-              </motion.div>
-
-              {/* 24/7 card — animated counter */}
-              <motion.div variants={fadeScale} {...cardHover} className="rounded-2xl bg-jarvis-sea/[0.06] border border-jarvis-sea/12 p-4 flex flex-col items-center justify-center group hover:border-jarvis-sea/30 hover:bg-jarvis-sea/[0.1] transition-all duration-500">
+                {/* Trust bar */}
                 <motion.div
-                  animate={{ scale: [1, 1.08, 1] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                  className="text-[28px] font-black text-jarvis-sea/50 tracking-tighter group-hover:text-jarvis-sea/80 transition-colors duration-300"
-                >24/7</motion.div>
-                <div className="text-[10px] text-white/25 uppercase tracking-wider font-bold">Always On</div>
-              </motion.div>
-
-              {/* Memory card */}
-              <motion.div variants={fadeScale} {...cardHover} className="rounded-2xl bg-gradient-to-br from-jarvis-accent/[0.06] to-jarvis-sea/[0.06] border border-white/[0.06] p-4 flex flex-col justify-between group hover:border-white/[0.15] transition-all duration-500">
-                <motion.div whileHover={{ scale: 1.2 }} transition={{ type: "spring" }}>
-                  <CoralIcon className="text-jarvis-accent/50 group-hover:text-jarvis-accent/80 transition-colors duration-500" size={24} />
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.8 }}
+                  className="mt-10 flex items-center gap-3"
+                >
+                  <span className="text-[10px] text-white/20 font-medium uppercase tracking-wider">Works with</span>
+                  <div className="flex items-center gap-4">
+                    {modelLogos.map((name) => (
+                      <span key={name} className="text-[11px] font-semibold text-white/[0.15] hover:text-white/30 transition-colors">{name}</span>
+                    ))}
+                  </div>
                 </motion.div>
-                <div>
-                  <div className="text-[13px] font-bold text-jarvis-text-primary">Memory</div>
-                  <div className="text-[11px] text-white/30">Remembers you</div>
+              </div>
+
+              {/* Hero visual — 3D-ish portal glow */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: 0.5, duration: 0.9 }}
+                className="relative w-[320px] h-[320px] lg:w-[380px] lg:h-[380px] flex-shrink-0"
+              >
+                {/* Outer glow ring */}
+                <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-jarvis-accent/20 via-transparent to-jarvis-sea/20 blur-[60px] animate-pulse" />
+                {/* Mid ring */}
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
+                  className="absolute inset-4 rounded-full border border-jarvis-accent/[0.12]"
+                >
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-jarvis-accent/40" />
+                </motion.div>
+                {/* Inner ring */}
+                <motion.div
+                  animate={{ rotate: -360 }}
+                  transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+                  className="absolute inset-12 rounded-full border border-jarvis-sea/[0.12]"
+                >
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-2 h-2 rounded-full bg-jarvis-sea/40" />
+                </motion.div>
+                {/* Core */}
+                <div className="absolute inset-20 rounded-full bg-gradient-to-br from-jarvis-accent/10 via-[#050510] to-jarvis-sea/10 flex items-center justify-center">
+                  <motion.div
+                    animate={{ scale: [1, 1.1, 1], opacity: [0.6, 1, 0.6] }}
+                    transition={{ duration: 3, repeat: Infinity }}
+                  >
+                    <LobsterIcon size={56} className="text-jarvis-accent/60" />
+                  </motion.div>
                 </div>
+                {/* Floating orbs */}
+                <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity }} className="absolute top-6 right-10 w-6 h-6 rounded-full bg-jarvis-accent/20 blur-sm" />
+                <motion.div animate={{ y: [0, 6, 0] }} transition={{ duration: 5, repeat: Infinity }} className="absolute bottom-10 left-6 w-4 h-4 rounded-full bg-jarvis-sea/25 blur-sm" />
+                <motion.div animate={{ y: [0, -5, 0] }} transition={{ duration: 3.5, repeat: Infinity }} className="absolute top-1/2 right-2 w-3 h-3 rounded-full bg-white/10 blur-sm" />
               </motion.div>
-            </motion.div>
-          </motion.div>
-        </div>
+            </div>
+          </div>
+        </motion.div>
       </section>
 
-      {/* ═══ MARQUEE ═══ */}
-      <section className="relative z-10 border-y border-white/[0.04] py-6 overflow-hidden">
-        <div className="marquee-track">
-          {useCases.map((uc, i) => (
-            <span key={i} className="flex-shrink-0 text-[13px] text-white/25 whitespace-nowrap px-4 py-2 rounded-full border border-white/[0.04] bg-white/[0.015] font-medium hover:text-white/50 hover:border-white/[0.1] hover:bg-white/[0.03] transition-all duration-300 cursor-default">
-              {uc}
-            </span>
-          ))}
-        </div>
+      {/* ═══ USE CASE MARQUEE ═══ */}
+      <section className="relative z-10 border-y border-white/[0.04] py-5 overflow-hidden">
+        <motion.div animate={{ x: ['0%', '-50%'] }} transition={{ duration: 40, repeat: Infinity, ease: 'linear' }} className="flex items-center gap-3 w-max">
+          {[...Array(2)].flatMap((_, j) =>
+            ['Read emails', 'Draft replies', 'Schedule meetings', 'Do research', 'Summarize docs', 'Track expenses', 'Write social posts', 'Create reports', 'Answer support tickets', 'Find best prices', 'Plan your week', 'Translate messages', 'Take notes', 'Remind deadlines'].map((t, i) => (
+              <span key={`${j}-${i}`} className="flex-shrink-0 text-[12px] text-white/20 whitespace-nowrap px-4 py-1.5 rounded-full border border-white/[0.04] bg-white/[0.015] font-medium">{t}</span>
+            ))
+          )}
+        </motion.div>
       </section>
 
-      {/* ═══ FEATURES — staggered cards with hover effects ═══ */}
-      <section id="what-it-does" className="relative z-10 max-w-[1200px] mx-auto px-6 py-28">
-        {/* Floating decorative starfish */}
-        <motion.div {...floatY(10, 12)} className="absolute top-20 right-10 opacity-[0.04]">
-          <StarfishIcon size={60} className="text-jarvis-accent" />
+      {/* ═══ FEATURES ═══ */}
+      <section id="features" className="relative z-10 max-w-[1280px] mx-auto px-8 py-28">
+        <motion.div {...inV()} className="text-center mb-16">
+          <span className="text-[11px] font-semibold text-jarvis-accent uppercase tracking-[0.12em] mb-3 block">What It Does</span>
+          <h2 className="text-[2.8rem] font-extrabold tracking-[-0.03em] text-white leading-tight">
+            An AI agent that actually<br /><span className="bg-gradient-to-r from-jarvis-accent to-jarvis-sea bg-clip-text text-transparent">does things.</span>
+          </h2>
         </motion.div>
 
-        <div className="text-center mb-16">
-          <motion.h2 {...inV()} className="text-display-xl sm:text-[3.5rem] mb-4">
-            <span className="text-gradient-subtle">Tell it what you need.</span>
-            <br />
-            <span className="text-gradient-red">In plain English.</span>
-          </motion.h2>
-          <motion.p {...inV(0.06)} className="text-body-xl text-jarvis-text-secondary max-w-xl mx-auto">
-            No buttons to learn. No apps to install. Just type what you want — like texting a really smart assistant.
-          </motion.p>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[
-            { Icon: ClawIcon, title: "Handles your email", desc: "Reads, sorts, and summarizes your inbox. Drafts replies in your tone. Flags what's urgent.", color: "#E23D28" },
-            { Icon: TridentIcon, title: "Manages your schedule", desc: "Books meetings, avoids conflicts, sends reminders. Syncs across time zones.", color: "#2AA5DC" },
-            { Icon: BubbleIcon, title: "Does your research", desc: "Finds information, compares options, summarizes articles. Hours of Googling — done in seconds.", color: "#E23D28" },
-            { Icon: CoralIcon, title: "Writes your content", desc: "Social posts, reports, proposals, emails. Writes in your voice, not robot-speak.", color: "#2AA5DC" },
-            { Icon: ShellIcon, title: "Remembers everything", desc: "Knows your preferences, contacts, and projects. Never ask it the same thing twice.", color: "#E23D28" },
-            { Icon: WaveIcon, title: "Works where you are", desc: "Chat on the web or connect Telegram. One conversation that follows you everywhere.", color: "#2AA5DC" },
-          ].map((f, i) => (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {features.map((f, i) => (
             <motion.div
               key={f.title}
               {...inV(i * 0.06)}
-              whileHover={{ y: -6, boxShadow: `0 16px 48px ${f.color}15` }}
-              transition={{ duration: 0.3 }}
-              className="card-feature p-6 group cursor-default"
+              whileHover={{ y: -4, borderColor: f.accent + '30' }}
+              className="group relative p-7 rounded-2xl border border-white/[0.06] bg-white/[0.02] hover:bg-white/[0.04] transition-all duration-300"
             >
-              <motion.div
-                whileHover={{ rotate: -8, scale: 1.15 }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-all duration-500"
-                style={{ backgroundColor: `${f.color}10`, border: `1px solid ${f.color}15` }}
-              >
-                <f.Icon className="transition-all duration-500 group-hover:drop-shadow-[0_0_8px_currentColor]" style={{ color: `${f.color}88` }} size={26} />
-              </motion.div>
-              <h3 className="text-[16px] font-bold text-jarvis-text-primary mb-1.5 tracking-tight">{f.title}</h3>
-              <p className="text-[13.5px] text-jarvis-text-secondary leading-[1.65]">{f.desc}</p>
+              <div className="w-11 h-11 rounded-xl mb-5 flex items-center justify-center transition-all duration-300"
+                style={{ backgroundColor: f.accent + '12' }}>
+                <f.icon className="w-5 h-5 transition-colors duration-300" style={{ color: f.accent }} />
+              </div>
+              <h3 className="text-[16px] font-bold text-white mb-2">{f.title}</h3>
+              <p className="text-[13px] text-white/40 leading-relaxed">{f.desc}</p>
             </motion.div>
           ))}
         </div>
-
-        <motion.p {...inV(0.2)} className="text-center mt-10 text-[14px] text-jarvis-text-secondary">
-          And hundreds more — teach it new tasks just by asking. <span className="italic text-white/30">Seriously.</span>
-        </motion.p>
       </section>
 
-      {/* ═══ SOCIAL PROOF — slide in from sides ═══ */}
-      <section className="relative z-10 border-y border-white/[0.04]">
-        <div className="max-w-[1200px] mx-auto px-6 py-20">
-          <div className="grid sm:grid-cols-3 gap-4">
-            {[
-              { quote: "It's like having a full-time assistant for the price of a Netflix subscription.", color: "#E23D28", from: -30 },
-              { quote: "I just message it what I need. No menus, no buttons. It just works.", color: "#2AA5DC", from: 0 },
-              { quote: "My AI runs 24/7. It replies to clients while I sleep.", color: "#E23D28", from: 30 },
-            ].map((t, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, x: t.from }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, delay: i * 0.1 }}
-                whileHover={{ y: -4, boxShadow: `0 12px 40px ${t.color}10` }}
-                className="rounded-xl border border-white/[0.06] p-6 bg-white/[0.015] transition-all duration-300"
-              >
-                <motion.div whileHover={{ rotate: 15, scale: 1.1 }} transition={{ type: "spring" }}>
-                  <LobsterIcon className="mb-3 opacity-30" style={{ color: t.color }} size={22} />
-                </motion.div>
-                <p className="text-[14px] text-jarvis-text-primary leading-[1.7] italic">&ldquo;{t.quote}&rdquo;</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ HOW IT WORKS — animated step icons ═══ */}
-      <section id="how-it-works" className="relative z-10">
-        <div className="max-w-[1200px] mx-auto px-6 py-28">
-          {/* Floating anchor decoration */}
-          <motion.div {...floatY(14, 10)} className="absolute top-24 left-8 opacity-[0.03]">
-            <AnchorIcon size={70} className="text-jarvis-sea" />
+      {/* ═══ HOW IT WORKS ═══ */}
+      <section id="how" className="relative z-10 border-t border-white/[0.04]">
+        <div className="max-w-[900px] mx-auto px-8 py-28">
+          <motion.div {...inV()} className="text-center mb-16">
+            <span className="text-[11px] font-semibold text-jarvis-sea uppercase tracking-[0.12em] mb-3 block">How It Works</span>
+            <h2 className="text-[2.8rem] font-extrabold tracking-[-0.03em] text-white">Three steps. That&apos;s it.</h2>
           </motion.div>
-
-          <div className="text-center mb-16">
-            <motion.h2 {...inV()} className="text-display-xl sm:text-[3.5rem] mb-4">
-              <span className="text-gradient-subtle">Three steps.</span>
-              {" "}
-              <span className="text-gradient-red">That&apos;s it.</span>
-            </motion.h2>
-            <motion.p {...inV(0.06)} className="text-body-xl text-jarvis-text-secondary">
-              No servers. No coding. No tech skills needed.
-            </motion.p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-10 max-w-[960px] mx-auto">
-            {[
-              { n: "1", title: "Name your assistant", desc: "Pick a name, choose a personality. Friendly, professional, creative — you decide how it talks to you.", Icon: LobsterIcon, color: "#E23D28" },
-              { n: "2", title: "Connect your channels", desc: "Chat on the web right away, or connect Telegram for on-the-go. One tap — no config files.", Icon: WaveIcon, color: "#2AA5DC" },
-              { n: "3", title: "Start chatting", desc: "Just type what you need. Your assistant is live, remembers your conversations, works 24/7.", Icon: ClawIcon, color: "#E23D28" },
-            ].map((s, i) => (
+          <div className="space-y-8">
+            {steps.map((s, i) => (
               <motion.div
-                key={s.n}
-                {...inV(i * 0.12)}
-                className="text-center group"
+                key={s.num}
+                {...inV(i * 0.1)}
+                className="flex items-start gap-6 p-7 rounded-2xl border border-white/[0.06] bg-white/[0.015] hover:bg-white/[0.03] transition-all"
               >
-                <motion.div
-                  whileHover={{ scale: 1.1, rotate: 5, boxShadow: `0 0 30px ${s.color}20` }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                  className="w-16 h-16 rounded-2xl mx-auto mb-5 flex items-center justify-center transition-all duration-500"
-                  style={{ backgroundColor: `${s.color}08`, border: `1px solid ${s.color}15` }}
-                >
-                  <s.Icon className="group-hover:drop-shadow-[0_0_12px_currentColor] transition-all duration-500" style={{ color: `${s.color}70` }} size={32} />
-                </motion.div>
-                <h3 className="text-[17px] font-bold text-jarvis-text-primary mb-2 tracking-tight">{s.title}</h3>
-                <p className="text-[14px] text-jarvis-text-secondary leading-[1.65]">{s.desc}</p>
+                <span className="text-[3rem] font-black tracking-[-0.04em] leading-none bg-gradient-to-b from-white/[0.08] to-transparent bg-clip-text text-transparent select-none">{s.num}</span>
+                <div>
+                  <h3 className="text-[18px] font-bold text-white mb-1.5">{s.title}</h3>
+                  <p className="text-[14px] text-white/40 leading-relaxed">{s.desc}</p>
+                </div>
               </motion.div>
             ))}
-          </div>
-
-          {/* Animated connecting lines between steps (desktop) */}
-          <div className="hidden md:flex justify-center mt-[-180px] mb-[120px] max-w-[960px] mx-auto px-[120px]">
-            <motion.div
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 1, delay: 0.5 }}
-              style={{ transformOrigin: "left" }}
-              className="flex-1 h-[1px] bg-gradient-to-r from-[#E23D28]/20 via-[#2AA5DC]/20 to-[#E23D28]/20 mt-[34px]"
-            />
           </div>
         </div>
       </section>
 
-      {/* ═══ COMPARISON — slide in panels ═══ */}
+      {/* ═══ COMPARISON ═══ */}
       <section className="relative z-10 border-t border-white/[0.04]">
-        <div className="max-w-[960px] mx-auto px-6 py-28">
-          <motion.h2 {...inV()} className="text-display-xl sm:text-[3rem] text-center mb-16">
-            <span className="text-gradient-subtle">Deploying AI shouldn&apos;t</span>
-            <br />
-            <span className="text-gradient-red">require an engineer.</span>
-          </motion.h2>
+        <div className="max-w-[960px] mx-auto px-8 py-28">
+          <motion.div {...inV()} className="text-center mb-14">
+            <h2 className="text-[2.5rem] font-extrabold tracking-[-0.03em] text-white">Setting up AI yourself?</h2>
+            <p className="text-[15px] text-white/40 mt-3">Compare the hard way vs. the Jarvis way.</p>
+          </motion.div>
           <div className="grid md:grid-cols-2 gap-5">
-            <motion.div
-              initial={{ opacity: 0, x: -40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="rounded-xl border border-white/[0.06] p-8 bg-white/[0.015]"
-            >
-              <h3 className="text-[12px] text-white/30 uppercase tracking-[0.15em] font-bold mb-6">Setting up AI yourself</h3>
-              <ul className="space-y-3">
-                {["Rent a server ($$$)", "Learn the command line", "Install a dozen things you've never heard of", "Configure security certificates", "Connect APIs and tokens", "Debug when things break (they will)", "Maintain it every week"].map((s, i) => (
-                  <motion.li
-                    key={s}
-                    initial={{ opacity: 0, x: -10 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.3 + i * 0.06 }}
-                    className="flex items-center gap-3 text-[14px] text-white/25"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-white/15 flex-shrink-0" />{s}
-                  </motion.li>
-                ))}
-              </ul>
-              <div className="mt-6 pt-5 border-t border-white/[0.04]">
-                <span className="text-[14px] text-white/25">If you&apos;re not a developer: <span className="text-jarvis-accent/70 font-bold">good luck</span></span>
-              </div>
+            <motion.div {...inV(0.05)} className="p-7 rounded-2xl border border-white/[0.06] bg-white/[0.015]">
+              <h3 className="text-[15px] font-bold text-white/50 mb-5">Traditional Setup</h3>
+              {['Pick a model & provider', 'Get API keys', 'Write integration code', 'Build a frontend', 'Handle auth & billing', 'Deploy & maintain servers', 'Figure out memory & context'].map((t) => (
+                <div key={t} className="flex items-center gap-3 py-2.5 border-b border-white/[0.03] last:border-0">
+                  <div className="w-5 h-5 rounded-full border border-white/10 flex items-center justify-center text-white/20 text-[10px]">✕</div>
+                  <span className="text-[13px] text-white/35">{t}</span>
+                </div>
+              ))}
             </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.15 }}
-              className="rounded-xl border-2 border-jarvis-accent/20 p-8 bg-jarvis-accent/[0.03] relative overflow-hidden"
-            >
-              <motion.div {...floatY(8, 5)} className="absolute top-4 right-4 opacity-[0.06] group-hover:opacity-[0.12] transition-opacity">
-                <LobsterIcon size={80} className="text-jarvis-accent" />
-              </motion.div>
-              <h3 className="text-[12px] text-jarvis-accent uppercase tracking-[0.15em] font-bold mb-6">With Jarvis.md</h3>
-              <ul className="space-y-3">
-                {["Pick a name for your assistant", "Choose how it should talk to you", "Start chatting — that's literally it"].map((s, i) => (
-                  <motion.li
-                    key={s}
-                    initial={{ opacity: 0, x: 10 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.4 + i * 0.1 }}
-                    className="flex items-center gap-3 text-[15px] text-jarvis-text-primary font-medium"
-                  >
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      whileInView={{ scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: 0.5 + i * 0.1, type: "spring", stiffness: 400 }}
-                    >
-                      <Check className="w-4 h-4 text-jarvis-accent flex-shrink-0" />
-                    </motion.div>
-                    {s}
-                  </motion.li>
-                ))}
-              </ul>
-              <div className="mt-6 pt-5 border-t border-jarvis-accent/10">
-                <span className="text-[16px] text-jarvis-accent font-black">Under 60 seconds. We handle the rest.</span>
-              </div>
+            <motion.div {...inV(0.1)} className="p-7 rounded-2xl border border-jarvis-accent/20 bg-jarvis-accent/[0.03]">
+              <h3 className="text-[15px] font-bold text-jarvis-accent mb-5">With Jarvis.md</h3>
+              {['Choose a name & personality', 'Pick your AI brain', 'Start chatting', 'Connect Telegram in 1 click', 'Auto billing & credits', 'We handle all the servers', 'Built-in persistent memory'].map((t) => (
+                <div key={t} className="flex items-center gap-3 py-2.5 border-b border-jarvis-accent/[0.06] last:border-0">
+                  <div className="w-5 h-5 rounded-full bg-jarvis-accent/15 flex items-center justify-center">
+                    <Check className="w-3 h-3 text-jarvis-accent" />
+                  </div>
+                  <span className="text-[13px] text-white/70">{t}</span>
+                </div>
+              ))}
             </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ TRUST ═══ */}
-      <section className="relative z-10 border-t border-white/[0.04]">
-        <div className="max-w-[1200px] mx-auto px-6 py-28">
-          <motion.h2 {...inV()} className="text-display-xl sm:text-[3rem] text-center mb-16">
-            <span className="text-gradient-subtle">Built for people,</span>
-            {" "}
-            <span className="text-gradient-sea">not developers.</span>
-          </motion.h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {[
-              { Icon: ShellIcon, title: "Your data stays private", desc: "Encrypted connections, isolated servers. Your conversations belong to you.", color: "#E23D28" },
-              { Icon: TridentIcon, title: "Always online", desc: "Works 24/7 — handling tasks, answering questions, even while you sleep.", color: "#2AA5DC" },
-              { Icon: WaveIcon, title: "Any language", desc: "Chat in English, Indonesian, Japanese — it adapts to you.", color: "#E23D28" },
-              { Icon: BubbleIcon, title: "Real support", desc: "Stuck? A real human will help — not a chatbot, not a FAQ page.", color: "#2AA5DC" },
-            ].map((f, i) => (
-              <motion.div
-                key={f.title}
-                {...inV(i * 0.06)}
-                whileHover={{ y: -4, boxShadow: `0 12px 40px ${f.color}10` }}
-                className="card-feature p-6 transition-all duration-300"
-              >
-                <motion.div whileHover={{ scale: 1.15, rotate: -5 }} transition={{ type: "spring" }}>
-                  <f.Icon className="mb-3" style={{ color: `${f.color}66` }} size={26} />
-                </motion.div>
-                <h3 className="text-[14px] font-bold text-jarvis-text-primary mb-1.5">{f.title}</h3>
-                <p className="text-[13px] text-jarvis-text-secondary leading-relaxed">{f.desc}</p>
-              </motion.div>
-            ))}
           </div>
         </div>
       </section>
 
       {/* ═══ PRICING ═══ */}
       <section id="pricing" className="relative z-10 border-t border-white/[0.04]">
-        <div className="max-w-[1060px] mx-auto px-6 py-28">
-          <div className="text-center mb-16">
-            <motion.h2 {...inV()} className="text-display-xl sm:text-[3rem] mb-4">
-              <span className="text-gradient-subtle">Pick what fits.</span>
-              {" "}
-              <span className="text-gradient-red">Change anytime.</span>
-            </motion.h2>
-            <motion.p {...inV(0.06)} className="text-body-xl text-jarvis-text-secondary">
-              Start with 50 free messages. No credit card. Cancel whenever.
-            </motion.p>
-          </div>
+        <div className="max-w-[1060px] mx-auto px-8 py-28">
+          <motion.div {...inV()} className="text-center mb-14">
+            <span className="text-[11px] font-semibold text-jarvis-accent uppercase tracking-[0.12em] mb-3 block">Pricing</span>
+            <h2 className="text-[2.8rem] font-extrabold tracking-[-0.03em] text-white">Simple, honest pricing.</h2>
+            <p className="text-[15px] text-white/40 mt-3">Start free. Upgrade when you&apos;re ready.</p>
+          </motion.div>
           <div className="grid md:grid-cols-3 gap-5">
-            {[
-              {
-                name: "Starter", desc: "Bring your own AI key", price: "9", color: "#E23D28",
-                subtitle: "Got a ChatGPT or Claude API key? Plug it in and go.",
-                features: ["Use your own AI provider", "All features included", "Persistent memory", "Web + Telegram", "Unlimited messages"],
-                cta: "Get Started", primary: false,
-              },
-              {
-                name: "Pro", desc: "AI included — just chat", price: "19", badge: "Most Popular", color: "#2AA5DC",
-                subtitle: "Don't have an API key? Don't even know what that is? This one's for you.",
-                features: ["AI built in — nothing to set up", "500K tokens per month", "15% credit discount", "All skills & tools", "Data export", "Email support"],
-                cta: "Start Free Trial", primary: true,
-              },
-              {
-                name: "Team", desc: "For your whole team", price: "39", color: "#E23D28",
-                subtitle: "Give everyone their own AI assistant. Each one remembers its own conversations.",
-                features: ["Everything in Pro", "Up to 5 team members", "2M tokens per month", "25% credit discount", "API access", "Priority support"],
-                cta: "Contact Us", primary: false,
-              },
-            ].map((plan, pi) => (
+            {plans.map((p, i) => (
               <motion.div
-                key={plan.name}
-                {...inV(pi * 0.08)}
-                whileHover={{ y: -6, boxShadow: plan.primary ? `0 20px 60px ${plan.color}20` : `0 16px 48px rgba(255,255,255,0.02)` }}
-                className={plan.primary
-                  ? "relative rounded-xl border-2 p-8 transition-all duration-300"
-                  : "rounded-xl border border-white/[0.06] p-8 bg-white/[0.015] transition-all duration-300"
-                }
-                style={plan.primary ? { borderColor: `${plan.color}30`, background: `linear-gradient(to bottom, ${plan.color}08, transparent)` } : {}}
+                key={p.name}
+                {...inV(i * 0.08)}
+                whileHover={{ y: -4 }}
+                className={`relative p-7 rounded-2xl border ${p.accent} bg-white/[0.015] hover:bg-white/[0.025] transition-all`}
               >
-                {plan.badge && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.4, type: "spring" }}
-                    className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 text-white text-[11px] font-bold rounded-full whitespace-nowrap"
-                    style={{ background: plan.color }}
-                  >
-                    {plan.badge}
-                  </motion.div>
+                {p.badge && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 text-[10px] font-bold text-white rounded-full bg-jarvis-accent whitespace-nowrap">{p.badge}</div>
                 )}
-                <h3 className="text-[17px] font-bold text-jarvis-text-primary tracking-tight">{plan.name}</h3>
-                <p className="text-[12px] text-white/30 mt-1 mb-2">{plan.desc}</p>
-                <p className="text-[12.5px] text-jarvis-text-secondary leading-relaxed mb-6 italic">{plan.subtitle}</p>
-                <div className="mb-7">
-                  <span className="text-[3rem] text-jarvis-text-primary font-black tracking-tight">${plan.price}</span>
-                  <span className="text-[15px] text-white/30 font-medium">/mo</span>
+                <h3 className="text-[16px] font-bold text-white mb-1">{p.name}</h3>
+                <p className="text-[12px] text-white/35 mb-5">{p.desc}</p>
+                <div className="flex items-baseline gap-1 mb-6">
+                  <span className="text-[2.5rem] font-black tracking-[-0.04em] text-white">{p.price}</span>
+                  <span className="text-[13px] text-white/30 font-medium">{p.period}</span>
                 </div>
-                <ul className="space-y-2.5 mb-8">
-                  {plan.features.map(f => (
-                    <li key={f} className="flex items-center gap-2.5 text-[14px] text-jarvis-text-secondary">
-                      <Check className="w-3.5 h-3.5 flex-shrink-0" style={{ color: plan.color }} />{f}
-                    </li>
+                <div className="space-y-3 mb-7">
+                  {p.features.map((f) => (
+                    <div key={f} className="flex items-center gap-2.5">
+                      <Check className="w-3.5 h-3.5 text-jarvis-accent flex-shrink-0" />
+                      <span className="text-[13px] text-white/50">{f}</span>
+                    </div>
                   ))}
-                </ul>
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                  <Link
-                    href="/get-started"
-                    className={`${plan.primary ? "btn-primary" : "btn-secondary"} w-full text-center block`}
-                    style={plan.primary ? { background: plan.color } : {}}
-                  >
-                    {plan.cta}
-                  </Link>
-                </motion.div>
+                </div>
+                <Link href="/get-started" className={`block w-full text-center py-3 rounded-xl text-[13px] font-semibold transition-all ${p.btnClass}`}>
+                  Get Started
+                </Link>
               </motion.div>
             ))}
           </div>
@@ -585,78 +428,63 @@ export default function LandingPage() {
       </section>
 
       {/* ═══ FAQ ═══ */}
-      <section className="relative z-10 border-t border-white/[0.04]">
-        <div className="max-w-[750px] mx-auto px-6 py-28">
-          <motion.h2 {...inV()} className="text-display-lg text-center mb-14">
-            <span className="text-gradient-subtle">Questions?</span>
-            {" "}
-            <span className="text-gradient-sea">We got you.</span>
-          </motion.h2>
-          <div className="space-y-4">
-            {[
-              { q: "Do I need to know anything technical?", a: "Nope. If you can send a text message, you can use Jarvis.md. We handle everything behind the scenes." },
-              { q: "What's an API key? Do I need one?", a: "It's like a password for AI services. If you have one — great, use Starter. If not, our Pro plan includes everything. You don't need to know what it is." },
-              { q: "Is my data safe?", a: "Yes. Your conversations are encrypted and stored on isolated servers. We can't read them. Nobody can." },
-              { q: "Can I try it before paying?", a: "Absolutely. 50 free messages, no credit card. Test everything first." },
-              { q: "What can it actually do?", a: "Almost anything: emails, scheduling, research, writing, organizing, translating. And you can teach it new things just by asking." },
-            ].map((faq, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.06 }}
-                whileHover={{ y: -2, borderColor: "rgba(255,255,255,0.12)" }}
-                className="rounded-xl border border-white/[0.06] p-6 bg-white/[0.015] transition-all duration-300"
-              >
-                <h3 className="text-[15px] font-bold text-jarvis-text-primary mb-2">{faq.q}</h3>
-                <p className="text-[14px] text-jarvis-text-secondary leading-[1.65]">{faq.a}</p>
+      <section id="faq" className="relative z-10 border-t border-white/[0.04]">
+        <div className="max-w-[700px] mx-auto px-8 py-28">
+          <motion.div {...inV()} className="text-center mb-14">
+            <h2 className="text-[2.2rem] font-extrabold tracking-[-0.03em] text-white">Frequently asked</h2>
+          </motion.div>
+          <div className="space-y-2">
+            {faqs.map((f, i) => (
+              <motion.div key={i} {...inV(i * 0.04)} className="border border-white/[0.06] rounded-xl overflow-hidden">
+                <button onClick={() => setOpenFaq(openFaq === i ? null : i)} className="w-full text-left px-6 py-4 flex items-center justify-between hover:bg-white/[0.02] transition-colors">
+                  <span className="text-[14px] font-semibold text-white/80">{f.q}</span>
+                  <ChevronRight className={`w-4 h-4 text-white/30 transition-transform ${openFaq === i ? 'rotate-90' : ''}`} />
+                </button>
+                <AnimatePresence>
+                  {openFaq === i && (
+                    <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
+                      <p className="px-6 pb-4 text-[13px] text-white/40 leading-relaxed">{f.a}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ═══ FINAL CTA — with floating lobster ═══ */}
+      {/* ═══ FINAL CTA ═══ */}
       <section className="relative z-10 border-t border-white/[0.04]">
-        <div className="max-w-[700px] mx-auto px-6 py-28 text-center relative">
-          <motion.div
-            {...floatY(8, 12)}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none"
-          >
-            <LobsterIcon size={280} className="text-jarvis-accent opacity-[0.025]" />
-          </motion.div>
-          <motion.h2 {...inV()} className="text-display-xl sm:text-[3.5rem] mb-4 relative z-10">
-            <span className="text-gradient-fire">Your AI assistant is waiting.</span>
-          </motion.h2>
-          <motion.p {...inV(0.06)} className="text-body-xl text-jarvis-text-secondary mb-10 relative z-10">
-            50 free messages. Ready in under a minute. No credit card.
-          </motion.p>
-          <motion.div {...inV(0.1)} className="relative z-10">
-            <motion.div whileHover={{ scale: 1.05, boxShadow: "0 16px 48px rgba(226,61,40,0.35)" }} whileTap={{ scale: 0.97 }}>
-              <Link href="/get-started" className="btn-primary inline-flex items-center gap-2.5 !px-10 !py-4 !text-[17px]">
-                Get Started — It&apos;s Free <ArrowRight className="w-4.5 h-4.5" />
-              </Link>
-            </motion.div>
+        <div className="max-w-[800px] mx-auto px-8 py-28 text-center">
+          <motion.div {...inV()}>
+            <div className="mb-6 inline-flex">
+              <LobsterIcon size={48} className="text-jarvis-accent/30" />
+            </div>
+            <h2 className="text-[2.8rem] font-extrabold tracking-[-0.03em] text-white mb-4">Ready to meet your AI agent?</h2>
+            <p className="text-[15px] text-white/40 mb-8 max-w-[420px] mx-auto">50 free messages. No credit card. Set up in 30 seconds.</p>
+            <Link href="/get-started" className="inline-flex items-center gap-2.5 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-semibold text-[15px] px-8 py-4 rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-jarvis-accent/25">
+              <Sparkles className="w-4.5 h-4.5" />
+              Get Started — It&apos;s Free
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </motion.div>
         </div>
       </section>
 
       {/* ═══ FOOTER ═══ */}
-      <motion.div initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 0.8 }} style={{ transformOrigin: "left" }} className="gradient-bar w-full relative z-10" />
-      <footer className="relative z-10 py-8">
-        <div className="max-w-[1200px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="relative z-10 border-t border-white/[0.04]">
+        <div className="max-w-[1280px] mx-auto px-8 py-10 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <LobsterIcon className="text-jarvis-accent/50" size={16} />
-            <span className="text-[14px] text-white/25 font-medium">Jarvis<span className="text-jarvis-accent/50">.md</span></span>
+            <LobsterIcon size={16} className="text-jarvis-accent/50" />
+            <span className="text-[12px] text-white/20 font-medium">© 2026 Jarvis.md</span>
           </div>
           <div className="flex items-center gap-6 text-[12px] text-white/20 font-medium">
-            <a href="#what-it-does" className="hover:text-white/40 transition-colors">Features</a>
-            <a href="#pricing" className="hover:text-white/40 transition-colors">Pricing</a>
-            <Link href="/get-started" className="hover:text-white/40 transition-colors">Get Started</Link>
+            <a href="#" className="hover:text-white/40 transition-colors">Privacy</a>
+            <a href="#" className="hover:text-white/40 transition-colors">Terms</a>
+            <a href="#" className="hover:text-white/40 transition-colors">Contact</a>
           </div>
-          <p className="text-[12px] text-white/15">&copy; {new Date().getFullYear()} Jarvis.md</p>
         </div>
+        <motion.div initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} transition={{ duration: 0.8 }} style={{ transformOrigin: 'left' }} className="gradient-bar w-full" />
       </footer>
     </div>
   );
