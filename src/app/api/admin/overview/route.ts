@@ -145,14 +145,29 @@ export async function GET() {
 
     if (alerts.length === 0) alerts.push({ level: "info", title: "All systems healthy", detail: "No issues detected." });
 
+    // Flatten for frontend compatibility
+    const containerList = containers.map(c => ({ ...c, status: containerStatus[c.name] || "unknown" }));
+    const activeInstances = instances.filter((i: any) => i.status === "active").length;
+    const monthRevenue = (users.filter((u: any) => u.tier === "PRO").length * 19) + (users.filter((u: any) => u.tier === "TEAM").length * 39) + (users.filter((u: any) => u.tier === "STARTER").length * 9);
+    const newUsersToday = users.filter((u: any) => new Date(u.createdAt) >= oneDay).length;
+    const todayMsgCount = await db.message.count({ where: { createdAt: { gte: oneDay } } });
+    const weekAgoMsg = await db.message.count({ where: { createdAt: { gte: sevenDays, lt: oneDay } } });
+    const msgChangePercent = weekAgoMsg > 0 ? Math.round(((todayMsgCount - weekAgoMsg / 7) / (weekAgoMsg / 7)) * 100) : 0;
+
     return NextResponse.json({
       system: {
         cpu: { cores: cpus.length, model: cpus[0]?.model, load: { m1: +loadAvg[0].toFixed(2), m5: +loadAvg[1].toFixed(2), m15: +loadAvg[2].toFixed(2) } },
         memory: { total: totalMem, used: usedMem, free: freeMem, pct: memPct },
         disk,
         uptime: os.uptime(),
-        containers: containers.map(c => ({ ...c, status: containerStatus[c.name] || "unknown" })),
+        containers: containerList,
       },
+      containers: containerList,
+      activeInstances,
+      monthRevenue,
+      newUsersToday,
+      todayMessages: todayMsgCount,
+      msgChangePercent,
       instances,
       totals: {
         users: users.length,

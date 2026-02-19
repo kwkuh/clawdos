@@ -1,100 +1,113 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Code, Loader2, Globe, Terminal, Search, Database, FileText, MessageSquare, Zap, Save, Check } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Zap, Search, Code2, FileText, Mail, Calendar, BarChart2, Image, Brain, RefreshCw, Save } from "lucide-react";
 
-const defaultSkills = [
-  { id: "web_search", name: "Web Search", desc: "Search the internet for real-time information", icon: "Globe", enabled: true, category: "Tools" },
-  { id: "code_exec", name: "Code Execution", desc: "Run Python/JavaScript code in sandbox", icon: "Terminal", enabled: true, category: "Tools" },
-  { id: "web_browse", name: "Web Browsing", desc: "Read and extract content from web pages", icon: "Search", enabled: true, category: "Tools" },
-  { id: "memory", name: "Persistent Memory", desc: "Remember user preferences and context between sessions", icon: "Database", enabled: true, category: "Core" },
-  { id: "file_ops", name: "File Operations", desc: "Read, write, and process uploaded files", icon: "FileText", enabled: true, category: "Tools" },
-  { id: "multi_turn", name: "Multi-Turn Chat", desc: "Maintain context across conversations", icon: "MessageSquare", enabled: true, category: "Core" },
-  { id: "auto_router", name: "Auto Model Router", desc: "Automatically pick the best model per prompt", icon: "Zap", enabled: true, category: "Core" },
-];
+const SKILL_ICONS: Record<string, any> = {
+  webSearch: Search, codeExecution: Code2, fileAnalysis: FileText,
+  emailDraft: Mail, calendarAssist: Calendar, dataAnalysis: BarChart2,
+  imageGeneration: Image, memory: Brain,
+};
 
-const iconMap: Record<string, any> = { Globe, Terminal, Search, Database, FileText, MessageSquare, Zap };
-
-export default function SkillsPage() {
-  const [skills, setSkills] = useState(defaultSkills);
+export default function SkillsAdminPage() {
+  const [skills, setSkills] = useState<Record<string, any>>({});
+  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [toast, setToast] = useState("");
+  const [msg, setMsg] = useState("");
 
-  useEffect(() => {
-    fetch("/api/admin/appearance").then(r => r.json()).then(d => {
-      if (d.skills) {
-        setSkills(prev => prev.map(s => ({ ...s, enabled: d.skills[s.id] !== undefined ? d.skills[s.id] : s.enabled })));
-      }
-    });
-  }, []);
+  const load = async () => {
+    setLoading(true);
+    try {
+      const r = await fetch("/api/admin/appearance");
+      const d = await r.json();
+      setSkills(d.skills || {});
+    } catch {}
+    setLoading(false);
+  };
 
-  const toggle = (id: string) => {
-    setSkills(s => s.map(sk => sk.id === id ? { ...sk, enabled: !sk.enabled } : sk));
+  useEffect(() => { load(); }, []);
+
+  const toggle = (key: string) => {
+    setSkills(prev => ({ ...prev, [key]: { ...prev[key], enabled: !prev[key]?.enabled } }));
   };
 
   const save = async () => {
-    setSaving(true);
-    const skillState: Record<string, boolean> = {};
-    skills.forEach(s => { skillState[s.id] = s.enabled; });
-    await fetch("/api/admin/appearance", {
-      method: "PUT", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ skills: skillState }),
-    });
+    setSaving(true); setMsg("");
+    try {
+      const r = await fetch("/api/admin/appearance", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ skills }),
+      });
+      const d = await r.json();
+      setMsg(d.ok ? "Skills saved" : d.error || "Error");
+    } catch { setMsg("Failed to save"); }
     setSaving(false);
-    setToast("Saved"); setTimeout(() => setToast(""), 2000);
   };
 
-  const categories = [...new Set(skills.map(s => s.category))];
+  const skillKeys = Object.keys(skills);
+  const enabledCount = skillKeys.filter(k => skills[k]?.enabled).length;
 
   return (
-    <div className="p-8 max-w-5xl mx-auto space-y-6">
-      {toast && <div className="fixed top-4 right-4 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-xs font-medium flex items-center gap-1.5"><Check className="w-3.5 h-3.5" />{toast}</div>}
-
-      <div className="flex items-center justify-between">
+    <div className="admin-light p-6 max-w-4xl">
+      <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 flex items-center justify-center">
-            <Code className="w-5 h-5 text-purple-600" />
+          <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+            <Zap className="w-5 h-5 text-purple-600" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-[#1A1A1A]">Agent Skills</h1>
-            <p className="text-body-sm text-[#9B9B9B]">Toggle capabilities available to agents</p>
+            <h1 className="text-2xl font-semibold text-[#1A1A1A]">Agent Skills</h1>
+            <p className="text-sm text-[#6B7280]">{enabledCount} of {skillKeys.length} skills enabled</p>
           </div>
         </div>
-        <button onClick={save} disabled={saving}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-jarvis-accent text-white text-xs font-medium hover:bg-jarvis-accent/90 disabled:opacity-50">
-          {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} Save
-        </button>
+        <div className="flex gap-2">
+          <button onClick={load} className="admin-btn flex items-center gap-2">
+            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+          </button>
+          <button onClick={save} disabled={saving} className="admin-btn-primary flex items-center gap-2 px-4 py-2 rounded-xl">
+            {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Save
+          </button>
+        </div>
       </div>
 
-      {categories.map(cat => (
-        <div key={cat}>
-          <h2 className="text-xs font-semibold text-[#6B6B6B] mb-3 uppercase tracking-wider">{cat}</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {skills.filter(s => s.category === cat).map(skill => {
-              const Icon = iconMap[skill.icon] || Code;
-              return (
-                <div key={skill.id}
-                  className={cn("flex items-center gap-4 px-5 py-4 rounded-xl border transition-all cursor-pointer",
-                    skill.enabled ? "bg-white/[0.02] border-black/[0.08] hover:border-black/[0.1]" : "bg-white/[0.01] border-white/[0.03] opacity-50")}
-                  onClick={() => toggle(skill.id)}>
-                  <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center",
-                    skill.enabled ? "bg-jarvis-accent/[0.08]" : "bg-black/[0.03]")}>
-                    <Icon className={cn("w-5 h-5", skill.enabled ? "text-jarvis-accent" : "text-[#9B9B9B]")} />
+      {msg && <div className={`mb-4 px-4 py-2.5 rounded-xl text-sm ${msg.includes("saved") ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200"}`}>{msg}</div>}
+
+      <div className="grid grid-cols-2 gap-4">
+        {skillKeys.map(key => {
+          const Icon = SKILL_ICONS[key] || Zap;
+          const skill = skills[key];
+          return (
+            <div key={key} className={`admin-card p-5 rounded-2xl transition-all ${skill?.enabled ? "border-l-4 border-l-[#E23D28]" : ""}`}>
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${skill?.enabled ? "bg-[#E23D28]/10" : "bg-[#F7F7F8]"}`}>
+                    <Icon className={`w-5 h-5 ${skill?.enabled ? "text-[#E23D28]" : "text-[#9CA3AF]"}`} />
                   </div>
-                  <div className="flex-1">
-                    <p className="text-xs font-semibold text-[#1A1A1A]">{skill.name}</p>
-                    <p className="text-[10px] text-[#9B9B9B]">{skill.desc}</p>
-                  </div>
-                  <div className={cn("w-10 h-6 rounded-full transition-colors flex items-center px-0.5",
-                    skill.enabled ? "bg-jarvis-accent" : "bg-white/[0.1]")}>
-                    <div className={cn("w-5 h-5 rounded-full bg-white transition-transform", skill.enabled ? "translate-x-4" : "translate-x-0")} />
+                  <div>
+                    <div className="font-medium text-[#1A1A1A] text-sm capitalize">
+                      {key.replace(/([A-Z])/g, " $1").trim()}
+                    </div>
+                    <div className="text-xs text-[#6B7280] mt-0.5">{skill?.description || ""}</div>
                   </div>
                 </div>
-              );
-            })}
-          </div>
+                <button
+                  onClick={() => toggle(key)}
+                  className={`relative w-11 h-6 rounded-full transition-colors ${skill?.enabled ? "bg-[#E23D28]" : "bg-[#E5E7EB]"}`}
+                >
+                  <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${skill?.enabled ? "translate-x-6" : "translate-x-1"}`} />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {skillKeys.length === 0 && !loading && (
+        <div className="text-center text-[#9CA3AF] py-12">
+          <Zap className="w-8 h-8 mx-auto mb-2 opacity-40" />
+          No skills configured yet
         </div>
-      ))}
+      )}
     </div>
   );
 }

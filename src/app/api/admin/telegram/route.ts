@@ -1,70 +1,102 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
-import { getBotToken, setBotToken, setWebhook, deleteWebhook, getBotInfo } from "@/lib/telegram";
-import { db } from "@/lib/db";
+import { readFileSync, writeFileSync, existsSync } from "fs";
+
+const SETTINGS_PATH = "/root/.openclaw/jarvis-settings.json";
+const OPENCLAW_PATH = "/root/.openclaw/openclaw.json";
+
+function readSettings() {
+  try { return JSON.parse(readFileSync(SETTINGS_PATH, "utf8")); } catch { return {}; }
+}
+function readOpenClaw() {
+  try { return JSON.parse(readFileSync(OPENCLAW_PATH, "utf8")); } catch { return {}; }
+}
 
 export async function GET() {
   try {
     await requireAdmin();
-    const token = getBotToken();
-    const masked = token ? token.slice(0, 8) + "..." + token.slice(-4) : "";
+    const oc = readOpenClaw();
+    const tg = oc?.channels?.telegram || {};
+    const botToken = tg.botToken || "";
+    const configured = !!botToken;
 
     let botInfo = null;
-    if (token) {
-      try { botInfo = await getBotInfo(); } catch {}
+    let botUsername = "";
+    if (configured) {
+      try {
+        const r = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
+        const d = await r.json();
+        if (d.ok) {
+          botInfo = d.result;
+          botUsername = d.result.username;
+        }
+      } catch {}
     }
 
+    // Count users with telegram linked
+    const { db } = await import("@/lib/db");
     const linkedUsers = await db.user.count({ where: { telegramChatId: { not: null } } });
 
     return NextResponse.json({
-      configured: !!token,
-      tokenMasked: masked,
+      configured,
+      mode: "openclaw-native",
+      description: "Telegram is handled natively by OpenClaw. No webhook needed — uses long polling.",
+      botToken: botToken ? botToken.slice(0, 8) + "..." + botToken.slice(-4) : "",
+      botUsername,
       botInfo,
       linkedUsers,
-      webhookUrl: token ? process.env.NEXT_PUBLIC_APP_URL + "/api/telegram/webhook" : null,
+      botLink: botUsername ? `https://t.me/${botUsername}` : null,
+      dmPolicy: tg.dmPolicy || "open",
+      streamMode: tg.streamMode || "partial",
     });
-  } catch { return NextResponse.json({ error: "Forbidden" }, { status: 403 }); }
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: e.message === "Forbidden" ? 403 : 500 });
+  }
 }
 
 export async function POST(req: NextRequest) {
   try {
     await requireAdmin();
     const body = await req.json();
+    const { action, botToken } = body;
 
-    if (body.action === "configure") {
-      const token = body.token?.trim();
-      if (!token) return NextResponse.json({ error: "Token required" }, { status: 400 });
+    if (action === "save" && botToken) {
+      // Update openclaw.json with new bot token
+      const oc = readOpenClaw();
+      if (!oc.channels) oc.channels = {};
+      if (!oc.channels.telegram) oc.channels.telegram = {};
+      oc.channels.telegram.botToken = botToken;
+      oc.channels.telegram.dmPolicy = "open";
+      oc.channels.telegram.allowFrom = ["*"];
+      oc.channels.telegram.groupPolicy = "allowlist";
+      oc.channels.telegram.streamMode = "partial";
+      writeFileSync(OPENCLAW_PATH, JSON.stringify(oc, null, 2));
 
-      // Verify token
-      setBotToken(token);
-      const botInfo = await getBotInfo();
-      if (!botInfo) {
-        setBotToken("");
-        return NextResponse.json({ error: "Invalid bot token" }, { status: 400 });
-      }
+      // Also save to settings
+      const settings = readSettings();
+      if (!settings.telegram) settings.telegram = {};
+      settings.telegram.botToken = botToken;
+      settings.telegram.enabled = true;
+      writeFileSync(SETTINGS_PATH, JSON.stringify(settings, null, 2));
 
-      // Set webhook
-      const webhookUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://jarvis.md") + "/api/telegram/webhook";
-      const ok = await setWebhook(webhookUrl);
-      if (!ok) {
-        return NextResponse.json({ error: "Failed to set webhook. Make sure your domain has valid SSL." }, { status: 500 });
-      }
+      // Restart OpenClaw to pick up new token
+      const { execSync } = await import("child_process");
+      try { execSync("docker restart jarvis-openclaw 2>/dev/null", { timeout: 10000 }); } catch {}
 
-      return NextResponse.json({ ok: true, botInfo, webhookUrl });
+      return NextResponse.json({ ok: true, message: "Bot token saved. OpenClaw restarting with new Telegram config..." });
     }
 
-    if (body.action === "disconnect") {
-      await deleteWebhook();
-      setBotToken("");
-      return NextResponse.json({ ok: true });
+    if (action === "test") {
+      const oc = readOpenClaw();
+      const token = oc?.channels?.telegram?.botToken;
+      if (!token) return NextResponse.json({ error: "No bot token configured" }, { status: 400 });
+      const r = await fetch(`https://api.telegram.org/bot${token}/getMe`);
+      const d = await r.json();
+      return NextResponse.json({ ok: d.ok, botInfo: d.result, error: d.description });
     }
 
-    if (body.action === "refresh_webhook") {
-      const webhookUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://jarvis.md") + "/api/telegram/webhook";
-      const ok = await setWebhook(webhookUrl);
-      return NextResponse.json({ ok });
-    }
-
-    return NextResponse.json({ error: "Invalid action" }, { status: 400 });
-  } catch { return NextResponse.json({ error: "Forbidden" }, { status: 403 }); }
+    return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: 500 });
+  }
 }

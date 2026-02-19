@@ -1,193 +1,164 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Send, Users, Globe, Loader2, Check, AlertTriangle, Bot, Eye, EyeOff, RefreshCw, Unlink, ExternalLink } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Send, Bot, Users, ExternalLink, RefreshCw, CheckCircle, AlertCircle, Eye, EyeOff, Save } from "lucide-react";
 
-export default function TelegramPage() {
+export default function TelegramAdminPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState("");
+  const [tokenInput, setTokenInput] = useState("");
   const [showToken, setShowToken] = useState(false);
-  const [configuring, setConfiguring] = useState(false);
-  const [disconnecting, setDisconnecting] = useState(false);
-  const [toast, setToast] = useState("");
-  const [linkedUsers, setLinkedUsers] = useState<any[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState("");
 
-  const fetchData = async () => {
-    const res = await fetch("/api/admin/telegram");
-    const d = await res.json();
-    setData(d);
+  const load = async () => {
+    setLoading(true);
+    try { const r = await fetch("/api/admin/telegram"); setData(await r.json()); } catch {}
     setLoading(false);
   };
 
-  const fetchLinkedUsers = async () => {
+  useEffect(() => { load(); }, []);
+
+  const save = async () => {
+    if (!tokenInput.trim()) return;
+    setSaving(true); setMsg("");
     try {
-      const res = await fetch("/api/admin/users");
-      const d = await res.json();
-      setLinkedUsers((d.users || []).filter((u: any) => u.telegramChatId));
-    } catch {}
-  };
-
-  useEffect(() => { fetchData(); fetchLinkedUsers(); }, []);
-
-  const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 3000); };
-
-  const connect = async () => {
-    if (!token.trim()) return;
-    setConfiguring(true);
-    try {
-      const res = await fetch("/api/admin/telegram", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "configure", token: token.trim() }),
+      const r = await fetch("/api/admin/telegram", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save", botToken: tokenInput.trim() })
       });
-      const d = await res.json();
-      if (d.error) { showToast("Error: " + d.error); }
-      else { showToast("Bot connected: @" + (d.botInfo?.username || "")); setToken(""); fetchData(); }
-    } catch { showToast("Connection failed"); }
-    setConfiguring(false);
+      const d = await r.json();
+      setMsg(d.message || d.error || "Done");
+      if (d.ok) { setTokenInput(""); setTimeout(load, 5000); }
+    } catch { setMsg("Request failed"); }
+    setSaving(false);
   };
 
-  const disconnect = async () => {
-    if (!confirm("Disconnect Telegram bot? Users will lose bot access.")) return;
-    setDisconnecting(true);
-    await fetch("/api/admin/telegram", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "disconnect" }) });
-    showToast("Telegram disconnected");
-    setDisconnecting(false);
-    fetchData();
+  const test = async () => {
+    const r = await fetch("/api/admin/telegram", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "test" })
+    });
+    const d = await r.json();
+    setMsg(d.ok ? `✅ Bot OK: @${d.botInfo?.username}` : `❌ ${d.error}`);
   };
-
-  const refreshWebhook = async () => {
-    const res = await fetch("/api/admin/telegram", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "refresh_webhook" }) });
-    const d = await res.json();
-    showToast(d.ok ? "Webhook refreshed" : "Failed: " + (d.error || "unknown"));
-    fetchData();
-  };
-
-  const connected = data?.botInfo;
 
   return (
-    <div className="p-8 max-w-4xl mx-auto space-y-6">
-      {/* Toast */}
-      {toast && <div className="fixed top-4 right-4 z-50 px-4 py-2.5 rounded-xl bg-jarvis-accent text-white text-xs font-medium shadow-lg">{toast}</div>}
-
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2AABEE]/20 to-[#2AABEE]/5 flex items-center justify-center">
-          <Send className="w-5 h-5 text-[#2AABEE]" />
+    <div className="admin-light p-6 max-w-3xl">
+      <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-[#229ED9]/10 flex items-center justify-center">
+            <Send className="w-5 h-5 text-[#229ED9]" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-semibold text-[#1A1A1A]">Telegram Bot</h1>
+            <p className="text-sm text-[#6B7280]">Native OpenClaw long-polling — no webhook required</p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-xl font-bold text-[#1A1A1A]">Telegram Bot</h1>
-          <p className="text-body-sm text-[#9B9B9B]">Connect and manage your Telegram bot</p>
+        <button onClick={load} className="admin-btn flex items-center gap-2">
+          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
+        </button>
+      </div>
+
+      {/* Mode explanation */}
+      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+        <div className="flex items-start gap-3">
+          <Bot className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+          <div>
+            <div className="font-medium text-blue-800 mb-1">OpenClaw Native Mode</div>
+            <div className="text-sm text-blue-600">The Telegram bot runs directly inside OpenClaw via long polling. No webhook URL needed, no port forwarding. OpenClaw handles all bot interactions automatically — users just message the bot and get instant AI responses.</div>
+          </div>
         </div>
       </div>
 
-      {loading ? <Loader2 className="w-6 h-6 animate-spin text-[#9B9B9B] mx-auto" /> : (
-        <div className="space-y-4">
-          {/* Connection Status */}
-          <div className={cn("flex items-center gap-4 px-5 py-4 rounded-xl border",
-            connected ? "bg-emerald-500/[0.05] border-emerald-500/10" : "bg-amber-500/[0.05] border-amber-500/10")}>
-            {connected ? <Check className="w-5 h-5 text-emerald-600" /> : <AlertTriangle className="w-5 h-5 text-amber-600" />}
-            <div className="flex-1">
-              <p className={cn("text-sm font-semibold", connected ? "text-emerald-600" : "text-amber-600")}>
-                {connected ? `Connected — @${data.botInfo.username}` : "Not Connected"}
-              </p>
-              <p className="text-[10px] text-[#9B9B9B]">{connected ? "Bot is active and receiving messages" : "Connect a Telegram bot to enable messaging channel"}</p>
-            </div>
-            {connected && (
-              <div className="flex gap-1">
-                <button onClick={refreshWebhook} className="p-2 rounded-lg hover:bg-black/[0.04]" title="Refresh webhook"><RefreshCw className="w-4 h-4 text-[#9B9B9B]" /></button>
-                <button onClick={disconnect} disabled={disconnecting} className="p-2 rounded-lg hover:bg-red-50" title="Disconnect">
-                  {disconnecting ? <Loader2 className="w-4 h-4 animate-spin text-red-600" /> : <Unlink className="w-4 h-4 text-red-600" />}
-                </button>
+      {/* Status */}
+      {data && (
+        <div className="admin-card p-5 rounded-2xl mb-6">
+          <div className="grid grid-cols-3 gap-4">
+            <div className="bg-[#F7F7F8] rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-1">
+                {data.configured ?
+                  <CheckCircle className="w-4 h-4 text-green-600" /> :
+                  <AlertCircle className="w-4 h-4 text-red-500" />}
+                <span className="text-xs text-[#6B7280]">Status</span>
               </div>
-            )}
+              <div className="font-semibold text-[#1A1A1A]">{data.configured ? "Active" : "Not configured"}</div>
+              <div className="text-xs text-[#6B7280] mt-1">OpenClaw native</div>
+            </div>
+            <div className="bg-[#F7F7F8] rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Bot className="w-4 h-4 text-[#6B7280]" />
+                <span className="text-xs text-[#6B7280]">Bot</span>
+              </div>
+              <div className="font-semibold text-[#1A1A1A] text-sm">{data.botUsername ? `@${data.botUsername}` : "—"}</div>
+              {data.botLink && (
+                <a href={data.botLink} target="_blank" className="text-xs text-blue-600 flex items-center gap-1 mt-1 hover:underline">
+                  Open bot <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+            </div>
+            <div className="bg-[#F7F7F8] rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Users className="w-4 h-4 text-[#6B7280]" />
+                <span className="text-xs text-[#6B7280]">Linked Users</span>
+              </div>
+              <div className="font-semibold text-[#1A1A1A]">{data.linkedUsers || 0}</div>
+              <div className="text-xs text-[#6B7280] mt-1">via Telegram ID</div>
+            </div>
           </div>
 
-          {/* Connect Form (when not connected) */}
-          {!connected && (
-            <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6 space-y-4">
-              <h3 className="text-sm font-semibold text-[#1A1A1A]">Connect Bot</h3>
-              <div className="space-y-3">
-                <ol className="text-xs text-[#9B9B9B] space-y-1.5 list-decimal list-inside">
-                  <li>Open <a href="https://t.me/BotFather" target="_blank" className="text-[#2AABEE] hover:underline">@BotFather</a> on Telegram</li>
-                  <li>Send <code className="px-1.5 py-0.5 bg-black/[0.04] rounded text-[10px] font-mono">/newbot</code> and follow the prompts</li>
-                  <li>Copy the bot token and paste it below</li>
-                </ol>
-                <div className="relative">
-                  <input type={showToken ? "text" : "password"} value={token} onChange={e => setToken(e.target.value)}
-                    placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz..."
-                    className="w-full px-4 py-3 pr-10 bg-black/[0.03] border border-black/[0.08] rounded-xl text-xs text-[#1A1A1A] font-mono focus:outline-none focus:border-[#2AABEE]/30"
-                    onKeyDown={e => e.key === "Enter" && connect()} />
-                  <button onClick={() => setShowToken(!showToken)} className="absolute right-3 top-1/2 -translate-y-1/2">
-                    {showToken ? <EyeOff className="w-4 h-4 text-[#9B9B9B]" /> : <Eye className="w-4 h-4 text-[#9B9B9B]" />}
-                  </button>
-                </div>
-                <button onClick={connect} disabled={configuring || !token.trim()}
-                  className="w-full py-2.5 rounded-xl bg-[#2AABEE] text-white text-xs font-semibold hover:bg-[#2AABEE]/90 disabled:opacity-40 flex items-center justify-center gap-2">
-                  {configuring ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                  {configuring ? "Connecting..." : "Connect Bot"}
-                </button>
+          {data.configured && (
+            <div className="mt-4 pt-4 border-t border-[#E5E7EB] flex items-center justify-between">
+              <div className="text-sm text-[#6B7280]">
+                Token: <code className="bg-[#F7F7F8] px-2 py-0.5 rounded text-xs">{data.botToken}</code>
+                &nbsp;·&nbsp; DM Policy: <span className="font-medium">{data.dmPolicy}</span>
+                &nbsp;·&nbsp; Stream: <span className="font-medium">{data.streamMode}</span>
               </div>
+              <button onClick={test} className="admin-btn text-xs px-3 py-1.5">Test Bot</button>
             </div>
           )}
-
-          {/* Bot Details (when connected) */}
-          {connected && (
-            <>
-              <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6">
-                <h3 className="text-sm font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2"><Bot className="w-4 h-4" /> Bot Info</h3>
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="px-4 py-3 bg-white/[0.02] rounded-xl">
-                    <p className="text-[10px] text-[#9B9B9B] uppercase">Username</p>
-                    <p className="text-xs text-[#1A1A1A] font-medium mt-0.5">@{data.botInfo.username}</p>
-                  </div>
-                  <div className="px-4 py-3 bg-white/[0.02] rounded-xl">
-                    <p className="text-[10px] text-[#9B9B9B] uppercase">Bot Name</p>
-                    <p className="text-xs text-[#1A1A1A] font-medium mt-0.5">{data.botInfo.first_name}</p>
-                  </div>
-                  <div className="px-4 py-3 bg-white/[0.02] rounded-xl">
-                    <p className="text-[10px] text-[#9B9B9B] uppercase">Token</p>
-                    <p className="text-xs text-[#9B9B9B] font-mono mt-0.5">{data.tokenMasked}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Webhook */}
-              <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6">
-                <h3 className="text-sm font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2"><Globe className="w-4 h-4" /> Webhook</h3>
-                <div className="px-4 py-3 bg-white/[0.02] rounded-xl">
-                  <p className="text-xs font-mono text-[#9B9B9B] break-all">{data.webhookUrl || "Not set"}</p>
-                </div>
-              </div>
-
-              {/* Linked Users */}
-              <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6">
-                <h3 className="text-sm font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2"><Users className="w-4 h-4" /> Linked Users ({data.linkedUsers || 0})</h3>
-                {linkedUsers.length === 0 ? (
-                  <p className="text-xs text-[#9B9B9B] text-center py-4">No users have linked their Telegram accounts yet</p>
-                ) : (
-                  <div className="space-y-1">
-                    {linkedUsers.map((u: any) => (
-                      <div key={u.id} className="flex items-center justify-between px-4 py-2.5 bg-white/[0.02] rounded-lg">
-                        <div>
-                          <span className="text-xs text-[#1A1A1A] font-medium">{u.name || u.email}</span>
-                          <span className="text-[10px] text-[#9B9B9B] ml-2">@{u.telegramUsername || "—"}</span>
-                        </div>
-                        <span className="text-[10px] text-[#9B9B9B]">{u.telegramLinkedAt ? new Date(u.telegramLinkedAt).toLocaleDateString() : "—"}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Bot Link */}
-              <a href={"https://t.me/" + data.botInfo.username} target="_blank" rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 py-3 rounded-xl bg-[#2AABEE]/10 text-[#2AABEE] text-xs font-semibold hover:bg-[#2AABEE]/20 transition-colors">
-                <Send className="w-4 h-4" /> Open @{data.botInfo.username} in Telegram <ExternalLink className="w-3 h-3" />
-              </a>
-            </>
-          )}
+          {msg && <div className={`mt-3 text-sm px-3 py-2 rounded-lg ${msg.startsWith("✅") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>{msg}</div>}
         </div>
       )}
+
+      {/* Bot token input */}
+      <div className="admin-card p-5 rounded-2xl">
+        <div className="text-sm font-medium text-[#1A1A1A] mb-4">
+          {data?.configured ? "Update Bot Token" : "Configure Bot Token"}
+        </div>
+        <div className="text-xs text-[#6B7280] mb-4">
+          1. Open Telegram → search <strong>@BotFather</strong><br />
+          2. Send <code>/newbot</code> → follow prompts to create a bot<br />
+          3. Copy the bot token and paste below<br />
+          4. Click Save — OpenClaw restarts automatically
+        </div>
+        <div className="flex gap-2">
+          <div className="flex-1 relative">
+            <input
+              type={showToken ? "text" : "password"}
+              value={tokenInput}
+              onChange={e => setTokenInput(e.target.value)}
+              placeholder="1234567890:AAFxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+              className="admin-input w-full px-4 py-2.5 text-sm rounded-xl pr-10"
+            />
+            <button
+              onClick={() => setShowToken(s => !s)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#1A1A1A]"
+            >
+              {showToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            </button>
+          </div>
+          <button
+            onClick={save}
+            disabled={saving || !tokenInput.trim()}
+            className="admin-btn-primary flex items-center gap-2 px-5 py-2.5 rounded-xl disabled:opacity-50"
+          >
+            {saving ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Save
+          </button>
+        </div>
+        {msg && <div className={`mt-3 text-sm px-3 py-2 rounded-lg ${msg.startsWith("✅") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>{msg}</div>}
+      </div>
     </div>
   );
 }
