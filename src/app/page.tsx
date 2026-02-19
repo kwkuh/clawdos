@@ -58,8 +58,8 @@ export default function LandingPage() {
           <span className="font-semibold text-lg tracking-tight text-jarvis-text-primary">Jarvis<span className="text-jarvis-accent">.md</span></span>
         </Link>
         <div className="flex items-center gap-2">
-          <Link href="/login" className="btn-ghost text-body-sm">Log in</Link>
-          <Link href="/login" className="btn-primary flex items-center gap-2">
+          <Link href="/get-started" className="btn-ghost text-body-sm">Log in</Link>
+          <Link href="/get-started" className="btn-primary flex items-center gap-2">
             Get Started <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -86,7 +86,7 @@ export default function LandingPage() {
         </motion.p>
 
         <motion.div {...fade(0.3)} className="flex items-center justify-center gap-3 flex-wrap">
-          <Link href="/login" className="btn-primary flex items-center gap-2 px-8 py-3.5 text-base">
+          <Link href="/get-started" className="btn-primary flex items-center gap-2 px-8 py-3.5 text-base">
             Deploy Your Agent <ArrowRight className="w-4 h-4" />
           </Link>
           <a href="#pricing" className="btn-secondary flex items-center gap-2">
@@ -275,7 +275,7 @@ export default function LandingPage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/login" className={plan.primary ? "btn-primary w-full text-center block" : "btn-secondary w-full text-center block"}>
+              <Link href="/get-started" className={plan.primary ? "btn-primary w-full text-center block" : "btn-secondary w-full text-center block"}>
                 {plan.cta}
               </Link>
             </div>
@@ -290,7 +290,7 @@ export default function LandingPage() {
         </div>
         <h2 className="text-display-md text-gradient-subtle mb-4">Ready to get your claws on AI?</h2>
         <p className="text-body-lg text-jarvis-text-secondary mb-10">Deploy your first agent in under 60 seconds.</p>
-        <Link href="/login" className="btn-primary inline-flex items-center gap-2 px-10 py-4 text-base">
+        <Link href="/get-started" className="btn-primary inline-flex items-center gap-2 px-10 py-4 text-base">
           Start for Free <ArrowRight className="w-4 h-4" />
         </Link>
       </section>
