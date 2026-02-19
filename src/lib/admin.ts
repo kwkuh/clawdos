@@ -12,7 +12,8 @@ export async function isAdmin(): Promise<boolean> {
 
   try {
     const cookieStore = cookies();
-    const tokenCookie = cookieStore.get("__Secure-next-auth.session-token") 
+    const tokenCookie = cookieStore.get("jarvis.session-token")
+      || cookieStore.get("__Secure-next-auth.session-token") 
       || cookieStore.get("next-auth.session-token");
     if (tokenCookie) {
       const { decode } = await import("next-auth/jwt");
