@@ -1,184 +1,153 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOpenClawClient } from "@/lib/openclaw/client";
-import { sendTelegramMessage, sendTypingAction, getBotToken } from "@/lib/telegram";
+import { deductCredits, checkCredits } from "@/lib/credits";
+import fs from "fs";
+import path from "path";
 
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/root/.openclaw", "jarvis-settings.json");
+function getSettings() { try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch { return {}; } }
 
-function generateTitle(message: string): string {
-  const clean = message.replace(/\n/g, " ").trim();
-  if (clean.length <= 40) return clean;
-  const words = clean.split(" ");
-  let title = "";
-  for (const w of words) { if ((title + " " + w).length > 40) break; title += (title ? " " : "") + w; }
-  return title + "...";
+async function sendTelegramMessage(chatId: number, text: string, token: string) {
+  const chunks = text.match(/[\s\S]{1,4096}/g) || [text];
+  for (const chunk of chunks) {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text: chunk, parse_mode: "Markdown" }),
+    }).catch(() => {});
+  }
+}
+
+async function sendTyping(chatId: number, token: string) {
+  await fetch(`https://api.telegram.org/bot${token}/sendChatAction`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, action: "typing" }),
+  }).catch(() => {});
 }
 
 export async function POST(req: NextRequest) {
   try {
-    const token = getBotToken();
-    if (!token) return NextResponse.json({ ok: true });
+    const settings = getSettings();
+    const botToken = settings?.telegram?.botToken;
+    if (!botToken) return NextResponse.json({ ok: false });
 
     const update = await req.json();
-    const msg = update.message;
-    if (!msg || !msg.text || !msg.chat) return NextResponse.json({ ok: true });
+    const msg = update.message || update.edited_message;
+    if (!msg) return NextResponse.json({ ok: true });
 
-    const chatId = String(msg.chat.id);
-    const text = msg.text.trim();
+    const chatId = msg.chat.id;
+    const text = msg.text || "";
     const username = msg.from?.username || "";
 
-    // /start
-    if (text === "/start") {
-      const existing = await db.user.findFirst({ where: { telegramChatId: chatId } });
-      if (existing) {
-        await sendTelegramMessage(chatId, "✅ Already connected as *" + (existing.name || existing.email) + "*\n\nJust send a message to chat with your AI agent!");
-        return NextResponse.json({ ok: true });
-      }
-      await sendTelegramMessage(chatId,
-        "🤖 *Welcome to Jarvis.md!*\n\n" +
-        "To connect your account:\n" +
-        "1. Go to jarvis.md → Connections\n" +
-        "2. Click Connect Telegram\n" +
-        "3. Copy the 6-digit code\n" +
-        "4. Send it here: `/link CODE`"
-      );
+    // === /start ===
+    if (text === "/start" || text.startsWith("/start ")) {
+      await sendTelegramMessage(chatId, `*Welcome to Jarvis.md!* 🦞\n\nI\'m Jarvis, your AI agent.\n\n*To link your Jarvis.md account:*\n1. Go to jarvis.md/connections\n2. Click "Connect Telegram"\n3. Send the code here: \`/link YOUR_CODE\`\n\nOr just start chatting — I\'ll create a guest session for you!`, botToken);
       return NextResponse.json({ ok: true });
     }
 
-    // /link CODE
+    // === /link CODE ===
     if (text.startsWith("/link ")) {
-      const code = text.replace("/link ", "").trim().toUpperCase();
-      if (!code || code.length < 4) {
-        await sendTelegramMessage(chatId, "❌ Invalid code. Get one from jarvis.md → Connections.");
-        return NextResponse.json({ ok: true });
-      }
+      const code = text.split(" ")[1]?.toUpperCase().trim();
+      if (!code) { await sendTelegramMessage(chatId, "Usage: /link YOUR_CODE\nGet your code from jarvis.md/connections", botToken); return NextResponse.json({ ok: true }); }
+
       const user = await db.user.findFirst({ where: { telegramLinkCode: code } });
-      if (!user) {
-        await sendTelegramMessage(chatId, "❌ Code not found or expired. Generate a new one.");
-        return NextResponse.json({ ok: true });
-      }
-      const existingLink = await db.user.findFirst({ where: { telegramChatId: chatId } });
-      if (existingLink && existingLink.id !== user.id) {
-        await sendTelegramMessage(chatId, "⚠️ This Telegram is already linked to another account.");
-        return NextResponse.json({ ok: true });
-      }
-      await db.user.update({
-        where: { id: user.id },
-        data: { telegramChatId: chatId, telegramUsername: username || null, telegramLinkCode: null, telegramLinkedAt: new Date() },
-      });
-      await sendTelegramMessage(chatId,
-        "✅ *Connected!* Linked to *" + (user.name || user.email) + "*\n\n" +
-        "Chat with your AI agent directly here!\n\n" +
-        "Commands:\n/new — Start new conversation\n/status — Account info\n/unlink — Disconnect"
-      );
+      if (!user) { await sendTelegramMessage(chatId, "Invalid or expired code. Get a new one from jarvis.md/connections", botToken); return NextResponse.json({ ok: true }); }
+
+      await db.user.update({ where: { id: user.id }, data: { telegramChatId: String(chatId), telegramUsername: username, telegramLinkedAt: new Date(), telegramLinkCode: null } });
+      await sendTelegramMessage(chatId, `✅ *Linked!* Your Telegram is now connected to your Jarvis.md account.\n\nYou can now chat with your AI agent directly here. Your conversations sync with your web dashboard.`, botToken);
       return NextResponse.json({ ok: true });
     }
 
-    // /unlink
+    // === /unlink ===
     if (text === "/unlink") {
-      const user = await db.user.findFirst({ where: { telegramChatId: chatId } });
-      if (!user) { await sendTelegramMessage(chatId, "Not linked."); return NextResponse.json({ ok: true }); }
-      await db.user.update({ where: { id: user.id }, data: { telegramChatId: null, telegramUsername: null, telegramLinkedAt: null } });
-      await sendTelegramMessage(chatId, "✅ Disconnected. Chat history preserved on web.");
+      const user = await db.user.findFirst({ where: { telegramChatId: String(chatId) } });
+      if (user) { await db.user.update({ where: { id: user.id }, data: { telegramChatId: null, telegramUsername: null, telegramLinkedAt: null } }); }
+      await sendTelegramMessage(chatId, "Your Telegram has been unlinked from Jarvis.md.", botToken);
       return NextResponse.json({ ok: true });
     }
 
-    // /new
+    // === /new ===
     if (text === "/new") {
-      const user = await db.user.findFirst({ where: { telegramChatId: chatId } });
-      if (!user) { await sendTelegramMessage(chatId, "Not linked. Send /start"); return NextResponse.json({ ok: true }); }
-      const conv = await db.conversation.create({ data: { userId: user.id, title: "New Chat" } });
-      await sendTelegramMessage(chatId, "🆕 New conversation started! Send your message.");
+      const user = await db.user.findFirst({ where: { telegramChatId: String(chatId) } });
+      if (user) {
+        const conv = await db.conversation.create({ data: { title: "Telegram Chat", userId: user.id } });
+        await sendTelegramMessage(chatId, `✅ Started a new conversation! ID: ${conv.id.slice(-6)}`, botToken);
+      }
       return NextResponse.json({ ok: true });
     }
 
-    // /status
+    // === /status ===
     if (text === "/status") {
-      const user = await db.user.findFirst({ where: { telegramChatId: chatId } });
-      if (!user) { await sendTelegramMessage(chatId, "Not linked. Send /start"); return NextResponse.json({ ok: true }); }
-      const convCount = await db.conversation.count({ where: { userId: user.id } });
-      const msgCount = await db.message.count({ where: { userId: user.id } });
-      await sendTelegramMessage(chatId,
-        "📊 *Account Status*\n\n" +
-        "Name: " + (user.name || "—") + "\n" +
-        "Tier: " + user.tier + "\n" +
-        "Tokens: " + (user.tokensUsed || 0).toLocaleString() + "\n" +
-        "Conversations: " + convCount + "\nMessages: " + msgCount
-      );
+      const user = await db.user.findFirst({ where: { telegramChatId: String(chatId) } });
+      if (!user) { await sendTelegramMessage(chatId, "Not linked. Send /link CODE to connect your account.", botToken); return NextResponse.json({ ok: true }); }
+      await sendTelegramMessage(chatId, `*Account:* ${user.name}\n*Plan:* ${user.plan || "trial"}\n*Balance:* $${Number(user.creditBalance || 0).toFixed(2)}\n*Messages:* ${user.trialMessagesUsed || 0}/${user.trialLimit || 50}`, botToken);
       return NextResponse.json({ ok: true });
     }
 
-    // === CHAT ===
-    const user = await db.user.findFirst({ where: { telegramChatId: chatId } });
+    // === Regular message ===
+    if (!text || text.startsWith("/")) return NextResponse.json({ ok: true });
+
+    // Find user by chatId, fallback to guest session
+    const user = await db.user.findFirst({ where: { telegramChatId: String(chatId) } });
+
     if (!user) {
-      await sendTelegramMessage(chatId, "🔗 Not connected. Send /start for setup.");
-      return NextResponse.json({ ok: true });
-    }
-    if ((user as any).suspended) {
-      await sendTelegramMessage(chatId, "⚠️ Account suspended.");
+      // Guest mode — respond without tracking
+      await sendTyping(chatId, botToken);
+      try {
+        const gwUrl = process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
+        const client = await getOpenClawClient(gwUrl);
+        let reply = "";
+        await client.sendMessage({ sessionKey: `agent:tg:${chatId}:main`, message: text, idempotencyKey: `tg-${chatId}-${Date.now()}`, onChunk: (c: string) => { reply += c; } });
+        await sendTelegramMessage(chatId, reply || "...", botToken);
+      } catch {
+        await sendTelegramMessage(chatId, "Sorry, I\'m having trouble connecting. Please try again.", botToken);
+      }
       return NextResponse.json({ ok: true });
     }
 
-    await sendTypingAction(chatId);
+    // Linked user — with credit tracking
+    if (user.suspended) { await sendTelegramMessage(chatId, "Your account is suspended. Contact support.", botToken); return NextResponse.json({ ok: true }); }
 
-    // Get most recent conversation or create new
-    let conv = await db.conversation.findFirst({
-      where: { userId: user.id, archived: false },
-      orderBy: { updatedAt: "desc" },
-    });
-    let isNew = false;
-    if (!conv) {
-      conv = await db.conversation.create({ data: { userId: user.id, title: generateTitle(text) } });
-      isNew = true;
-    }
+    const creditCheck = await checkCredits(user);
+    if (!creditCheck.allowed) { await sendTelegramMessage(chatId, `*${creditCheck.reason}*\n\nTop up at jarvis.md/billing`, botToken); return NextResponse.json({ ok: true }); }
+
+    // Get or create active conversation
+    let conv = await db.conversation.findFirst({ where: { userId: user.id }, orderBy: { updatedAt: "desc" } });
+    if (!conv) conv = await db.conversation.create({ data: { title: text.slice(0, 50), userId: user.id } });
 
     // Save user message
-    await db.message.create({
-      data: { conversationId: conv.id, userId: user.id, role: "user", content: text, source: "telegram" },
-    });
-    if (!isNew && conv.title === "New Chat") {
-      await db.conversation.update({ where: { id: conv.id }, data: { title: generateTitle(text) } });
-    }
+    await db.message.create({ data: { conversationId: conv.id, userId: user.id, role: "user", content: text, source: "telegram" } });
+    await sendTyping(chatId, botToken);
 
     // Send to OpenClaw
-    const client = getOpenClawClient();
-    const ocSessionId = "agent:conv:" + conv.id + ":main";
-    let fullResponse = "";
-
     try {
+      const gwUrl = process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
+      const client = await getOpenClawClient(gwUrl);
+      let reply = "";
+      let inputTokens = 0, outputTokens = 0, modelUsed = "kimi-k2.5";
       await client.sendMessage({
-        sessionId: ocSessionId,
+        sessionKey: `agent:conv:${conv.id}:main`,
         message: text,
-        onChunk: (chunk: string) => { fullResponse += chunk; },
-        onThinking: () => {},
-        onDone: async () => {
-          try {
-            if (fullResponse) {
-              await db.message.create({
-                data: { conversationId: conv!.id, userId: user.id, role: "assistant", content: fullResponse, source: "telegram" },
-              });
-              await db.conversation.update({ where: { id: conv!.id }, data: { updatedAt: new Date() } });
-              const tokensEst = Math.ceil((text.length + fullResponse.length) / 4);
-              await db.user.update({ where: { id: user.id }, data: { tokensUsed: { increment: tokensEst } } });
-            }
-            await sendTelegramMessage(chatId, fullResponse || "_(empty response)_");
-          } catch (e) {
-            console.error("[telegram] save error:", e);
-            await sendTelegramMessage(chatId, "⚠️ Error sending response.").catch(() => {});
-          }
-        },
-        onError: async (error: string) => {
-          await sendTelegramMessage(chatId, "⚠️ Error: " + error).catch(() => {});
-        },
+        idempotencyKey: `tg-${chatId}-${Date.now()}`,
+        onChunk: (c: string) => { reply += c; },
+        onUsage: (u: any) => { inputTokens = u.inputTokens || 0; outputTokens = u.outputTokens || 0; modelUsed = u.model || modelUsed; },
       });
-    } catch (err: any) {
-      await sendTelegramMessage(chatId, "⚠️ Failed to process. Try again later.").catch(() => {});
+
+      // Save assistant message + deduct credits
+      const { cost } = await deductCredits(user, inputTokens, outputTokens, modelUsed);
+      await db.message.create({ data: { conversationId: conv.id, userId: user.id, role: "assistant", content: reply, source: "telegram", modelUsed, inputTokens, outputTokens, tokenCost: cost, creditCharged: cost } });
+      await db.conversation.update({ where: { id: conv.id }, data: { updatedAt: new Date() } });
+
+      await sendTelegramMessage(chatId, reply || "...", botToken);
+    } catch (e: any) {
+      await sendTelegramMessage(chatId, "Sorry, I\'m having trouble connecting. Please try again.", botToken);
     }
 
     return NextResponse.json({ ok: true });
-  } catch (error: any) {
-    console.error("[telegram webhook]", error);
-    return NextResponse.json({ ok: true });
+  } catch (e: any) {
+    console.error("[Telegram webhook]", e);
+    return NextResponse.json({ ok: true }); // Always 200 to Telegram
   }
 }

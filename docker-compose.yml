@@ -10,7 +10,7 @@ services:
     env_file:
       - .env
     volumes:
-      - /root/.openclaw:/root/.openclaw
+      - /root/.openclaw:/var/openclaw:ro
     depends_on:
       db:
         condition: service_healthy

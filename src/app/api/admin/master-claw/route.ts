@@ -9,16 +9,21 @@ function safeExec(cmd: string, timeout = 5000): string {
 export async function GET() {
   try {
     await requireAdmin();
-    // Master Claw uses the shared OpenClaw gateway — check that instead
-    const ps = safeExec("docker ps --filter name=jarvis-openclaw --format '{{.Names}}|{{.Status}}'");
-    const running = ps.includes("jarvis-openclaw");
-    const statsRaw = safeExec("docker stats jarvis-openclaw --no-stream --format '{{.MemUsage}}|{{.CPUPerc}}' 2>/dev/null");
-    const [mem, cpu] = statsRaw.split("|");
+    // Fetch container info from orchestrator (has docker.sock)
+    let running = false, containerStatus = "Stopped", memory = "—", cpu = "—";
+    try {
+      const metricsRes = await fetch("http://jarvis-orchestrator:3001/metrics", { signal: AbortSignal.timeout(4000) });
+      if (metricsRes.ok) {
+        const { containers } = await metricsRes.json();
+        const oc = (containers || []).find((c: any) => c.name?.includes("openclaw") && !c.name?.includes("agent"));
+        if (oc) { running = oc.status?.toLowerCase().includes("up"); containerStatus = oc.status || "Stopped"; memory = oc.mem || "—"; cpu = oc.cpu || "—"; }
+      }
+    } catch {}
     return NextResponse.json({
       running,
-      containerStatus: ps.split("|")[1] || "Stopped",
-      memory: mem || "—",
-      cpu: cpu || "—",
+      containerStatus,
+      memory,
+      cpu,
       sessionKey: "agent:admin:master-claw:main",
       note: "Master Claw uses shared OpenClaw gateway with dedicated SOUL.md",
     });

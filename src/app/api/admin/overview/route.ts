@@ -28,15 +28,17 @@ export async function GET() {
     const dp = diskDf.split(/\s+/);
     const disk = { total: dp[1]||"0", used: dp[2]||"0", free: dp[3]||"0", pct: parseInt(dp[4])||0 };
 
-    const dockerStats = safeExec("docker stats --no-stream --format '{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}|{{.MemPerc}}|{{.NetIO}}|{{.PIDs}}' 2>/dev/null");
-    const containers = dockerStats.split("\n").filter(Boolean).map(line => {
-      const p = line.split("|");
-      return { name: p[0], cpu: p[1], mem: p[2], memPct: p[3], net: p[4], pids: p[5] };
-    });
-
-    const dockerPs = safeExec("docker ps -a --format '{{.Names}}|{{.Status}}' 2>/dev/null");
+    // Fetch container stats from orchestrator (has docker.sock access)
+    let containers: any[] = [];
     const containerStatus: Record<string, string> = {};
-    dockerPs.split("\n").filter(Boolean).forEach(l => { const p = l.split("|"); containerStatus[p[0]] = p[1]; });
+    try {
+      const metricsRes = await fetch("http://jarvis-orchestrator:3001/metrics", { signal: AbortSignal.timeout(5000) });
+      if (metricsRes.ok) {
+        const metricsData = await metricsRes.json();
+        containers = metricsData.containers || [];
+        containers.forEach((c: any) => { containerStatus[c.name] = c.status; });
+      }
+    } catch {}
 
     const dbSizeRaw = safeExec("docker exec jarvis-db psql -U jarvis -d jarvismd -t -c \"SELECT pg_database_size('jarvismd')\"");
     const dbSize = parseInt(dbSizeRaw) || 0;

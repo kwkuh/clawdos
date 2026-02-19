@@ -1,59 +1,34 @@
-
 import { NextRequest, NextResponse } from "next/server";
-import { isAdmin } from "@/lib/admin";
-import { readFileSync, writeFileSync, existsSync, readdirSync } from "fs";
-import path from "path";
+import { requireAdmin } from "@/lib/admin";
 
-const OPENCLAW_DIR = "/root/.openclaw";
-
+const ORCH = "http://jarvis-orchestrator:3001";
 
 export async function GET() {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-
-  const agentDirs = ["main", "conv", "user", "test"];
-  const prompts: any[] = [];
-
-  for (const dir of agentDirs) {
-    const soulPath = path.join(OPENCLAW_DIR, "agents", dir, "agent", "SOUL.md");
-    const content = existsSync(soulPath) ? readFileSync(soulPath, "utf-8") : "";
-    const modelsPath = path.join(OPENCLAW_DIR, "agents", dir, "agent", "models.json");
-    const hasModels = existsSync(modelsPath);
-    prompts.push({ dir, content, hasModels, path: soulPath });
+  try {
+    await requireAdmin();
+    const r = await fetch(`${ORCH}/prompts`, { signal: AbortSignal.timeout(5000) });
+    const data = await r.json();
+    return NextResponse.json(data);
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: e.message === "Forbidden" ? 403 : 500 });
   }
-
-  // Also read openclaw.json for agent defaults
-  const configPath = path.join(OPENCLAW_DIR, "openclaw.json");
-  const config = existsSync(configPath) ? JSON.parse(readFileSync(configPath, "utf-8")) : {};
-
-  return NextResponse.json({ prompts, config: { agents: config.agents } });
 }
 
 export async function PUT(req: NextRequest) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const { dir, content } = await req.json();
-  if (!dir || content === undefined) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
-
-  const allowed = ["main", "conv", "user", "test"];
-  if (!allowed.includes(dir)) return NextResponse.json({ error: "Invalid dir" }, { status: 400 });
-
-  const soulPath = path.join(OPENCLAW_DIR, "agents", dir, "agent", "SOUL.md");
-  writeFileSync(soulPath, content, "utf-8");
-
-  return NextResponse.json({ saved: true, dir });
-}
-
-export async function POST(req: NextRequest) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const { action, content } = await req.json();
-
-  if (action === "sync_all") {
-    const agentDirs = ["main", "conv", "user", "test"];
-    for (const dir of agentDirs) {
-      const soulPath = path.join(OPENCLAW_DIR, "agents", dir, "agent", "SOUL.md");
-      writeFileSync(soulPath, content, "utf-8");
-    }
-    return NextResponse.json({ synced: agentDirs.length });
+  try {
+    await requireAdmin();
+    const body = await req.json();
+    const { dir, content } = body;
+    if (!dir || !content) return NextResponse.json({ error: "dir and content required" }, { status: 400 });
+    const r = await fetch(`${ORCH}/prompts/${dir}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content }),
+      signal: AbortSignal.timeout(5000),
+    });
+    const data = await r.json();
+    return NextResponse.json(data);
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: e.message === "Forbidden" ? 403 : 500 });
   }
-
-  return NextResponse.json({ error: "Unknown action" }, { status: 400 });
 }
