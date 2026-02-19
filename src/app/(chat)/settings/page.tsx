@@ -1,9 +1,10 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { useSession, signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { User, Bot, Key, Download, AlertTriangle, Check, Loader2, Trash2, Plus } from "lucide-react";
+import { User, Bot, Key, Download, AlertTriangle, Check, Loader2, Trash2, Plus, ChevronDown } from "lucide-react";
 
 // Models loaded dynamically from /api/models
 
