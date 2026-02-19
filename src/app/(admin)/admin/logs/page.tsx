@@ -1,68 +1,97 @@
 "use client";
-import { AlertTriangle, Clock, FileText, Terminal, Wand2, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Terminal, Search, RefreshCw, Loader2, AlertTriangle, Filter } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminSystemLogsPage() {
+export default function LogsPage() {
+  const [data, setData] = useState<any>({ logs: {}, errors: [], services: [] });
+  const [loading, setLoading] = useState(true);
+  const [service, setService] = useState("all");
+  const [search, setSearch] = useState("");
+  const [lines, setLines] = useState(100);
+
+  const fetchLogs = async () => {
+    setLoading(true);
+    const res = await fetch(`/api/admin/logs?service=${service}&lines=${lines}&search=${search}`);
+    setData(await res.json());
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchLogs(); }, [service, lines]);
+
+  const allLogs = Object.entries(data.logs || {}).flatMap(([svc, ls]: any) =>
+    ls.map((l: string) => ({ service: svc, line: l }))
+  );
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
+    <div className="p-8 max-w-6xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
             <Terminal className="w-5 h-5 text-jarvis-accent" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">System Logs</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Centralized log viewer</p>
+            <h1 className="text-xl font-bold text-jarvis-text-primary">System Logs</h1>
+            <p className="text-body-sm text-jarvis-text-muted">Unified log viewer across all services</p>
           </div>
         </div>
+        <button onClick={fetchLogs} className="p-2 rounded-lg hover:bg-white/[0.04]">
+          <RefreshCw className={cn("w-4 h-4 text-jarvis-text-muted", loading && "animate-spin")} />
+        </button>
       </div>
 
-      {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
-          </div>
-          <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
+      {/* Error Summary */}
+      {data.errors?.length > 0 && (
+        <div className="bg-red-500/[0.05] border border-red-500/10 rounded-2xl p-4">
+          <h3 className="text-xs font-semibold text-red-400 mb-2 flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" /> {data.errors.length} Errors Detected</h3>
+          <div className="space-y-1 max-h-32 overflow-y-auto">
+            {data.errors.map((e: any, i: number) => (
+              <div key={i} className="text-[10px] font-mono text-red-300/70 flex gap-2">
+                <span className="text-red-400/50 flex-shrink-0">[{e.service}]</span>
+                <span className="truncate">{e.line}</span>
+              </div>
+            ))}
           </div>
         </div>
+      )}
+
+      {/* Filters */}
+      <div className="flex items-center gap-3">
+        <div className="flex gap-1">
+          <button onClick={() => setService("all")} className={cn("px-3 py-1.5 rounded-lg text-[11px] font-medium", service === "all" ? "bg-jarvis-accent/10 text-jarvis-accent" : "text-jarvis-text-muted hover:bg-white/[0.04]")}>All</button>
+          {(data.services || []).map((s: string) => (
+            <button key={s} onClick={() => setService(s.replace("jarvis-", ""))}
+              className={cn("px-3 py-1.5 rounded-lg text-[11px] font-medium", service === s.replace("jarvis-", "") ? "bg-jarvis-accent/10 text-jarvis-accent" : "text-jarvis-text-muted hover:bg-white/[0.04]")}>
+              {s.replace("jarvis-", "")}
+            </button>
+          ))}
+        </div>
+        <div className="relative flex-1 max-w-xs">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-jarvis-text-muted" />
+          <input value={search} onChange={e => setSearch(e.target.value)} onKeyDown={e => e.key === "Enter" && fetchLogs()} placeholder="Search logs..."
+            className="w-full pl-8 pr-3 py-1.5 bg-white/[0.02] border border-white/[0.06] rounded-lg text-xs text-jarvis-text-primary focus:outline-none" />
+        </div>
+        <select value={lines} onChange={e => setLines(Number(e.target.value))} className="px-3 py-1.5 bg-white/[0.02] border border-white/[0.06] rounded-lg text-xs text-jarvis-text-primary">
+          <option value={50}>50 lines</option><option value={100}>100 lines</option><option value={200}>200 lines</option><option value={500}>500 lines</option>
+        </select>
       </div>
 
-      {/* Feature Preview Cards */}
-      <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <FileText className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Unified Logs</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Stream logs from all services in one view</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Wand2 className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Log Search</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Full-text search across all historical logs</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <AlertTriangle className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Error Tracker</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Automatic error grouping and frequency analysis</p>
-        </div>
-        </div>
+      {/* Log Output */}
+      <div className="bg-[#0a0a0a] border border-white/[0.06] rounded-2xl overflow-hidden">
+        {loading ? <div className="p-8 text-center"><Loader2 className="w-5 h-5 animate-spin text-jarvis-text-muted mx-auto" /></div> : (
+          <pre className="p-5 text-[10px] font-mono leading-relaxed max-h-[600px] overflow-y-auto whitespace-pre-wrap">
+            {allLogs.map((l, i) => (
+              <div key={i} className={cn("py-0.5",
+                l.line.match(/error|ERR|FATAL/i) ? "text-red-400/80" :
+                l.line.match(/warn/i) ? "text-amber-400/80" : "text-jarvis-text-muted/60"
+              )}>
+                <span className="text-jarvis-text-muted/30 mr-2">[{l.service.replace("jarvis-", "")}]</span>
+                {l.line}
+              </div>
+            ))}
+          </pre>
+        )}
       </div>
     </div>
   );
 }
-

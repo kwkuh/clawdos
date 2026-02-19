@@ -1,68 +1,98 @@
 "use client";
-import { Activity, AlertTriangle, Clock, Radio, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Radio, Clock, MessageSquare, User, Loader2, RefreshCw, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminActiveSessionsPage() {
+function timeAgo(d: string) {
+  const s = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
+  if (s < 60) return "just now"; if (s < 3600) return Math.floor(s / 60) + "m ago"; if (s < 86400) return Math.floor(s / 3600) + "h ago"; return Math.floor(s / 86400) + "d ago";
+}
+
+export default function SessionsPage() {
+  const [data, setData] = useState<any>({});
+  const [loading, setLoading] = useState(true);
+
+  const fetchSessions = async () => {
+    setLoading(true);
+    const res = await fetch("/api/admin/sessions");
+    setData(await res.json());
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchSessions(); const i = setInterval(fetchSessions, 10000); return () => clearInterval(i); }, []);
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Radio className="w-5 h-5 text-jarvis-accent" />
+    <div className="p-8 max-w-5xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 flex items-center justify-center">
+            <Radio className="w-5 h-5 text-emerald-400" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">Active Sessions</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Live OpenClaw agent sessions</p>
+            <h1 className="text-xl font-bold text-jarvis-text-primary">Active Sessions</h1>
+            <p className="text-body-sm text-jarvis-text-muted">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1" />
+              {data.activeCount || 0} active now · {data.recentCount || 0} in last 24h
+            </p>
           </div>
         </div>
+        <button onClick={fetchSessions} className="p-2 rounded-lg hover:bg-white/[0.04]">
+          <RefreshCw className={cn("w-4 h-4 text-jarvis-text-muted", loading && "animate-spin")} />
+        </button>
       </div>
 
-      {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
-          </div>
-          <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Feature Preview Cards */}
+      {/* Active Sessions */}
       <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Activity className="w-5 h-5 text-jarvis-accent/70" />
+        <h2 className="text-xs font-semibold text-jarvis-text-secondary mb-3 uppercase tracking-wider">Active Now</h2>
+        {loading ? <Loader2 className="w-5 h-5 animate-spin text-jarvis-text-muted mx-auto" /> : (data.active || []).length === 0 ? (
+          <div className="text-center py-12 bg-white/[0.02] rounded-2xl border border-white/[0.06]">
+            <Radio className="w-8 h-8 text-jarvis-text-muted/30 mx-auto mb-2" />
+            <p className="text-sm text-jarvis-text-muted">No active sessions</p>
           </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Session Monitor</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">See all active OpenClaw sessions with user and model info</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <AlertTriangle className="w-5 h-5 text-jarvis-accent/70" />
+        ) : (
+          <div className="space-y-2">
+            {(data.active || []).map((s: any) => (
+              <div key={s.id} className="flex items-center gap-4 px-5 py-4 bg-emerald-500/[0.03] border border-emerald-500/10 rounded-xl">
+                <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold text-jarvis-text-primary truncate">{s.title || "Untitled"}</p>
+                  <div className="flex items-center gap-3 mt-0.5">
+                    <span className="text-[10px] text-jarvis-text-muted flex items-center gap-1"><User className="w-3 h-3" />{s.userName || s.userEmail}</span>
+                    <span className="text-[10px] text-jarvis-text-muted flex items-center gap-1"><MessageSquare className="w-3 h-3" />{s.messageCount} msgs</span>
+                    {s.lastModel && <span className="text-[10px] text-jarvis-text-muted flex items-center gap-1"><Zap className="w-3 h-3" />{s.lastModel}</span>}
+                  </div>
+                </div>
+                <span className="text-[10px] text-jarvis-text-muted">{s.lastMessageAt ? timeAgo(s.lastMessageAt) : "—"}</span>
+              </div>
+            ))}
           </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Kill Session</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Force-terminate runaway or stuck sessions</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Clock className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Session Replay</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Replay past sessions to debug agent behavior</p>
-        </div>
+        )}
+      </div>
+
+      {/* Recent Sessions */}
+      <div>
+        <h2 className="text-xs font-semibold text-jarvis-text-secondary mb-3 uppercase tracking-wider">Last 24 Hours</h2>
+        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl overflow-hidden">
+          <table className="w-full">
+            <thead><tr className="border-b border-white/[0.06]">
+              <th className="px-4 py-2.5 text-left text-[10px] text-jarvis-text-muted uppercase">Session</th>
+              <th className="px-4 py-2.5 text-left text-[10px] text-jarvis-text-muted uppercase">User</th>
+              <th className="px-4 py-2.5 text-center text-[10px] text-jarvis-text-muted uppercase">Messages</th>
+              <th className="px-4 py-2.5 text-right text-[10px] text-jarvis-text-muted uppercase">Last Active</th>
+            </tr></thead>
+            <tbody>
+              {(data.recent || []).map((s: any) => (
+                <tr key={s.id} className="border-b border-white/[0.03] hover:bg-white/[0.02]">
+                  <td className="px-4 py-2.5 text-xs text-jarvis-text-primary truncate max-w-xs">{s.title || "Untitled"}</td>
+                  <td className="px-4 py-2.5 text-[11px] text-jarvis-text-secondary">{s.userName || s.userEmail}</td>
+                  <td className="px-4 py-2.5 text-center text-[11px] text-jarvis-text-muted">{s.messageCount}</td>
+                  <td className="px-4 py-2.5 text-right text-[10px] text-jarvis-text-muted">{timeAgo(s.updatedAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   );
 }
-

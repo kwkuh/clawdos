@@ -1,68 +1,77 @@
 "use client";
-import { Bot, Clock, Send, Terminal, Users, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Send, Users, Globe, Loader2, Check, AlertTriangle, Bot, Link } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminTelegramBotPage() {
+export default function TelegramPage() {
+  const [settings, setSettings] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/admin/telegram").then(r => r.json()).then(d => { setSettings(d); setLoading(false); }).catch(() => setLoading(false));
+  }, []);
+
+  const connected = settings?.botInfo;
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Send className="w-5 h-5 text-jarvis-accent" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">Telegram Bot</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Manage Telegram bot integration</p>
-          </div>
+    <div className="p-8 max-w-4xl mx-auto space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 flex items-center justify-center">
+          <Send className="w-5 h-5 text-blue-400" />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold text-jarvis-text-primary">Telegram Bot</h1>
+          <p className="text-body-sm text-jarvis-text-muted">Manage Telegram bot integration</p>
         </div>
       </div>
 
-      {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
+      {loading ? <Loader2 className="w-6 h-6 animate-spin text-jarvis-text-muted mx-auto" /> : (
+        <div className="space-y-4">
+          {/* Status */}
+          <div className={cn("flex items-center gap-4 px-5 py-4 rounded-xl border",
+            connected ? "bg-emerald-500/[0.05] border-emerald-500/10" : "bg-amber-500/[0.05] border-amber-500/10")}>
+            {connected ? <Check className="w-5 h-5 text-emerald-400" /> : <AlertTriangle className="w-5 h-5 text-amber-400" />}
+            <div>
+              <p className={cn("text-sm font-semibold", connected ? "text-emerald-400" : "text-amber-400")}>
+                {connected ? `Connected — @${settings.botInfo.username}` : "Not Connected"}
+              </p>
+              <p className="text-[10px] text-jarvis-text-muted">{connected ? "Bot is receiving messages" : "Configure bot token in Platform Settings"}</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
-          </div>
-        </div>
-      </div>
 
-      {/* Feature Preview Cards */}
-      <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Bot className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Bot Configuration</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Connect your Telegram bot and manage webhook settings</p>
+          {connected && (
+            <>
+              {/* Bot Info */}
+              <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-5 space-y-3">
+                <h3 className="text-sm font-semibold text-jarvis-text-primary flex items-center gap-2"><Bot className="w-4 h-4" /> Bot Info</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="px-3 py-2 bg-white/[0.02] rounded-lg">
+                    <p className="text-[10px] text-jarvis-text-muted">Username</p>
+                    <p className="text-xs text-jarvis-text-primary font-mono">@{settings.botInfo.username}</p>
+                  </div>
+                  <div className="px-3 py-2 bg-white/[0.02] rounded-lg">
+                    <p className="text-[10px] text-jarvis-text-muted">Bot Name</p>
+                    <p className="text-xs text-jarvis-text-primary">{settings.botInfo.first_name}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Stats */}
+              <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-5">
+                <h3 className="text-sm font-semibold text-jarvis-text-primary flex items-center gap-2"><Users className="w-4 h-4" /> Linked Users</h3>
+                <p className="text-2xl font-bold text-jarvis-text-primary mt-2">{settings.linkedUsers || 0}</p>
+                <p className="text-[10px] text-jarvis-text-muted">users have linked their Telegram accounts</p>
+              </div>
+
+              {/* Webhook */}
+              <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-5">
+                <h3 className="text-sm font-semibold text-jarvis-text-primary flex items-center gap-2"><Globe className="w-4 h-4" /> Webhook</h3>
+                <p className="text-xs font-mono text-jarvis-text-muted mt-2 break-all">{settings.webhookUrl || "Not configured"}</p>
+              </div>
+            </>
+          )}
         </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Users className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Linked Users</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">View all users who have linked their Telegram accounts</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Terminal className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Bot Commands</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Configure custom bot commands and responses</p>
-        </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
-

@@ -1,68 +1,112 @@
 "use client";
-import { Clock, Crown, Globe, Palette, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Palette, Save, Loader2, Eye } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminBrandingAndThemePage() {
+export default function AppearancePage() {
+  const [branding, setBranding] = useState<any>({});
+  const [landing, setLanding] = useState<any>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/admin/appearance").then(r => r.json()).then(d => {
+      setBranding(d.branding || {});
+      setLanding(d.landing || {});
+      setLoading(false);
+    });
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    await fetch("/api/admin/appearance", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ branding, landing }) });
+    setSaving(false);
+  };
+
+  const Field = ({ label, value, onChange, type = "text" }: any) => (
+    <div>
+      <label className="text-[10px] text-jarvis-text-muted uppercase mb-1 block">{label}</label>
+      <input type={type} value={value || ""} onChange={e => onChange(e.target.value)}
+        className="w-full px-3 py-2 bg-white/[0.03] border border-white/[0.06] rounded-lg text-xs text-jarvis-text-primary focus:outline-none focus:border-jarvis-accent/30" />
+    </div>
+  );
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Palette className="w-5 h-5 text-jarvis-accent" />
+    <div className="p-8 max-w-4xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500/20 to-pink-500/5 flex items-center justify-center">
+            <Palette className="w-5 h-5 text-pink-400" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">Branding & Theme</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Customize platform look and feel</p>
+            <h1 className="text-xl font-bold text-jarvis-text-primary">Branding & Theme</h1>
+            <p className="text-body-sm text-jarvis-text-muted">Customize platform look and identity</p>
           </div>
         </div>
+        <button onClick={save} disabled={saving} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-jarvis-accent text-white text-xs font-medium hover:bg-jarvis-accent/90 disabled:opacity-50">
+          {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} Save
+        </button>
       </div>
 
-      {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
-          </div>
-          <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
-          </div>
-        </div>
-      </div>
+      {loading ? <Loader2 className="w-6 h-6 animate-spin text-jarvis-text-muted mx-auto" /> : (
+        <>
+          {/* Branding */}
+          <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-jarvis-text-primary">Brand Identity</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Platform Name" value={branding.platformName} onChange={(v: string) => setBranding({ ...branding, platformName: v })} />
+              <Field label="Tagline" value={branding.tagline} onChange={(v: string) => setBranding({ ...branding, tagline: v })} />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-[10px] text-jarvis-text-muted uppercase mb-1 block">Accent Color</label>
+                <div className="flex items-center gap-2">
+                  <input type="color" value={branding.accentColor || "#E23D28"} onChange={e => setBranding({ ...branding, accentColor: e.target.value })}
+                    className="w-10 h-10 rounded-lg border border-white/[0.06] cursor-pointer" />
+                  <input value={branding.accentColor || ""} onChange={e => setBranding({ ...branding, accentColor: e.target.value })}
+                    className="flex-1 px-3 py-2 bg-white/[0.03] border border-white/[0.06] rounded-lg text-xs text-jarvis-text-primary font-mono" />
+                </div>
+              </div>
+              <div>
+                <label className="text-[10px] text-jarvis-text-muted uppercase mb-1 block">Background Color</label>
+                <div className="flex items-center gap-2">
+                  <input type="color" value={branding.bgColor || "#060808"} onChange={e => setBranding({ ...branding, bgColor: e.target.value })}
+                    className="w-10 h-10 rounded-lg border border-white/[0.06] cursor-pointer" />
+                  <input value={branding.bgColor || ""} onChange={e => setBranding({ ...branding, bgColor: e.target.value })}
+                    className="flex-1 px-3 py-2 bg-white/[0.03] border border-white/[0.06] rounded-lg text-xs text-jarvis-text-primary font-mono" />
+                </div>
+              </div>
+            </div>
 
-      {/* Feature Preview Cards */}
-      <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Palette className="w-5 h-5 text-jarvis-accent/70" />
+            {/* Preview */}
+            <div className="rounded-xl p-4 border" style={{ background: branding.bgColor || "#060808", borderColor: (branding.accentColor || "#E23D28") + "20" }}>
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-6 h-6 rounded-lg" style={{ background: branding.accentColor || "#E23D28" }} />
+                <span className="text-sm font-bold text-white">{branding.platformName || "Jarvis.md"}</span>
+              </div>
+              <p className="text-xs text-white/50">{branding.tagline || "AI Agents For the Masses"}</p>
+            </div>
           </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Color Theme</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Customize accent color, background, and gradients</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Crown className="w-5 h-5 text-jarvis-accent/70" />
+
+          {/* Landing Page */}
+          <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-jarvis-text-primary">Landing Page</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <Field label="Hero Title" value={landing.heroTitle} onChange={(v: string) => setLanding({ ...landing, heroTitle: v })} />
+              <Field label="Hero Subtitle" value={landing.heroSubtitle} onChange={(v: string) => setLanding({ ...landing, heroSubtitle: v })} />
+            </div>
+            <Field label="CTA Button Text" value={landing.ctaText} onChange={(v: string) => setLanding({ ...landing, ctaText: v })} />
+            <div className="flex gap-4">
+              <label className="flex items-center gap-2 text-xs text-jarvis-text-secondary cursor-pointer">
+                <input type="checkbox" checked={landing.showPricing ?? true} onChange={e => setLanding({ ...landing, showPricing: e.target.checked })} /> Show Pricing Section
+              </label>
+              <label className="flex items-center gap-2 text-xs text-jarvis-text-secondary cursor-pointer">
+                <input type="checkbox" checked={landing.showComparison ?? true} onChange={e => setLanding({ ...landing, showComparison: e.target.checked })} /> Show Comparison Table
+              </label>
+            </div>
           </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Logo & Identity</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Upload logo, set platform name, tagline, and favicon</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Globe className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Landing Page</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Edit landing page hero, features, and CTA copy</p>
-        </div>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }
-

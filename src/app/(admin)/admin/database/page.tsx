@@ -1,68 +1,119 @@
 "use client";
-import { Activity, Clock, Database, Layers, Terminal, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Database, RefreshCw, Loader2, Play, Table, HardDrive } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminDatabasePage() {
+export default function DatabasePage() {
+  const [data, setData] = useState<any>({ tables: [], dbSize: {}, connections: {} });
+  const [loading, setLoading] = useState(true);
+  const [query, setQuery] = useState("SELECT tablename FROM pg_tables WHERE schemaname = 'public'");
+  const [result, setResult] = useState<any>(null);
+  const [queryError, setQueryError] = useState("");
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/admin/database").then(r => r.json()).then(d => { setData(d); setLoading(false); });
+  }, []);
+
+  const runQuery = async () => {
+    setRunning(true); setQueryError(""); setResult(null);
+    try {
+      const res = await fetch("/api/admin/database", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query }) });
+      const d = await res.json();
+      if (d.error) setQueryError(d.error);
+      else setResult(d);
+    } catch (e: any) { setQueryError(e.message); }
+    setRunning(false);
+  };
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Database className="w-5 h-5 text-jarvis-accent" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">Database</h1>
-            <p className="text-body-sm text-jarvis-text-muted">PostgreSQL management and monitoring</p>
-          </div>
+    <div className="p-8 max-w-6xl mx-auto space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 flex items-center justify-center">
+          <Database className="w-5 h-5 text-emerald-400" />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold text-jarvis-text-primary">Database</h1>
+          <p className="text-body-sm text-jarvis-text-muted">PostgreSQL management — {data.dbSize?.size || "..."} total</p>
         </div>
       </div>
 
-      {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
-          </div>
-          <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
-          </div>
+      {/* Stats */}
+      <div className="grid grid-cols-3 gap-4">
+        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-4 text-center">
+          <p className="text-lg font-bold text-jarvis-text-primary">{data.dbSize?.size || "—"}</p>
+          <p className="text-[10px] text-jarvis-text-muted">Database Size</p>
+        </div>
+        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-4 text-center">
+          <p className="text-lg font-bold text-jarvis-text-primary">{data.tables?.length || 0}</p>
+          <p className="text-[10px] text-jarvis-text-muted">Tables</p>
+        </div>
+        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-4 text-center">
+          <p className="text-lg font-bold text-jarvis-text-primary">{data.connections?.active || 0} / {data.connections?.total || 0}</p>
+          <p className="text-[10px] text-jarvis-text-muted">Active / Total Connections</p>
         </div>
       </div>
 
-      {/* Feature Preview Cards */}
-      <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Layers className="w-5 h-5 text-jarvis-accent/70" />
+      {/* Tables */}
+      <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl overflow-hidden">
+        <div className="px-5 py-3 border-b border-white/[0.06]">
+          <h3 className="text-sm font-semibold text-jarvis-text-primary flex items-center gap-2"><Table className="w-4 h-4" /> Tables</h3>
+        </div>
+        <table className="w-full">
+          <thead><tr className="border-b border-white/[0.06]">
+            <th className="px-5 py-2.5 text-left text-[10px] text-jarvis-text-muted uppercase">Table</th>
+            <th className="px-5 py-2.5 text-right text-[10px] text-jarvis-text-muted uppercase">Rows</th>
+            <th className="px-5 py-2.5 text-right text-[10px] text-jarvis-text-muted uppercase">Size</th>
+            <th className="px-5 py-2.5 text-right text-[10px] text-jarvis-text-muted uppercase">Columns</th>
+          </tr></thead>
+          <tbody>
+            {loading ? <tr><td colSpan={4} className="text-center py-8"><Loader2 className="w-5 h-5 animate-spin text-jarvis-text-muted mx-auto" /></td></tr> :
+              data.tables.map((t: any) => (
+                <tr key={t.name} className="border-b border-white/[0.03] hover:bg-white/[0.02]">
+                  <td className="px-5 py-2.5 text-xs font-mono text-jarvis-text-primary">{t.name}</td>
+                  <td className="px-5 py-2.5 text-right text-xs text-jarvis-text-secondary">{t.rows?.toLocaleString()}</td>
+                  <td className="px-5 py-2.5 text-right text-xs text-jarvis-text-muted">{t.size}</td>
+                  <td className="px-5 py-2.5 text-right text-xs text-jarvis-text-muted">{t.columns}</td>
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Query Console */}
+      <div className="bg-[#0a0a0a] border border-white/[0.06] rounded-2xl p-5 space-y-3">
+        <h3 className="text-sm font-semibold text-jarvis-text-primary">Query Console (Read-Only)</h3>
+        <textarea value={query} onChange={e => setQuery(e.target.value)}
+          className="w-full h-24 bg-white/[0.02] border border-white/[0.06] rounded-xl p-3 text-xs font-mono text-jarvis-text-primary resize-none focus:outline-none focus:border-jarvis-accent/30"
+          placeholder="SELECT * FROM ..." />
+        <div className="flex items-center gap-3">
+          <button onClick={runQuery} disabled={running} className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500/10 text-emerald-400 text-xs font-medium hover:bg-emerald-500/20 disabled:opacity-50">
+            {running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />} Run
+          </button>
+          {result && <span className="text-[10px] text-jarvis-text-muted">{result.rowCount} rows</span>}
+          {queryError && <span className="text-[10px] text-red-400">{queryError}</span>}
+        </div>
+        {result?.result && (
+          <div className="overflow-x-auto max-h-60">
+            <table className="w-full">
+              <thead><tr className="border-b border-white/[0.06]">
+                {Object.keys(result.result[0] || {}).map(k => (
+                  <th key={k} className="px-3 py-1.5 text-left text-[9px] text-jarvis-text-muted uppercase whitespace-nowrap">{k}</th>
+                ))}
+              </tr></thead>
+              <tbody>
+                {result.result.map((row: any, i: number) => (
+                  <tr key={i} className="border-b border-white/[0.03]">
+                    {Object.values(row).map((v: any, j) => (
+                      <td key={j} className="px-3 py-1.5 text-[10px] font-mono text-jarvis-text-secondary whitespace-nowrap">{String(v ?? "null")}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Table Browser</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Browse database tables, row counts, and sizes</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Terminal className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Query Console</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Run read-only SQL queries for debugging</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Activity className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Performance</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Connection pool, query times, and lock monitoring</p>
-        </div>
-        </div>
+        )}
       </div>
     </div>
   );
 }
-

@@ -1,68 +1,58 @@
 "use client";
-import { Clock, CreditCard, Plug, Send, Webhook, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Plug, CreditCard, Send, Globe, Check, X, ExternalLink } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminIntegrationsPage() {
+export default function IntegrationsPage() {
+  const [telegram, setTelegram] = useState<any>(null);
+
+  useEffect(() => {
+    fetch("/api/admin/telegram").then(r => r.json()).then(d => setTelegram(d)).catch(() => {});
+  }, []);
+
+  const integrations = [
+    { name: "Stripe", desc: "Payment processing for subscriptions and credit top-ups", icon: CreditCard, color: "text-purple-400", connected: false, configUrl: "/admin/settings" },
+    { name: "Telegram Bot", desc: "Messaging channel via Telegram", icon: Send, color: "text-blue-400", connected: !!telegram?.botInfo, configUrl: "/admin/channels/telegram" },
+    { name: "OpenClaw", desc: "Agent runtime engine", icon: Globe, color: "text-emerald-400", connected: true, configUrl: "/admin/system" },
+  ];
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Plug className="w-5 h-5 text-jarvis-accent" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">Integrations</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Third-party service connections</p>
-          </div>
+    <div className="p-8 max-w-4xl mx-auto space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
+          <Plug className="w-5 h-5 text-jarvis-accent" />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold text-jarvis-text-primary">Integrations</h1>
+          <p className="text-body-sm text-jarvis-text-muted">Third-party service connections</p>
         </div>
       </div>
 
-      {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
+      <div className="space-y-3">
+        {integrations.map(int => (
+          <div key={int.name} className={cn("flex items-center gap-4 px-5 py-5 rounded-2xl border transition-all",
+            int.connected ? "bg-white/[0.02] border-white/[0.06]" : "bg-white/[0.01] border-white/[0.04]")}>
+            <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center",
+              int.connected ? "bg-emerald-500/10" : "bg-white/[0.04]")}>
+              <int.icon className={cn("w-6 h-6", int.connected ? "text-emerald-400" : int.color)} />
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-jarvis-text-primary">{int.name}</h3>
+                {int.connected ? (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center gap-1"><Check className="w-3 h-3" /> Connected</span>
+                ) : (
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.04] text-jarvis-text-muted flex items-center gap-1"><X className="w-3 h-3" /> Not Connected</span>
+                )}
+              </div>
+              <p className="text-xs text-jarvis-text-muted mt-0.5">{int.desc}</p>
+            </div>
+            <a href={int.configUrl} className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-white/[0.04] text-xs text-jarvis-text-muted">
+              Configure <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
-          <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Feature Preview Cards */}
-      <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <CreditCard className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Stripe</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Payment processing for subscriptions and top-ups</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Send className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Telegram</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Bot integration for messaging channel</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Webhook className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Webhooks</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Outbound webhooks for events and notifications</p>
-        </div>
-        </div>
+        ))}
       </div>
     </div>
   );
 }
-

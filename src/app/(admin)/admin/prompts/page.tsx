@@ -1,68 +1,97 @@
 "use client";
-import { Clock, FileText, Layers, Lock, Wand2, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { FileText, Save, Loader2, RefreshCw, Copy, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminSystemPromptsPage() {
+export default function PromptsPage() {
+  const [prompts, setPrompts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeDir, setActiveDir] = useState("main");
+  const [content, setContent] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const fetchPrompts = async () => {
+    const res = await fetch("/api/admin/prompts");
+    const data = await res.json();
+    setPrompts(data.prompts || []);
+    const main = data.prompts?.find((p: any) => p.dir === "main");
+    if (main) setContent(main.content);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchPrompts(); }, []);
+
+  const switchDir = (dir: string) => {
+    setActiveDir(dir);
+    const p = prompts.find(p => p.dir === dir);
+    setContent(p?.content || "");
+  };
+
+  const savePrompt = async () => {
+    setSaving(true);
+    await fetch("/api/admin/prompts", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dir: activeDir, content }) });
+    setSaving(false);
+  };
+
+  const syncAll = async () => {
+    setSaving(true);
+    await fetch("/api/admin/prompts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "sync_all", content }) });
+    setSaving(false);
+    fetchPrompts();
+  };
+
+  const copyContent = () => {
+    navigator.clipboard.writeText(content);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Wand2 className="w-5 h-5 text-jarvis-accent" />
+    <div className="p-8 max-w-5xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 flex items-center justify-center">
+            <FileText className="w-5 h-5 text-purple-400" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">System Prompts</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Manage agent system prompts and SOUL files</p>
+            <h1 className="text-xl font-bold text-jarvis-text-primary">System Prompts</h1>
+            <p className="text-body-sm text-jarvis-text-muted">Edit SOUL.md — the agent's identity and instructions</p>
           </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <button onClick={copyContent} className="flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-white/[0.04] text-xs text-jarvis-text-muted">
+            {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />} {copied ? "Copied" : "Copy"}
+          </button>
+          <button onClick={syncAll} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-purple-500/10 text-purple-400 text-xs font-medium hover:bg-purple-500/20">
+            <RefreshCw className="w-3.5 h-3.5" /> Sync to All Agents
+          </button>
+          <button onClick={savePrompt} disabled={saving} className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-jarvis-accent text-white text-xs font-medium hover:bg-jarvis-accent/90 disabled:opacity-50">
+            {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} Save
+          </button>
         </div>
       </div>
 
-      {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
-          </div>
-          <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
-          </div>
-        </div>
+      {/* Agent directory tabs */}
+      <div className="flex gap-1 bg-white/[0.02] rounded-xl p-1 border border-white/[0.06]">
+        {["main", "conv", "user", "test"].map(dir => (
+          <button key={dir} onClick={() => switchDir(dir)}
+            className={cn("flex-1 px-4 py-2 rounded-lg text-xs font-medium transition-all",
+              activeDir === dir ? "bg-jarvis-accent/10 text-jarvis-accent" : "text-jarvis-text-muted hover:text-jarvis-text-primary hover:bg-white/[0.03]")}>
+            {dir.charAt(0).toUpperCase() + dir.slice(1)} Agent
+          </button>
+        ))}
       </div>
 
-      {/* Feature Preview Cards */}
-      <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <FileText className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">SOUL Editor</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Edit the base system prompt that defines your agent's identity</p>
+      {/* Editor */}
+      {loading ? <Loader2 className="w-6 h-6 animate-spin text-jarvis-text-muted mx-auto" /> : (
+        <div className="relative">
+          <textarea value={content} onChange={e => setContent(e.target.value)}
+            className="w-full h-[500px] bg-white/[0.02] border border-white/[0.06] rounded-2xl p-5 text-xs text-jarvis-text-primary font-mono leading-relaxed resize-none focus:outline-none focus:border-jarvis-accent/30"
+            placeholder="Enter system prompt (SOUL.md) content..." />
+          <div className="absolute bottom-3 right-3 text-[10px] text-jarvis-text-muted/40">{content.length} chars</div>
         </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Layers className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Prompt Templates</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Create reusable prompt templates for different use cases</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Lock className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Security Rules</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Configure injection protection and response boundaries</p>
-        </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
-

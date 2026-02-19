@@ -1,68 +1,70 @@
 "use client";
-import { BarChart, Clock, Code, Layers, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Code, Loader2, Globe, Terminal, Search, Database, FileText, MessageSquare, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminAgentSkillsPage() {
+const defaultSkills = [
+  { id: "web_search", name: "Web Search", desc: "Search the internet for real-time information", icon: "Globe", enabled: true, category: "Tools" },
+  { id: "code_exec", name: "Code Execution", desc: "Run Python/JavaScript code in sandbox", icon: "Terminal", enabled: true, category: "Tools" },
+  { id: "web_browse", name: "Web Browsing", desc: "Read and extract content from web pages", icon: "Search", enabled: true, category: "Tools" },
+  { id: "memory", name: "Persistent Memory", desc: "Remember user preferences and context", icon: "Database", enabled: true, category: "Core" },
+  { id: "file_ops", name: "File Operations", desc: "Read, write, and process files", icon: "FileText", enabled: true, category: "Tools" },
+  { id: "multi_turn", name: "Multi-Turn Chat", desc: "Maintain context across conversations", icon: "MessageSquare", enabled: true, category: "Core" },
+  { id: "auto_router", name: "Auto Model Router", desc: "Automatically pick the best model per prompt", icon: "Zap", enabled: true, category: "Core" },
+];
+
+const iconMap: Record<string, any> = { Globe, Terminal, Search, Database, FileText, MessageSquare, Zap };
+
+export default function SkillsPage() {
+  const [skills, setSkills] = useState(defaultSkills);
+
+  const toggle = (id: string) => {
+    setSkills(s => s.map(sk => sk.id === id ? { ...sk, enabled: !sk.enabled } : sk));
+  };
+
+  const categories = [...new Set(skills.map(s => s.category))];
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Code className="w-5 h-5 text-jarvis-accent" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">Agent Skills</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Manage tools and capabilities available to agents</p>
-          </div>
+    <div className="p-8 max-w-5xl mx-auto space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-500/5 flex items-center justify-center">
+          <Code className="w-5 h-5 text-purple-400" />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold text-jarvis-text-primary">Agent Skills</h1>
+          <p className="text-body-sm text-jarvis-text-muted">Manage tools and capabilities available to agents</p>
         </div>
       </div>
 
-      {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
-          </div>
-          <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
+      {categories.map(cat => (
+        <div key={cat}>
+          <h2 className="text-xs font-semibold text-jarvis-text-secondary mb-3 uppercase tracking-wider">{cat}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {skills.filter(s => s.category === cat).map(skill => {
+              const Icon = iconMap[skill.icon] || Code;
+              return (
+                <div key={skill.id}
+                  className={cn("flex items-center gap-4 px-5 py-4 rounded-xl border transition-all cursor-pointer",
+                    skill.enabled ? "bg-white/[0.02] border-white/[0.06] hover:border-white/[0.1]" : "bg-white/[0.01] border-white/[0.03] opacity-50")}
+                  onClick={() => toggle(skill.id)}>
+                  <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center",
+                    skill.enabled ? "bg-jarvis-accent/[0.08]" : "bg-white/[0.03]")}>
+                    <Icon className={cn("w-5 h-5", skill.enabled ? "text-jarvis-accent" : "text-jarvis-text-muted")} />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-semibold text-jarvis-text-primary">{skill.name}</p>
+                    <p className="text-[10px] text-jarvis-text-muted">{skill.desc}</p>
+                  </div>
+                  <div className={cn("w-10 h-6 rounded-full transition-colors flex items-center px-0.5",
+                    skill.enabled ? "bg-jarvis-accent" : "bg-white/[0.1]")}>
+                    <div className={cn("w-5 h-5 rounded-full bg-white transition-transform", skill.enabled ? "translate-x-4" : "translate-x-0")} />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </div>
-
-      {/* Feature Preview Cards */}
-      <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Layers className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Skill Registry</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Browse and toggle available agent skills (web search, code exec, etc.)</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Wrench className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Custom Tools</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Create custom tool definitions for your agent</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <BarChart className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Skill Analytics</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">See which skills are used most and their success rates</p>
-        </div>
-        </div>
-      </div>
+      ))}
     </div>
   );
 }
-

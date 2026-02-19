@@ -1,68 +1,75 @@
 "use client";
-import { BookOpen, Clock, Gauge, Key, Webhook, Wrench } from "lucide-react";
+import { useState } from "react";
+import { Code, Key, Copy, Check, Shield, Zap } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminAPIAccessPage() {
+export default function ApiAccessPage() {
+  const [copied, setCopied] = useState(false);
+
+  const exampleCode = `curl -X POST https://jarvis.md/api/v1/chat \\
+  -H "Authorization: Bearer YOUR_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"message": "Hello", "session_id": "abc123"}'`;
+
+  const copyCode = () => {
+    navigator.clipboard.writeText(exampleCode);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Webhook className="w-5 h-5 text-jarvis-accent" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">API Access</h1>
-            <p className="text-body-sm text-jarvis-text-muted">REST API for programmatic agent access</p>
-          </div>
+    <div className="p-8 max-w-4xl mx-auto space-y-6">
+      <div className="flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
+          <Code className="w-5 h-5 text-jarvis-accent" />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold text-jarvis-text-primary">API Access</h1>
+          <p className="text-body-sm text-jarvis-text-muted">REST API for programmatic agent access</p>
         </div>
       </div>
 
       {/* Coming Soon Banner */}
       <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
+        <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
+            <Zap className="w-6 h-6 text-jarvis-accent" />
           </div>
           <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
+            <h2 className="text-sm font-semibold text-jarvis-text-primary">API Access — Coming with Team Plan</h2>
+            <p className="text-xs text-jarvis-text-muted mt-0.5">Programmatic access to your agents for automation and integrations</p>
           </div>
         </div>
       </div>
 
-      {/* Feature Preview Cards */}
-      <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Key className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">API Keys</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Generate and manage API keys for external access</p>
+      {/* Preview */}
+      <div className="space-y-4">
+        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6">
+          <h3 className="text-sm font-semibold text-jarvis-text-primary mb-3 flex items-center gap-2"><Key className="w-4 h-4" /> API Keys</h3>
+          <p className="text-xs text-jarvis-text-muted">Team plan subscribers will be able to generate API keys for programmatic agent access.</p>
         </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <BookOpen className="w-5 h-5 text-jarvis-accent/70" />
+
+        <div className="bg-[#0a0a0a] border border-white/[0.06] rounded-2xl p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold text-jarvis-text-primary">Example Request</h3>
+            <button onClick={copyCode} className="flex items-center gap-1 text-xs text-jarvis-text-muted hover:text-jarvis-text-primary">
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+            </button>
           </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Documentation</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Interactive API docs with code examples</p>
+          <pre className="text-[11px] font-mono text-jarvis-text-muted/80 leading-relaxed whitespace-pre-wrap">{exampleCode}</pre>
         </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Gauge className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Rate Limits</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Configure per-key rate limits and quotas</p>
-        </div>
+
+        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6">
+          <h3 className="text-sm font-semibold text-jarvis-text-primary mb-3 flex items-center gap-2"><Shield className="w-4 h-4" /> Features</h3>
+          <ul className="space-y-2 text-xs text-jarvis-text-muted">
+            <li>• Send messages and receive streaming responses</li>
+            <li>• Create and manage conversation sessions</li>
+            <li>• Retrieve conversation history</li>
+            <li>• Webhook callbacks for async processing</li>
+            <li>• Rate limiting: 100 req/min per key</li>
+          </ul>
         </div>
       </div>
     </div>
   );
 }
-

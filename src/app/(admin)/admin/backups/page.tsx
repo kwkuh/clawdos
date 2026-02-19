@@ -1,68 +1,89 @@
 "use client";
-import { Clock, FileText, HardDrive, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { HardDrive, Download, Play, Clock, Loader2, Check, Database, Settings, Server } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminBackupsPage() {
+function fmtBytes(b: number) { if (!b) return "0 B"; if (b < 1024) return b + " B"; if (b < 1048576) return (b / 1024).toFixed(1) + " KB"; return (b / 1048576).toFixed(1) + " MB"; }
+
+export default function BackupsPage() {
+  const [data, setData] = useState<any>({ backups: [] });
+  const [loading, setLoading] = useState(true);
+  const [backing, setBacking] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/admin/backups").then(r => r.json()).then(d => { setData(d); setLoading(false); });
+  }, []);
+
+  const backupNow = async () => {
+    setBacking(true);
+    await fetch("/api/admin/backups", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "backup_now" }) });
+    setBacking(false);
+    // Refresh
+    const res = await fetch("/api/admin/backups");
+    setData(await res.json());
+  };
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <HardDrive className="w-5 h-5 text-jarvis-accent" />
+    <div className="p-8 max-w-5xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 flex items-center justify-center">
+            <HardDrive className="w-5 h-5 text-blue-400" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">Backups</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Backup management and disaster recovery</p>
+            <h1 className="text-xl font-bold text-jarvis-text-primary">Backups</h1>
+            <p className="text-body-sm text-jarvis-text-muted">{data.backups?.length || 0} backups available</p>
           </div>
+        </div>
+        <button onClick={backupNow} disabled={backing}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-jarvis-accent/10 text-jarvis-accent text-xs font-medium hover:bg-jarvis-accent/20 disabled:opacity-50">
+          {backing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />} Backup Now
+        </button>
+      </div>
+
+      {/* Cron Status */}
+      <div className={cn("flex items-center gap-3 px-4 py-3 rounded-xl border",
+        data.cronActive ? "bg-emerald-500/[0.05] border-emerald-500/10" : "bg-amber-500/[0.05] border-amber-500/10")}>
+        <Clock className={cn("w-4 h-4", data.cronActive ? "text-emerald-400" : "text-amber-400")} />
+        <div>
+          <p className={cn("text-xs font-medium", data.cronActive ? "text-emerald-400" : "text-amber-400")}>
+            {data.cronActive ? "Automated Backups Active" : "No Automated Backup Schedule"}
+          </p>
+          {data.cronLine && <p className="text-[10px] text-jarvis-text-muted font-mono mt-0.5">{data.cronLine}</p>}
         </div>
       </div>
 
-      {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
-          </div>
-          <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
-          </div>
+      {/* Backup List */}
+      {loading ? <Loader2 className="w-6 h-6 animate-spin text-jarvis-text-muted mx-auto" /> : (
+        <div className="space-y-3">
+          {data.backups?.map((b: any) => (
+            <div key={b.date} className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-5">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <HardDrive className="w-4 h-4 text-blue-400" />
+                  <div>
+                    <h3 className="text-sm font-semibold text-jarvis-text-primary">{b.date}</h3>
+                    <p className="text-[10px] text-jarvis-text-muted">{fmtBytes(b.totalSize)} · {b.files?.length || 0} files</p>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  {b.hasDb && <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center gap-1"><Database className="w-3 h-3" /> DB</span>}
+                  {b.hasOpenClaw && <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 flex items-center gap-1"><Server className="w-3 h-3" /> OpenClaw</span>}
+                  {b.hasSettings && <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 flex items-center gap-1"><Settings className="w-3 h-3" /> Config</span>}
+                </div>
+              </div>
+              <div className="space-y-1">
+                {b.files?.map((f: any) => (
+                  <div key={f.name} className="flex items-center justify-between px-3 py-1.5 bg-white/[0.02] rounded-lg">
+                    <span className="text-[10px] font-mono text-jarvis-text-secondary">{f.name}</span>
+                    <span className="text-[10px] text-jarvis-text-muted">{fmtBytes(f.size)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
-      </div>
-
-      {/* Feature Preview Cards */}
-      <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Clock className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Backup Schedule</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Configure automated backup frequency and retention</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <FileText className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Backup History</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Browse all backups with size, status, and download links</p>
-        </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Wrench className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Restore</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Point-in-time restore from any backup snapshot</p>
-        </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
-

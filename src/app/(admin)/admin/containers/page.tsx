@@ -1,68 +1,121 @@
 "use client";
-import { Activity, Clock, Server, Terminal, Wrench } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Server, RefreshCw, Loader2, RotateCcw, Terminal, Trash2, HardDrive } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-export default function AdminContainersPage() {
+export default function ContainersPage() {
+  const [data, setData] = useState<any>({ containers: [], disk: [] });
+  const [loading, setLoading] = useState(true);
+  const [logs, setLogs] = useState<{ container: string; lines: string[] } | null>(null);
+  const [actionLoading, setActionLoading] = useState("");
+
+  const fetchData = async () => {
+    const res = await fetch("/api/admin/containers");
+    setData(await res.json());
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchData(); const i = setInterval(fetchData, 10000); return () => clearInterval(i); }, []);
+
+  const restart = async (name: string) => {
+    setActionLoading(name);
+    await fetch("/api/admin/containers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "restart", container: name }) });
+    setActionLoading("");
+    fetchData();
+  };
+
+  const viewLogs = async (name: string) => {
+    const res = await fetch("/api/admin/containers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "logs", container: name }) });
+    const d = await res.json();
+    setLogs({ container: name, lines: d.logs || [] });
+  };
+
+  const prune = async () => {
+    if (!confirm("Remove unused Docker resources?")) return;
+    await fetch("/api/admin/containers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "prune" }) });
+    fetchData();
+  };
+
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-8">
-      {/* Header */}
-      <div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Server className="w-5 h-5 text-jarvis-accent" />
+    <div className="p-8 max-w-6xl mx-auto space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 flex items-center justify-center">
+            <Server className="w-5 h-5 text-blue-400" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-jarvis-text-primary tracking-tight">Containers</h1>
-            <p className="text-body-sm text-jarvis-text-muted">Docker container management</p>
+            <h1 className="text-xl font-bold text-jarvis-text-primary">Containers</h1>
+            <p className="text-body-sm text-jarvis-text-muted">Docker container management and monitoring</p>
           </div>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={prune} className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs text-jarvis-text-muted hover:bg-white/[0.04]">
+            <Trash2 className="w-3.5 h-3.5" /> Prune
+          </button>
+          <button onClick={fetchData} className="p-2 rounded-lg hover:bg-white/[0.04]">
+            <RefreshCw className={cn("w-4 h-4 text-jarvis-text-muted", loading && "animate-spin")} />
+          </button>
         </div>
       </div>
 
-      {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
-        <div className="absolute top-0 right-0 w-40 h-40 bg-jarvis-accent/[0.03] rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-        <div className="relative flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-jarvis-accent/10 flex items-center justify-center">
-            <Wrench className="w-6 h-6 text-jarvis-accent" />
+      {/* Container Cards */}
+      <div className="space-y-3">
+        {data.containers.map((c: any) => (
+          <div key={c.name} className={cn("bg-white/[0.02] border rounded-2xl p-5", c.running ? "border-white/[0.06]" : "border-red-500/20")}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className={cn("w-2.5 h-2.5 rounded-full", c.running ? "bg-emerald-400" : "bg-red-400")} />
+                <div>
+                  <h3 className="text-sm font-semibold text-jarvis-text-primary">{c.name}</h3>
+                  <p className="text-[10px] text-jarvis-text-muted">{c.image} · {c.status}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-4">
+                {c.cpu && <div className="text-center"><p className="text-xs font-mono text-jarvis-text-primary">{c.cpu}</p><p className="text-[8px] text-jarvis-text-muted">CPU</p></div>}
+                {c.mem && <div className="text-center"><p className="text-xs font-mono text-jarvis-text-primary">{c.mem}</p><p className="text-[8px] text-jarvis-text-muted">MEMORY</p></div>}
+                {c.net && <div className="text-center"><p className="text-xs font-mono text-jarvis-text-primary">{c.net}</p><p className="text-[8px] text-jarvis-text-muted">NET I/O</p></div>}
+                <div className="flex gap-1 ml-2">
+                  <button onClick={() => viewLogs(c.name)} className="p-1.5 rounded-lg hover:bg-white/[0.06]" title="View Logs">
+                    <Terminal className="w-3.5 h-3.5 text-jarvis-text-muted" />
+                  </button>
+                  <button onClick={() => restart(c.name)} disabled={actionLoading === c.name} className="p-1.5 rounded-lg hover:bg-white/[0.06]" title="Restart">
+                    {actionLoading === c.name ? <Loader2 className="w-3.5 h-3.5 animate-spin text-jarvis-text-muted" /> : <RotateCcw className="w-3.5 h-3.5 text-jarvis-text-muted" />}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
-          <div>
-            <h2 className="text-body-sm font-semibold text-jarvis-text-primary">Under Development</h2>
-            <p className="text-micro text-jarvis-text-muted mt-0.5">This module is being built. Features will be available soon.</p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
-            <Clock className="w-3 h-3 text-jarvis-text-muted" />
-            <span className="text-[10px] text-jarvis-text-muted font-medium">Coming Soon</span>
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Feature Preview Cards */}
-      <div>
-        <h2 className="text-body-sm font-semibold text-jarvis-text-secondary mb-4">Planned Features</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Activity className="w-5 h-5 text-jarvis-accent/70" />
+      {/* Docker Disk */}
+      {data.disk.length > 0 && (
+        <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-5">
+          <h3 className="text-sm font-semibold text-jarvis-text-primary mb-3 flex items-center gap-2"><HardDrive className="w-4 h-4" /> Docker Disk Usage</h3>
+          <div className="grid grid-cols-4 gap-3">
+            {data.disk.map((d: any) => (
+              <div key={d.type} className="text-center py-3 px-2 bg-white/[0.02] rounded-xl">
+                <p className="text-xs font-bold text-jarvis-text-primary">{d.size}</p>
+                <p className="text-[10px] text-jarvis-text-muted">{d.type} ({d.count})</p>
+                <p className="text-[9px] text-jarvis-text-muted/50">Reclaimable: {d.reclaimable}</p>
+              </div>
+            ))}
           </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Container Status</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Live status, CPU, memory, and network for all containers</p>
         </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Terminal className="w-5 h-5 text-jarvis-accent/70" />
+      )}
+
+      {/* Log Viewer */}
+      {logs && (
+        <div className="bg-[#0a0a0a] border border-white/[0.06] rounded-2xl p-5">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold text-jarvis-text-primary flex items-center gap-2"><Terminal className="w-4 h-4" /> {logs.container}</h3>
+            <button onClick={() => setLogs(null)} className="text-xs text-jarvis-text-muted hover:text-jarvis-text-primary">Close</button>
           </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Logs Viewer</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Real-time log streaming for each container</p>
+          <pre className="text-[10px] font-mono text-jarvis-text-muted/80 max-h-80 overflow-y-auto leading-relaxed whitespace-pre-wrap">
+            {logs.lines.join("\n")}
+          </pre>
         </div>
-        <div className="bg-white/[0.015] border border-white/[0.06] rounded-2xl p-5 hover:bg-white/[0.025] hover:border-white/[0.08] transition-all group">
-          <div className="w-10 h-10 rounded-xl bg-jarvis-accent/[0.06] flex items-center justify-center mb-3 group-hover:bg-jarvis-accent/[0.1] transition-colors">
-            <Wrench className="w-5 h-5 text-jarvis-accent/70" />
-          </div>
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-1">Restart & Scale</h3>
-          <p className="text-micro text-jarvis-text-muted leading-relaxed">Restart, rebuild, or scale individual services</p>
-        </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
-
