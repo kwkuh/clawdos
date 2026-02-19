@@ -145,6 +145,79 @@ app.post("/agents/:agentId/restart", (req, res) => {
 
 app.get("/health", (req, res) => res.json({ status: "ok", timestamp: new Date().toISOString() }));
 
+
+// ============================================================
+// METRICS endpoint — container stats for admin dashboard
+// ============================================================
+app.get('/metrics', async (req, res) => {
+  try {
+    const lines = docker('ps -a --format {{.Names}}|{{.Status}}').split('\n').filter(Boolean);
+    const containers = [];
+    for (const line of lines) {
+      const parts = line.split('|');
+      const name = parts[0];
+      const status = parts[1] || '';
+      let cpu = '0%', mem = '—', memPct = 0, net = '—', pids = 0;
+      try {
+        const statsLine = docker(`stats ${name} --no-stream --format {{.CPUPerc}}|{{.MemUsage}}|{{.MemPerc}}|{{.NetIO}}|{{.PIDs}}`);
+        const sp = statsLine.split('|');
+        cpu = sp[0] || '0%'; mem = sp[1] || '—'; memPct = parseInt(sp[2]) || 0; net = sp[3] || '—'; pids = parseInt(sp[4]) || 0;
+      } catch {}
+      containers.push({ name, status, cpu, mem, memPct, net, pids });
+    }
+    res.json({ containers });
+  } catch (e) {
+    res.status(500).json({ error: e.message, containers: [] });
+  }
+});
+
+// ============================================================
+// PROMPTS endpoint — read/write SOUL.md files
+// ============================================================
+const fs = require('fs');
+const pathMod = require('path');
+const OPENCLAW_DIR = '/root/.openclaw';
+
+app.get('/prompts', (req, res) => {
+  const dirs = ['main', 'conv', 'user', 'test'];
+  const prompts = dirs.map(dir => {
+    const soulPath = pathMod.join(OPENCLAW_DIR, 'agents', dir, 'agent', 'SOUL.md');
+    const modelsPath = pathMod.join(OPENCLAW_DIR, 'agents', dir, 'agent', 'models.json');
+    let content = '';
+    try { content = fs.readFileSync(soulPath, 'utf8'); } catch {}
+    return { dir, content, hasModels: fs.existsSync(modelsPath), path: soulPath };
+  });
+  let workspaceSoul = '';
+  try { workspaceSoul = fs.readFileSync(pathMod.join(OPENCLAW_DIR, 'workspace', 'SOUL.md'), 'utf8'); } catch {}
+  res.json({ prompts, workspaceSoul });
+});
+
+app.put('/prompts/:dir', express.json(), (req, res) => {
+  const { dir } = req.params;
+  const { content } = req.body;
+  if (!content) return res.status(400).json({ error: 'content required' });
+  const targets = [];
+  if (dir === 'workspace') {
+    targets.push(pathMod.join(OPENCLAW_DIR, 'workspace', 'SOUL.md'));
+    targets.push(pathMod.join(OPENCLAW_DIR, 'workspace-conv', 'SOUL.md'));
+  } else {
+    targets.push(pathMod.join(OPENCLAW_DIR, 'agents', dir, 'agent', 'SOUL.md'));
+    try {
+      const instDir = pathMod.join(OPENCLAW_DIR, 'instances');
+      if (fs.existsSync(instDir)) {
+        fs.readdirSync(instDir).forEach(inst => {
+          targets.push(pathMod.join(instDir, inst, 'agents', dir, 'agent', 'SOUL.md'));
+        });
+      }
+    } catch {}
+  }
+  let saved = 0;
+  targets.forEach(p => {
+    try { fs.mkdirSync(pathMod.dirname(p), { recursive: true }); fs.writeFileSync(p, content, 'utf8'); saved++; } catch (e) { console.error('write error:', p, e.message); }
+  });
+  res.json({ ok: true, saved, targets: targets.length });
+});
+
 app.listen(3001, "0.0.0.0", () => {
   console.log("Orchestrator listening on :3001");
   console.log("Agents base:", AGENTS_BASE);
