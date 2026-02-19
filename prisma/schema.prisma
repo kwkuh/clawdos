@@ -157,3 +157,49 @@ model CreditTransaction {
   @@index([createdAt])
 }
 
+model Provider {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  displayName String
+  baseUrl     String
+  apiKey      String
+  apiType     String  @default("openai-completions")
+  isActive    Boolean @default(true)
+  models      Model[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Model {
+  id            String   @id @default(cuid())
+  providerId    String
+  provider      Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  modelId       String
+  displayName   String
+  costInput     Float    @default(0)
+  costOutput    Float    @default(0)
+  priceInput    Float    @default(0)
+  priceOutput   Float    @default(0)
+  contextWindow Int      @default(128000)
+  maxTokens     Int      @default(32000)
+  reasoning     Boolean  @default(false)
+  vision        Boolean  @default(false)
+  tools         Boolean  @default(false)
+  tier          String   @default("standard")
+  sortOrder     Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([providerId, modelId])
+}
+
+model RoutingRule {
+  id         String  @id @default(cuid())
+  priority   Int
+  modelId    String
+  isPrimary  Boolean @default(false)
+  isFallback Boolean @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

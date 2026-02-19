@@ -89,3 +89,40 @@
 .prose-jarvis h1, .prose-jarvis h2, .prose-jarvis h3 { @apply font-semibold mt-6 mb-3 tracking-tight; }
 .prose-jarvis p { @apply mb-4; }
 .prose-jarvis a { @apply text-jarvis-accent hover:text-jarvis-accent-hover underline underline-offset-2; }
+
+/* ── Glass effects ── */
+.glass {
+  @apply bg-white/[0.04] border border-white/[0.08] backdrop-blur-sm;
+}
+.glass-strong {
+  @apply bg-white/[0.06] border border-white/[0.1] backdrop-blur-md;
+}
+.glass-hover {
+  @apply hover:bg-white/[0.08] hover:border-white/[0.14] transition-all duration-200;
+}
+
+/* ── Noise overlay ── */
+.noise {
+  position: relative;
+}
+.noise::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.015;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Typing dots animation ── */
+.typing-dot {
+  animation: typingDot 1.4s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typingDot {
+  0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+  30% { opacity: 1; transform: scale(1); }
+}
