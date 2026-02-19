@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: true
+
 env:
   DOCKER_BUILDKIT: 1
 
@@ -30,16 +34,20 @@ jobs:
             git reset --hard origin/main
 
             # Backup DB before deploy
-            docker exec jarvis-db pg_dump -U jarvis -d jarvismd --clean --if-exists > /root/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql
+            mkdir -p /root/backups
+            docker exec jarvis-db pg_dump -U jarvis -d jarvismd --clean --if-exists | gzip > /root/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.gz
 
-            # Rebuild and deploy with zero downtime
+            # Clean orphan containers from failed deploys
+            docker compose down --remove-orphans 2>/dev/null || true
+
+            # Rebuild and deploy
             docker compose build --no-cache app
             docker compose up -d --force-recreate app
             docker compose restart nginx
 
-            # Wait for health
-            sleep 10
-            curl -sf http://localhost:3000 > /dev/null && echo "✅ Deploy successful" || echo "❌ Deploy failed"
+            # Wait and health check
+            sleep 15
+            curl -sf http://localhost:3000 > /dev/null && echo "Deploy successful" || (echo "Deploy FAILED" && exit 1)
 
             # Cleanup old images
             docker image prune -f
