@@ -61,7 +61,7 @@ export default function MasterClawPage() {
           </div>
           <div>
             <h1 className="text-2xl font-semibold text-[#1A1A1A]">Master Claw</h1>
-            <p className="text-sm text-[#6B7280]">Dedicated platform administrator agent</p>
+            <p className="text-sm text-[#6B7280]">Platform admin agent — shared OpenClaw gateway, dedicated SOUL.md</p>
           </div>
         </div>
         <button onClick={checkStatus} className="admin-btn flex items-center gap-2">
