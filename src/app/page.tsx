@@ -2,7 +2,8 @@
 
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight, Check, Shield, Globe, Clock, ChevronRight, Shell, MessageSquare, Zap, Mail, Calendar, Search, FileText, Brain, Bot, Users, Star } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Star, Mail, Calendar, Search, FileText, Brain, MessageSquare, Shield, Clock, Globe, Users } from "lucide-react";
+import { LobsterIcon, ClawIcon, BubbleIcon, WaveIcon, TridentIcon, CoralIcon, ShellIcon } from "@/components/icons/lobster-icons";
 
 const fade = (d = 0) => ({
   initial: { opacity: 0, y: 14 },
@@ -32,21 +33,20 @@ const useCases = [
 export default function LandingPage() {
   return (
     <div className="relative min-h-screen bg-jarvis-bg overflow-hidden">
-      {/* Red × Sea ambient glows */}
+      {/* Red x Sea ambient glows */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute top-[-25%] left-[0%] w-[800px] h-[800px] bg-[#E23D28]/[0.04] rounded-full blur-[280px]" />
         <div className="absolute top-[30%] right-[-15%] w-[700px] h-[700px] bg-[#2AA5DC]/[0.03] rounded-full blur-[250px]" />
         <div className="absolute bottom-[-20%] left-[40%] w-[500px] h-[500px] bg-[#E23D28]/[0.02] rounded-full blur-[200px]" />
       </div>
 
-      {/* Red → Sea gradient bar */}
       <div className="gradient-bar w-full relative z-20" />
 
-      {/* ═══ NAV ═══ */}
+      {/* NAV */}
       <nav className="relative z-20 flex items-center justify-between max-w-[1200px] mx-auto px-6 py-5">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-jarvis-accent/15 border border-jarvis-accent/25 flex items-center justify-center">
-            <Shell className="w-4 h-4 text-jarvis-accent" />
+            <LobsterIcon className="text-jarvis-accent" size={18} />
           </div>
           <span className="font-bold text-[17px] tracking-tight text-jarvis-text-primary">
             Jarvis<span className="text-jarvis-accent">.md</span>
@@ -63,86 +63,100 @@ export default function LandingPage() {
         <Link href="/get-started" className="sm:hidden btn-primary !px-5">Try Free</Link>
       </nav>
 
-      {/* ═══ HERO — ClawPilot-style MASSIVE text ═══ */}
-      <section className="relative z-10 max-w-[1200px] mx-auto px-6 pt-16 sm:pt-24 pb-12">
-        <div className="max-w-[900px]">
-          <motion.div {...fade(0)} className="mb-8">
-            <div className="badge">
-              <span className="w-1.5 h-1.5 bg-jarvis-accent rounded-full animate-pulse-soft" />
-              50 free messages — no credit card
+      {/* ═══ HERO — Left text + Right bento visual ═══ */}
+      <section className="relative z-10 max-w-[1200px] mx-auto px-6 pt-16 sm:pt-24 pb-20">
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Left — Text */}
+          <div>
+            <motion.div {...fade(0)} className="mb-8">
+              <div className="badge">
+                <span className="w-1.5 h-1.5 bg-jarvis-accent rounded-full animate-pulse-soft" />
+                50 free messages — no credit card
+              </div>
+            </motion.div>
+
+            <motion.h1 {...fade(0.06)} className="text-hero-mobile sm:text-hero mb-6">
+              <span className="text-gradient-subtle">Your own AI.</span>
+              <br />
+              <span className="text-gradient-red">Always on.</span>
+              <br />
+              <span className="text-gradient-sea">Always ready.</span>
+            </motion.h1>
+
+            <motion.p {...fade(0.14)} className="text-body-xl sm:text-[1.35rem] leading-[1.65] text-jarvis-text-secondary max-w-[520px] mb-10">
+              Message it like a coworker. It reads your emails, drafts replies, schedules meetings, does research, and remembers everything.
+              <span className="text-jarvis-text-primary font-medium"> No servers. No setup. No tech skills.</span>
+            </motion.p>
+
+            <motion.div {...fade(0.2)} className="flex items-center gap-4 flex-wrap">
+              <Link href="/get-started" className="btn-primary flex items-center gap-2.5 !px-8 !py-3.5 !text-[16px]">
+                Get Your AI Assistant <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a href="#what-it-does" className="btn-secondary flex items-center gap-2 !px-6">
+                See what it can do <ChevronRight className="w-4 h-4" />
+              </a>
+            </motion.div>
+          </div>
+
+          {/* Right — Lobster bento grid */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.35 }}
+            className="hidden lg:block"
+          >
+            <div className="grid grid-cols-3 grid-rows-3 gap-3 max-w-[440px] ml-auto">
+              {/* Big lobster card — spans 2 cols */}
+              <div className="col-span-2 row-span-2 rounded-2xl bg-gradient-to-br from-jarvis-accent/[0.08] to-jarvis-accent/[0.02] border border-jarvis-accent/15 p-6 flex flex-col justify-between relative overflow-hidden group hover:border-jarvis-accent/25 transition-all duration-500">
+                <LobsterIcon className="text-jarvis-accent/60 group-hover:text-jarvis-accent/80 transition-colors duration-500" size={48} />
+                <div>
+                  <div className="text-[22px] font-bold text-jarvis-text-primary tracking-tight mb-1">AI that does things.</div>
+                  <div className="text-[13px] text-jarvis-text-secondary leading-relaxed">Not another chatbot. A real assistant that handles your work.</div>
+                </div>
+                {/* Decorative wave */}
+                <div className="absolute bottom-0 right-0 opacity-[0.04]">
+                  <WaveIcon size={120} className="text-jarvis-accent" />
+                </div>
+              </div>
+
+              {/* Email card */}
+              <div className="rounded-2xl bg-jarvis-sea/[0.06] border border-jarvis-sea/12 p-4 flex flex-col justify-between group hover:border-jarvis-sea/25 transition-all duration-500">
+                <ClawIcon className="text-jarvis-sea/60 group-hover:text-jarvis-sea/80 transition-colors duration-500" size={24} />
+                <div>
+                  <div className="text-[13px] font-bold text-jarvis-text-primary">Email</div>
+                  <div className="text-[11px] text-white/30">Reads, replies, sorts</div>
+                </div>
+              </div>
+
+              {/* Calendar card */}
+              <div className="rounded-2xl bg-jarvis-accent/[0.06] border border-jarvis-accent/12 p-4 flex flex-col justify-between group hover:border-jarvis-accent/25 transition-all duration-500">
+                <TridentIcon className="text-jarvis-accent/60 group-hover:text-jarvis-accent/80 transition-colors duration-500" size={24} />
+                <div>
+                  <div className="text-[13px] font-bold text-jarvis-text-primary">Schedule</div>
+                  <div className="text-[11px] text-white/30">Books & reminds</div>
+                </div>
+              </div>
+
+              {/* 24/7 card */}
+              <div className="rounded-2xl bg-jarvis-sea/[0.06] border border-jarvis-sea/12 p-4 flex flex-col items-center justify-center group hover:border-jarvis-sea/25 transition-all duration-500">
+                <div className="text-[28px] font-black text-jarvis-sea/50 tracking-tighter group-hover:text-jarvis-sea/70 transition-colors">24/7</div>
+                <div className="text-[10px] text-white/25 uppercase tracking-wider font-bold">Always On</div>
+              </div>
+
+              {/* Memory card */}
+              <div className="rounded-2xl bg-gradient-to-br from-jarvis-accent/[0.06] to-jarvis-sea/[0.06] border border-white/[0.06] p-4 flex flex-col justify-between group hover:border-white/[0.12] transition-all duration-500">
+                <CoralIcon className="text-jarvis-accent/50 group-hover:text-jarvis-accent/70 transition-colors duration-500" size={24} />
+                <div>
+                  <div className="text-[13px] font-bold text-jarvis-text-primary">Memory</div>
+                  <div className="text-[11px] text-white/30">Remembers you</div>
+                </div>
+              </div>
             </div>
-          </motion.div>
-
-          <motion.h1 {...fade(0.06)} className="text-hero-mobile sm:text-hero mb-6">
-            <span className="text-gradient-subtle">Your own AI.</span>
-            <br />
-            <span className="text-gradient-red">Always on.</span>
-            <br />
-            <span className="text-gradient-sea">Always ready.</span>
-          </motion.h1>
-
-          <motion.p {...fade(0.14)} className="text-body-xl sm:text-[1.35rem] leading-[1.65] text-jarvis-text-secondary max-w-[560px] mb-10">
-            Message it like a coworker. It reads your emails, drafts replies, schedules meetings, does research, and remembers everything.
-            <span className="text-jarvis-text-primary font-medium"> No servers. No setup. No tech skills.</span>
-          </motion.p>
-
-          <motion.div {...fade(0.2)} className="flex items-center gap-4 flex-wrap">
-            <Link href="/get-started" className="btn-primary flex items-center gap-2.5 !px-8 !py-3.5 !text-[16px]">
-              Get Your AI Assistant <ArrowRight className="w-4 h-4" />
-            </Link>
-            <a href="#what-it-does" className="btn-secondary flex items-center gap-2 !px-6">
-              See what it can do <ChevronRight className="w-4 h-4" />
-            </a>
           </motion.div>
         </div>
       </section>
 
-      {/* Chat preview */}
-      <section className="relative z-10 max-w-[1200px] mx-auto px-6 pb-16">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.45 }}
-          className="rounded-xl border border-white/[0.06] overflow-hidden bg-[#0A0A10] max-w-[600px]"
-        >
-          <div className="flex items-center gap-2.5 px-5 py-3 border-b border-white/[0.06] bg-white/[0.02]">
-            <div className="flex gap-1.5">
-              <div className="w-2.5 h-2.5 rounded-full bg-jarvis-accent/30" />
-              <div className="w-2.5 h-2.5 rounded-full bg-jarvis-sea/30" />
-              <div className="w-2.5 h-2.5 rounded-full bg-white/[0.07]" />
-            </div>
-            <span className="text-[12px] text-white/25 font-mono ml-1">jarvis.md</span>
-          </div>
-          <div className="p-6 space-y-4">
-            <div className="flex justify-end">
-              <div className="bg-jarvis-accent/8 border border-jarvis-accent/12 rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[320px]">
-                <p className="text-[14px] text-jarvis-text-primary leading-relaxed">Clear my inbox and draft replies to anything urgent</p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <div className="w-6 h-6 rounded-lg bg-jarvis-accent/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Shell className="w-3 h-3 text-jarvis-accent" />
-              </div>
-              <div className="space-y-2.5 text-[14px] text-jarvis-text-secondary leading-relaxed">
-                <p>Found <span className="text-jarvis-text-primary font-semibold">23 new emails</span>. 4 need your attention:</p>
-                <div className="space-y-1.5">
-                  <div className="flex items-center gap-2.5 text-[13px]">
-                    <span className="w-2 h-2 rounded-full bg-jarvis-accent" />
-                    <span className="text-jarvis-text-primary font-medium">Sarah — contract deadline tomorrow</span>
-                  </div>
-                  <div className="flex items-center gap-2.5 text-[13px]">
-                    <span className="w-2 h-2 rounded-full bg-jarvis-sea" />
-                    <span className="text-jarvis-text-primary font-medium">Client — payment confirmation needed</span>
-                  </div>
-                </div>
-                <p>Drafted replies for both. <span className="text-jarvis-accent font-medium">Ready for your review.</span> The other 19 are sorted and labeled.</p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-      </section>
-
-      {/* ═══ USE CASE MARQUEE ═══ */}
+      {/* MARQUEE */}
       <section className="relative z-10 border-y border-white/[0.04] py-6 overflow-hidden">
         <div className="marquee-track">
           {useCases.map((uc, i) => (
@@ -153,7 +167,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ WHAT IT DOES — Big bold section headers ═══ */}
+      {/* ═══ WHAT IT DOES — lobster icons in feature cards ═══ */}
       <section id="what-it-does" className="relative z-10 max-w-[1200px] mx-auto px-6 py-28">
         <div className="text-center mb-16">
           <motion.h2 {...inV()} className="text-display-xl sm:text-[3.5rem] mb-4">
@@ -168,15 +182,19 @@ export default function LandingPage() {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
-            { icon: Mail, title: "Handles your email", desc: "Reads, sorts, and summarizes your inbox. Drafts replies in your tone. Flags what's urgent.", color: "#E23D28" },
-            { icon: Calendar, title: "Manages your schedule", desc: "Books meetings, avoids conflicts, sends reminders. Syncs across time zones.", color: "#2AA5DC" },
-            { icon: Search, title: "Does your research", desc: "Finds information, compares options, summarizes articles. Hours of Googling — done in seconds.", color: "#E23D28" },
-            { icon: FileText, title: "Writes your content", desc: "Social posts, reports, proposals, emails. Writes in your voice, not robot-speak.", color: "#2AA5DC" },
-            { icon: Brain, title: "Remembers everything", desc: "Knows your preferences, contacts, and projects. Never ask it the same thing twice.", color: "#E23D28" },
-            { icon: MessageSquare, title: "Works where you are", desc: "Chat on the web or connect Telegram. One conversation that follows you everywhere.", color: "#2AA5DC" },
+            { Icon: ClawIcon, Fallback: Mail, title: "Handles your email", desc: "Reads, sorts, and summarizes your inbox. Drafts replies in your tone. Flags what's urgent.", color: "#E23D28" },
+            { Icon: TridentIcon, Fallback: Calendar, title: "Manages your schedule", desc: "Books meetings, avoids conflicts, sends reminders. Syncs across time zones.", color: "#2AA5DC" },
+            { Icon: BubbleIcon, Fallback: Search, title: "Does your research", desc: "Finds information, compares options, summarizes articles. Hours of Googling — done in seconds.", color: "#E23D28" },
+            { Icon: CoralIcon, Fallback: FileText, title: "Writes your content", desc: "Social posts, reports, proposals, emails. Writes in your voice, not robot-speak.", color: "#2AA5DC" },
+            { Icon: ShellIcon, Fallback: Brain, title: "Remembers everything", desc: "Knows your preferences, contacts, and projects. Never ask it the same thing twice.", color: "#E23D28" },
+            { Icon: WaveIcon, Fallback: MessageSquare, title: "Works where you are", desc: "Chat on the web or connect Telegram. One conversation that follows you everywhere.", color: "#2AA5DC" },
           ].map((f, i) => (
             <motion.div key={f.title} {...inV(i * 0.04)} className="card-feature p-6 group">
-              <f.icon className="w-5 h-5 mb-4 transition-colors duration-300" style={{ color: `${f.color}88` }} />
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300" style={{ backgroundColor: `${f.color}10`, border: `1px solid ${f.color}15` }}>
+                  <f.Icon className="transition-colors duration-300" style={{ color: `${f.color}88` }} size={22} />
+                </div>
+              </div>
               <h3 className="text-[16px] font-bold text-jarvis-text-primary mb-1.5 tracking-tight">{f.title}</h3>
               <p className="text-[13.5px] text-jarvis-text-secondary leading-[1.65]">{f.desc}</p>
             </motion.div>
@@ -188,7 +206,7 @@ export default function LandingPage() {
         </motion.p>
       </section>
 
-      {/* ═══ SOCIAL PROOF ═══ */}
+      {/* SOCIAL PROOF */}
       <section className="relative z-10 border-y border-white/[0.04]">
         <div className="max-w-[1200px] mx-auto px-6 py-20">
           <div className="grid sm:grid-cols-3 gap-4">
@@ -198,7 +216,7 @@ export default function LandingPage() {
               { quote: "My AI runs 24/7. It replies to clients while I sleep.", color: "#E23D28" },
             ].map((t, i) => (
               <motion.div key={i} {...inV(i * 0.06)} className="rounded-xl border border-white/[0.06] p-6 bg-white/[0.015]">
-                <Star className="w-4 h-4 mb-3" style={{ color: t.color }} />
+                <LobsterIcon className="mb-3 opacity-30" style={{ color: t.color }} size={20} />
                 <p className="text-[14px] text-jarvis-text-primary leading-[1.7] italic">&ldquo;{t.quote}&rdquo;</p>
               </motion.div>
             ))}
@@ -206,7 +224,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ HOW IT WORKS — Big numbers ═══ */}
+      {/* HOW IT WORKS */}
       <section id="how-it-works" className="relative z-10">
         <div className="max-w-[1200px] mx-auto px-6 py-28">
           <div className="text-center mb-16">
@@ -221,12 +239,14 @@ export default function LandingPage() {
           </div>
           <div className="grid md:grid-cols-3 gap-10 max-w-[960px] mx-auto">
             {[
-              { n: "1", title: "Name your assistant", desc: "Pick a name, choose a personality. Friendly, professional, creative — you decide how it talks to you.", color: "#E23D28" },
-              { n: "2", title: "Connect your channels", desc: "Chat on the web right away, or connect Telegram for on-the-go. One tap — no config files.", color: "#2AA5DC" },
-              { n: "3", title: "Start chatting", desc: "Just type what you need. Your assistant is live, remembers your conversations, works 24/7.", color: "#E23D28" },
+              { n: "1", title: "Name your assistant", desc: "Pick a name, choose a personality. Friendly, professional, creative — you decide how it talks to you.", Icon: LobsterIcon, color: "#E23D28" },
+              { n: "2", title: "Connect your channels", desc: "Chat on the web right away, or connect Telegram for on-the-go. One tap — no config files.", Icon: WaveIcon, color: "#2AA5DC" },
+              { n: "3", title: "Start chatting", desc: "Just type what you need. Your assistant is live, remembers your conversations, works 24/7.", Icon: ClawIcon, color: "#E23D28" },
             ].map((s, i) => (
               <motion.div key={s.n} {...inV(i * 0.08)} className="text-center">
-                <div className="text-[5rem] font-black leading-none mb-3 tracking-[-0.06em]" style={{ color: `${s.color}12` }}>{s.n}</div>
+                <div className="w-14 h-14 rounded-2xl mx-auto mb-5 flex items-center justify-center" style={{ backgroundColor: `${s.color}08`, border: `1px solid ${s.color}15` }}>
+                  <s.Icon className="" style={{ color: `${s.color}70` }} size={28} />
+                </div>
                 <h3 className="text-[17px] font-bold text-jarvis-text-primary mb-2 tracking-tight">{s.title}</h3>
                 <p className="text-[14px] text-jarvis-text-secondary leading-[1.65]">{s.desc}</p>
               </motion.div>
@@ -235,7 +255,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ COMPARISON — ClawPilot editorial ═══ */}
+      {/* COMPARISON */}
       <section className="relative z-10 border-t border-white/[0.04]">
         <div className="max-w-[960px] mx-auto px-6 py-28">
           <motion.h2 {...inV()} className="text-display-xl sm:text-[3rem] text-center mb-16">
@@ -257,7 +277,10 @@ export default function LandingPage() {
                 <span className="text-[14px] text-white/25">If you&apos;re not a developer: <span className="text-jarvis-accent/70 font-bold">good luck</span></span>
               </div>
             </motion.div>
-            <motion.div {...inV(0.08)} className="rounded-xl border-2 border-jarvis-accent/20 p-8 bg-jarvis-accent/[0.03]">
+            <motion.div {...inV(0.08)} className="rounded-xl border-2 border-jarvis-accent/20 p-8 bg-jarvis-accent/[0.03] relative overflow-hidden">
+              <div className="absolute top-4 right-4 opacity-[0.06]">
+                <LobsterIcon size={80} className="text-jarvis-accent" />
+              </div>
               <h3 className="text-[12px] text-jarvis-accent uppercase tracking-[0.15em] font-bold mb-6">With Jarvis.md</h3>
               <ul className="space-y-3">
                 {["Pick a name for your assistant", "Choose how it should talk to you", "Start chatting — that's literally it"].map(s => (
@@ -274,7 +297,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ TRUST ═══ */}
+      {/* TRUST */}
       <section className="relative z-10 border-t border-white/[0.04]">
         <div className="max-w-[1200px] mx-auto px-6 py-28">
           <motion.h2 {...inV()} className="text-display-xl sm:text-[3rem] text-center mb-16">
@@ -284,13 +307,13 @@ export default function LandingPage() {
           </motion.h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { icon: Shield, title: "Your data stays private", desc: "Encrypted connections, isolated servers. Your conversations belong to you.", color: "#E23D28" },
-              { icon: Clock, title: "Always online", desc: "Works 24/7 — handling tasks, answering questions, even while you sleep.", color: "#2AA5DC" },
-              { icon: Globe, title: "Any language", desc: "Chat in English, Indonesian, Japanese — it adapts to you.", color: "#E23D28" },
-              { icon: Users, title: "Real support", desc: "Stuck? A real human will help — not a chatbot, not a FAQ page.", color: "#2AA5DC" },
+              { Icon: ShellIcon, title: "Your data stays private", desc: "Encrypted connections, isolated servers. Your conversations belong to you.", color: "#E23D28" },
+              { Icon: TridentIcon, title: "Always online", desc: "Works 24/7 — handling tasks, answering questions, even while you sleep.", color: "#2AA5DC" },
+              { Icon: WaveIcon, title: "Any language", desc: "Chat in English, Indonesian, Japanese — it adapts to you.", color: "#E23D28" },
+              { Icon: BubbleIcon, title: "Real support", desc: "Stuck? A real human will help — not a chatbot, not a FAQ page.", color: "#2AA5DC" },
             ].map((f, i) => (
               <motion.div key={f.title} {...inV(i * 0.04)} className="card-feature p-6">
-                <f.icon className="w-5 h-5 mb-3" style={{ color: `${f.color}88` }} />
+                <f.Icon className="mb-3" style={{ color: `${f.color}66` }} size={22} />
                 <h3 className="text-[14px] font-bold text-jarvis-text-primary mb-1.5">{f.title}</h3>
                 <p className="text-[13px] text-jarvis-text-secondary leading-relaxed">{f.desc}</p>
               </motion.div>
@@ -299,7 +322,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ PRICING ═══ */}
+      {/* PRICING */}
       <section id="pricing" className="relative z-10 border-t border-white/[0.04]">
         <div className="max-w-[1060px] mx-auto px-6 py-28">
           <div className="text-center mb-16">
@@ -374,7 +397,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ FAQ ═══ */}
+      {/* FAQ */}
       <section className="relative z-10 border-t border-white/[0.04]">
         <div className="max-w-[750px] mx-auto px-6 py-28">
           <motion.h2 {...inV()} className="text-display-lg text-center mb-14">
@@ -399,16 +422,19 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ FINAL CTA ═══ */}
+      {/* FINAL CTA */}
       <section className="relative z-10 border-t border-white/[0.04]">
-        <div className="max-w-[700px] mx-auto px-6 py-28 text-center">
-          <motion.h2 {...inV()} className="text-display-xl sm:text-[3.5rem] mb-4">
+        <div className="max-w-[700px] mx-auto px-6 py-28 text-center relative">
+          <div className="absolute inset-0 flex items-center justify-center opacity-[0.02] pointer-events-none">
+            <LobsterIcon size={300} className="text-jarvis-accent" />
+          </div>
+          <motion.h2 {...inV()} className="text-display-xl sm:text-[3.5rem] mb-4 relative z-10">
             <span className="text-gradient-fire">Your AI assistant is waiting.</span>
           </motion.h2>
-          <motion.p {...inV(0.06)} className="text-body-xl text-jarvis-text-secondary mb-10">
+          <motion.p {...inV(0.06)} className="text-body-xl text-jarvis-text-secondary mb-10 relative z-10">
             50 free messages. Ready in under a minute. No credit card.
           </motion.p>
-          <motion.div {...inV(0.1)}>
+          <motion.div {...inV(0.1)} className="relative z-10">
             <Link href="/get-started" className="btn-primary inline-flex items-center gap-2.5 !px-10 !py-4 !text-[17px]">
               Get Started — It&apos;s Free <ArrowRight className="w-4.5 h-4.5" />
             </Link>
@@ -416,12 +442,12 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ═══ FOOTER ═══ */}
+      {/* FOOTER */}
       <div className="gradient-bar w-full relative z-10" />
       <footer className="relative z-10 py-8">
         <div className="max-w-[1200px] mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Shell className="w-3.5 h-3.5 text-jarvis-accent" />
+            <LobsterIcon className="text-jarvis-accent/50" size={16} />
             <span className="text-[14px] text-white/25 font-medium">Jarvis<span className="text-jarvis-accent/50">.md</span></span>
           </div>
           <div className="flex items-center gap-6 text-[12px] text-white/20 font-medium">
