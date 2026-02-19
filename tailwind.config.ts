@@ -11,19 +11,27 @@ const config: Config = {
     extend: {
       colors: {
         jarvis: {
-          bg: "#0A1220",
-          "bg-secondary": "#0E1726",
-          surface: "#131C2E",
-          card: "#182136",
+          bg: "#050505",
+          "bg-secondary": "#0A0A0F",
+          surface: "#111118",
+          card: "#16161F",
           border: "rgba(255, 255, 255, 0.06)",
           "border-hover": "rgba(255, 255, 255, 0.12)",
-          accent: "#3B82F6",
-          "accent-hover": "#60A5FA",
-          "accent-muted": "rgba(59, 130, 246, 0.15)",
-          "accent-subtle": "#93C5FD",
-          "text-primary": "rgba(248, 250, 252, 0.95)",
-          "text-secondary": "rgba(148, 163, 184, 0.90)",
-          "text-muted": "rgba(100, 116, 139, 0.80)",
+          // Primary: Teal (Render's hero color)
+          accent: "#53FCC3",
+          "accent-hover": "#7AFDD5",
+          "accent-muted": "rgba(83, 252, 195, 0.15)",
+          "accent-subtle": "#A2FDE4",
+          // Secondaries for multi-color system
+          purple: "#8B5CF6",
+          "purple-light": "#A78BFA",
+          mint: "#C5F9AC",
+          lime: "#BEF264",
+          coral: "#FB7185",
+          // Text
+          "text-primary": "rgba(255, 255, 255, 0.93)",
+          "text-secondary": "rgba(255, 255, 255, 0.55)",
+          "text-muted": "rgba(255, 255, 255, 0.30)",
         },
       },
       fontFamily: {
@@ -48,12 +56,14 @@ const config: Config = {
         "slide-up": "slideUp 0.6s ease-out",
         "marquee": "marquee 40s linear infinite",
         "pulse-soft": "pulseSoft 3s ease-in-out infinite",
+        "gradient-shift": "gradientShift 8s ease-in-out infinite",
       },
       keyframes: {
         fadeIn: { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
         slideUp: { "0%": { opacity: "0", transform: "translateY(16px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },
         marquee: { "0%": { transform: "translateX(0%)" }, "100%": { transform: "translateX(-50%)" } },
         pulseSoft: { "0%, 100%": { opacity: "1" }, "50%": { opacity: "0.4" } },
+        gradientShift: { "0%, 100%": { backgroundPosition: "0% 50%" }, "50%": { backgroundPosition: "100% 50%" } },
       },
     },
   },

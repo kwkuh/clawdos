@@ -61,7 +61,7 @@ export default function AppearancePage() {
               <div>
                 <label className="text-[10px] text-jarvis-text-muted uppercase mb-1 block">Accent Color</label>
                 <div className="flex items-center gap-2">
-                  <input type="color" value={branding.accentColor || "#3B82F6"} onChange={e => setBranding({ ...branding, accentColor: e.target.value })}
+                  <input type="color" value={branding.accentColor || "#53FCC3"} onChange={e => setBranding({ ...branding, accentColor: e.target.value })}
                     className="w-10 h-10 rounded-lg border border-white/[0.06] cursor-pointer" />
                   <input value={branding.accentColor || ""} onChange={e => setBranding({ ...branding, accentColor: e.target.value })}
                     className="flex-1 px-3 py-2 bg-white/[0.03] border border-white/[0.06] rounded-lg text-xs text-jarvis-text-primary font-mono" />
@@ -70,7 +70,7 @@ export default function AppearancePage() {
               <div>
                 <label className="text-[10px] text-jarvis-text-muted uppercase mb-1 block">Background Color</label>
                 <div className="flex items-center gap-2">
-                  <input type="color" value={branding.bgColor || "#0A1220"} onChange={e => setBranding({ ...branding, bgColor: e.target.value })}
+                  <input type="color" value={branding.bgColor || "#050505"} onChange={e => setBranding({ ...branding, bgColor: e.target.value })}
                     className="w-10 h-10 rounded-lg border border-white/[0.06] cursor-pointer" />
                   <input value={branding.bgColor || ""} onChange={e => setBranding({ ...branding, bgColor: e.target.value })}
                     className="flex-1 px-3 py-2 bg-white/[0.03] border border-white/[0.06] rounded-lg text-xs text-jarvis-text-primary font-mono" />
@@ -79,9 +79,9 @@ export default function AppearancePage() {
             </div>
 
             {/* Preview */}
-            <div className="rounded-xl p-4 border" style={{ background: branding.bgColor || "#0A1220", borderColor: (branding.accentColor || "#3B82F6") + "20" }}>
+            <div className="rounded-xl p-4 border" style={{ background: branding.bgColor || "#050505", borderColor: (branding.accentColor || "#53FCC3") + "20" }}>
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-6 h-6 rounded-lg" style={{ background: branding.accentColor || "#3B82F6" }} />
+                <div className="w-6 h-6 rounded-lg" style={{ background: branding.accentColor || "#53FCC3" }} />
                 <span className="text-sm font-bold text-white">{branding.platformName || "Jarvis.md"}</span>
               </div>
               <p className="text-xs text-white/50">{branding.tagline || "AI Agents For the Masses"}</p>

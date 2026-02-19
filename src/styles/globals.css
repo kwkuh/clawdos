@@ -10,29 +10,36 @@
   body {
     @apply bg-jarvis-bg text-jarvis-text-primary font-sans antialiased;
     font-feature-settings: "cv01", "cv02", "cv03", "cv04", "cv11";
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
-  ::selection { @apply bg-jarvis-accent/30 text-white; }
+  ::selection { @apply bg-jarvis-accent/30 text-jarvis-bg; }
   ::-webkit-scrollbar { @apply w-1.5; }
   ::-webkit-scrollbar-track { @apply bg-transparent; }
   ::-webkit-scrollbar-thumb { @apply bg-white/[0.08] rounded-full hover:bg-white/[0.15]; }
 }
 
 @layer components {
-  /* ── Gradients ── */
+  /* ── Multi-color gradient text (Render's signature) ── */
   .text-gradient-primary {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#2563EB];
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #53FCC3 0%, #C5F9AC 50%, #BEF264 100%);
+  }
+  .text-gradient-vivid {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #53FCC3 0%, #8B5CF6 50%, #FB7185 100%);
   }
   .text-gradient-subtle {
     @apply bg-clip-text text-transparent bg-gradient-to-b from-white via-white/90 to-white/50;
   }
+  .text-gradient-purple {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 50%, #C4B5FD 100%);
+  }
 
-  /* ── Buttons (Docker-style: less rounded, solid) ── */
+  /* ── Buttons (teal accent, Render-style) ── */
   .btn-primary {
-    @apply px-5 py-2.5 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-medium
+    @apply px-5 py-2.5 bg-jarvis-accent text-jarvis-bg font-semibold
            rounded-lg transition-all duration-200 text-sm tracking-[-0.01em]
-           hover:translate-y-[-1px] active:translate-y-0;
+           hover:bg-jarvis-accent-hover hover:translate-y-[-1px] active:translate-y-0;
   }
   .btn-secondary {
     @apply px-5 py-2.5 bg-white/[0.05] hover:bg-white/[0.08] text-jarvis-text-primary font-medium
@@ -47,10 +54,10 @@
   /* ── Badge ── */
   .badge {
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full
-           bg-jarvis-accent/10 border border-jarvis-accent/15 text-jarvis-accent text-micro;
+           bg-jarvis-accent/10 border border-jarvis-accent/20 text-jarvis-accent text-micro font-medium;
   }
 
-  /* ── Cards (Clean, Docker-style: subtle bg, thin border) ── */
+  /* ── Cards ── */
   .card-feature {
     @apply relative p-6 rounded-xl bg-white/[0.02] border border-white/[0.06]
            hover:border-jarvis-accent/20 hover:bg-white/[0.03] transition-all duration-300;
@@ -67,9 +74,14 @@
            focus:outline-none focus:border-jarvis-accent/40 focus:ring-1 focus:ring-jarvis-accent/15
            transition-all duration-200 text-body-sm;
   }
+
+  /* ── Colorful accent bar (Render-style) ── */
+  .gradient-bar {
+    height: 2px;
+    background: linear-gradient(90deg, #53FCC3, #C5F9AC, #BEF264, #8B5CF6, #FB7185);
+  }
 }
 
-/* ── Marquee ── */
 .marquee-track { display: flex; gap: 2rem; animation: marquee 40s linear infinite; }
 .marquee-track:hover { animation-play-state: paused; }
 
