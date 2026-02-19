@@ -68,7 +68,9 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const client = getOpenClawClient();
+    // Dynamic routing: use per-agent container if available, else shared gateway
+    const containerWsUrl = (user as any).containerWsUrl;
+    const client = getOpenClawClient(containerWsUrl || undefined);
     const encoder = new TextEncoder();
     let fullResponse = "";
     const detectedModel = "moonshotai/kimi-k2.5";

@@ -19,6 +19,18 @@ services:
     networks:
       - jarvis-net
 
+  orchestrator:
+    build:
+      context: ./docker/orchestrator
+      dockerfile: Dockerfile
+    container_name: jarvis-orchestrator
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /root/.openclaw/instances:/data/agents
+    networks:
+      - jarvis-net
+
   openclaw:
     build:
       context: ./openclaw
@@ -86,4 +98,3 @@ volumes:
 networks:
   jarvis-net:
     driver: bridge
-

@@ -27,4 +27,3 @@ export async function GET() {
     createdAt: user.createdAt,
   });
 }
-

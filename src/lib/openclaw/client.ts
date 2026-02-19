@@ -76,7 +76,10 @@ export class OpenClawClient {
   private reconnectTimer: NodeJS.Timeout | null = null;
   private connectPromise: Promise<void> | null = null;
 
-  constructor() {
+  private gatewayUrl: string;
+
+  constructor(gatewayUrl?: string) {
+    this.gatewayUrl = gatewayUrl || GATEWAY_URL;
     this.identity = loadOrCreateIdentity();
     console.log("[OpenClaw] Device ID:", this.identity.deviceId.slice(0, 16) + "...");
   }
@@ -281,6 +284,19 @@ export class OpenClawClient {
   disconnect() { if (this.reconnectTimer) clearTimeout(this.reconnectTimer); this.ws?.close(); this.connected = false; this.handshakeComplete = false; }
 }
 
-let inst: OpenClawClient | null = null;
-export function getOpenClawClient(): OpenClawClient { if (!inst) inst = new OpenClawClient(); return inst; }
+const clientPool = new Map<string, OpenClawClient>();
 
+export function getOpenClawClient(gatewayUrl?: string): OpenClawClient {
+  const url = gatewayUrl || GATEWAY_URL;
+  let client = clientPool.get(url);
+  if (!client) {
+    client = new OpenClawClient(url);
+    clientPool.set(url, client);
+    // Clean up idle connections after 30 minutes
+    setTimeout(() => {
+      const c = clientPool.get(url);
+      if (c) { c.disconnect(); clientPool.delete(url); }
+    }, 30 * 60 * 1000);
+  }
+  return client;
+}
