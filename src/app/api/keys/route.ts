@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { db } from "@/lib/db";
 import { encrypt, decrypt } from "@/lib/encryption";
+import { syncUserByokKeys } from "@/lib/byok";
 
 async function getUserId() {
   const session = await getServerSession();
@@ -36,6 +37,13 @@ export async function POST(req: NextRequest) {
     update: { encryptedKey, label, isActive: true },
   });
 
+  // Sync BYOK keys to OpenClaw agent dirs
+  try {
+    await syncUserByokKeys(userId);
+  } catch (e) {
+    console.error("[keys] Failed to sync BYOK keys:", e);
+  }
+
   return NextResponse.json({ id: result.id, provider, label });
 }
 
@@ -43,8 +51,19 @@ export async function DELETE(req: NextRequest) {
   const userId = await getUserId();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { id } = await req.json();
-  await db.userApiKey.deleteMany({ where: { id, userId } });
+  const body = await req.json().catch(() => ({}));
+  const id = body.id;
+  if (id) {
+    await db.userApiKey.deleteMany({ where: { id, userId } });
+  }
+
+  // Re-sync after deletion
+  try {
+    await syncUserByokKeys(userId);
+  } catch (e) {
+    console.error("[keys] Failed to sync after delete:", e);
+  }
+
   return NextResponse.json({ deleted: true });
 }
 

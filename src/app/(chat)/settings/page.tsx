@@ -5,19 +5,161 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { User, Bot, Key, Download, AlertTriangle, Check, Loader2, Trash2, Plus } from "lucide-react";
 
-const models = [
-  { id: "auto", name: "Auto Router", desc: "Smart routing based on prompt", cost: null },
-  { id: "us/claude-opus-4-6", name: "Claude Opus 4.6", desc: "Vision, tools, reasoning", cost: "HIGH COST" },
-  { id: "moonshotai/kimi-k2.5", name: "Kimi K2.5", desc: "Fast all-rounder", cost: "LOW COST" },
-  { id: "gpt-5.2-chat-latest", name: "GPT-5.2", desc: "Code, reasoning, creative", cost: "MEDIUM COST" },
-  { id: "anthropic/claude-opus-4-5-20251101", name: "Claude Opus 4.5", desc: "Strong reasoning", cost: "MEDIUM COST" },
-];
+// Models loaded dynamically from /api/models
 
 const personalityOptions = [
   { id: "friendly", label: "Friendly & Warm" }, { id: "professional", label: "Professional" },
   { id: "creative", label: "Creative & Playful" }, { id: "technical", label: "Technical Expert" },
   { id: "mentor", label: "Mentor & Coach" }, { id: "assistant", label: "Executive Assistant" },
 ];
+
+
+import { Server, Zap, Crown, Sparkles, ExternalLink as LinkIcon, Brain, ImageIcon, Wrench } from "lucide-react";
+
+function ApiKeysSection({ apiKeys, onAdd, onDelete, newKey, setNewKey }: any) {
+  const [providers, setProviders] = useState<any[]>([]);
+  const [models, setModels] = useState<any[]>([]);
+  const [expandedProvider, setExpandedProvider] = useState<string | null>(null);
+  const [addingTo, setAddingTo] = useState<string | null>(null);
+  const [keyInput, setKeyInput] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/models").then(r => r.json()).then(data => {
+      setProviders(data.providers || []);
+      setModels(data.models || []);
+    }).catch(() => {});
+  }, [apiKeys]); // Refresh when keys change
+
+  const addKeyForProvider = async (providerName: string) => {
+    if (!keyInput) return;
+    setSaving(true);
+    const res = await fetch("/api/keys", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider: providerName, apiKey: keyInput, label: `${providerName} key` }),
+    });
+    if (res.ok) {
+      setKeyInput("");
+      setAddingTo(null);
+      // Trigger parent refresh
+      onAdd();
+    }
+    setSaving(false);
+  };
+
+  const tierColor = (t: string) => t === "light" ? "text-emerald-400" : t === "premium" ? "text-amber-400" : "text-blue-400";
+  const tierBg = (t: string) => t === "light" ? "bg-emerald-500/10 text-emerald-400" : t === "premium" ? "bg-amber-500/10 text-amber-400" : "bg-blue-500/10 text-blue-400";
+
+  return (
+    <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6">
+      <h2 className="text-body-sm font-semibold text-jarvis-text-primary mb-1 flex items-center gap-2"><Key className="w-4 h-4" /> Bring Your Own Key</h2>
+      <p className="text-micro text-jarvis-text-muted mb-4">Connect your own API keys to use models at cost. Platform fee only — no token markup.</p>
+
+      <div className="space-y-3">
+        {providers.map(p => {
+          const pModels = models.filter((m: any) => m.provider === p.name);
+          const hasKey = apiKeys.some((k: any) => k.provider === p.name);
+          const userKey = apiKeys.find((k: any) => k.provider === p.name);
+          const isExpanded = expandedProvider === p.name;
+          const isAdding = addingTo === p.name;
+
+          return (
+            <div key={p.name} className={cn("border rounded-xl overflow-hidden transition-all",
+              hasKey ? "border-emerald-500/20 bg-emerald-500/[0.02]" : "border-white/[0.06] bg-white/[0.01]")}>
+              {/* Provider header */}
+              <div className="flex items-center gap-3 px-4 py-3 cursor-pointer hover:bg-white/[0.02]"
+                onClick={() => setExpandedProvider(isExpanded ? null : p.name)}>
+                <Server className={cn("w-4 h-4", hasKey ? "text-emerald-400" : "text-jarvis-text-muted")} />
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-body-sm font-medium text-jarvis-text-primary">{p.displayName}</span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/[0.04] text-jarvis-text-muted">{p.modelCount} model{p.modelCount !== 1 ? "s" : ""}</span>
+                    {hasKey && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400">Connected</span>}
+                  </div>
+                  <div className="text-[10px] text-jarvis-text-muted mt-0.5">{p.apiType}</div>
+                </div>
+                <ChevronDown className={cn("w-4 h-4 text-jarvis-text-muted transition-transform", isExpanded && "rotate-180")} />
+              </div>
+
+              {/* Expanded: models + key management */}
+              {isExpanded && (
+                <div className="border-t border-white/[0.04] px-4 py-3 space-y-3">
+                  {/* Models list */}
+                  <div className="space-y-1.5">
+                    <span className="text-[10px] text-jarvis-text-muted uppercase">Available Models</span>
+                    {pModels.map((m: any) => (
+                      <div key={m.id} className="flex items-center gap-2 px-3 py-2 bg-white/[0.02] rounded-lg">
+                        <span className="text-body-sm text-jarvis-text-primary">{m.name}</span>
+                        <span className={cn("text-[10px] px-1 py-0.5 rounded font-medium", tierBg(m.tier))}>{m.tier}</span>
+                        <div className="flex gap-1 ml-auto">
+                          {m.reasoning && <Brain className="w-3 h-3 text-purple-400" />}
+                          {m.vision && <ImageIcon className="w-3 h-3 text-blue-400" />}
+                          {m.tools && <Wrench className="w-3 h-3 text-amber-400" />}
+                        </div>
+                        <span className="text-[10px] text-jarvis-text-muted">${m.priceInput}/${m.priceOutput}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Key management */}
+                  {hasKey ? (
+                    <div className="flex items-center justify-between px-3 py-2 bg-emerald-500/[0.05] rounded-lg border border-emerald-500/10">
+                      <div className="flex items-center gap-2">
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <span className="text-micro text-emerald-400">API key configured</span>
+                        {userKey?.label && <span className="text-micro text-jarvis-text-muted">({userKey.label})</span>}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button onClick={() => { setAddingTo(p.name); }} className="px-2 py-1 text-[10px] text-jarvis-text-muted hover:text-jarvis-text-secondary rounded hover:bg-white/[0.06]">Update</button>
+                        <button onClick={() => onDelete(userKey?.id)} className="p-1 hover:bg-red-500/10 rounded"><Trash2 className="w-3 h-3 text-red-400" /></button>
+                      </div>
+                    </div>
+                  ) : (
+                    !isAdding ? (
+                      <button onClick={() => setAddingTo(p.name)}
+                        className="w-full py-2 rounded-lg border border-dashed border-white/[0.08] text-micro text-jarvis-text-muted hover:border-jarvis-accent/30 hover:text-jarvis-accent transition-all flex items-center justify-center gap-1.5">
+                        <Plus className="w-3 h-3" /> Add API Key
+                      </button>
+                    ) : null
+                  )}
+
+                  {/* Key input form */}
+                  {isAdding && (
+                    <div className="flex gap-2">
+                      <input type="password" value={keyInput} onChange={e => setKeyInput(e.target.value)}
+                        placeholder={`Paste your ${p.displayName} API key...`} autoFocus
+                        className="flex-1 bg-white/[0.04] border border-white/[0.06] rounded-lg px-3 py-2 text-micro text-jarvis-text-primary font-mono focus:outline-none focus:border-jarvis-accent/50"
+                        onKeyDown={e => { if (e.key === "Enter") addKeyForProvider(p.name); if (e.key === "Escape") { setAddingTo(null); setKeyInput(""); } }} />
+                      <button onClick={() => addKeyForProvider(p.name)} disabled={saving || !keyInput}
+                        className="px-3 py-2 rounded-lg bg-jarvis-accent text-white text-micro font-medium hover:bg-jarvis-accent/90 disabled:opacity-50">
+                        {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : "Save"}
+                      </button>
+                      <button onClick={() => { setAddingTo(null); setKeyInput(""); }}
+                        className="px-2 py-2 rounded-lg text-jarvis-text-muted hover:bg-white/[0.04] text-micro">Cancel</button>
+                    </div>
+                  )}
+
+                  {/* BYOK benefit note */}
+                  {!hasKey && (
+                    <p className="text-[10px] text-jarvis-text-muted">
+                      With your own key, you pay the provider directly — we only charge a small platform fee ($0.003/msg).
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        {providers.length === 0 && (
+          <p className="text-micro text-jarvis-text-muted text-center py-4">No providers configured yet. Contact admin.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 
 export default function SettingsPage() {
   const { data: session } = useSession();
