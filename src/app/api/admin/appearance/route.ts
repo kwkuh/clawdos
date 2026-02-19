@@ -24,30 +24,21 @@ export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const settings = getSettings();
   return NextResponse.json({
-    branding: settings.branding || {
-      platformName: "Jarvis.md",
-      tagline: "AI Agents For the Masses",
-      accentColor: "#E23D28",
-      bgColor: "#060808",
-      logoUrl: "",
-      faviconUrl: "",
-    },
-    landing: settings.landing || {
-      heroTitle: "Your AI.\nAlways On.",
-      heroSubtitle: "Deploy your personal AI agent in seconds.",
-      ctaText: "Get Started Free",
-      showPricing: true,
-      showComparison: true,
-    },
+    branding: settings.branding || { platformName: "Jarvis.md", tagline: "AI Agents For the Masses", accentColor: "#E23D28", bgColor: "#060808" },
+    landing: settings.landing || { heroTitle: "Your AI.\nAlways On.", heroSubtitle: "Deploy your personal AI agent in seconds.", ctaText: "Get Started Free", showPricing: true, showComparison: true },
+    webChat: settings.webChat || { welcomeMessage: "Hello! How can I help you today?", suggestedPrompts: "What can you do?\nHelp me write an email", rateLimit: 60 },
+    skills: settings.skills || {},
   });
 }
 
 export async function PUT(req: NextRequest) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const { branding, landing } = await req.json();
+  const body = await req.json();
   const settings = getSettings();
-  if (branding) settings.branding = branding;
-  if (landing) settings.landing = landing;
+  if (body.branding) settings.branding = body.branding;
+  if (body.landing) settings.landing = body.landing;
+  if (body.webChat) settings.webChat = body.webChat;
+  if (body.skills) settings.skills = body.skills;
   saveSettings(settings);
   return NextResponse.json({ saved: true });
 }
