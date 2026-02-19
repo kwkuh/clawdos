@@ -1,10 +1,9 @@
+import { getSession } from "@/lib/get-session";
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 
 async function getUser() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session?.user?.email) return null;
   return db.user.findUnique({
     where: { email: session.user.email },
