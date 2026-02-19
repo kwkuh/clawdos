@@ -1,10 +1,10 @@
 import { getServerSession } from "next-auth";
-import { db } from "@/lib/db";
+import { authOptions } from "@/lib/auth";
 
 const ADMIN_EMAILS = ["kuhlaksana@gmail.com"];
 
 export async function isAdmin() {
-  const session = await getServerSession();
+  const session = await getServerSession(authOptions);
   return session?.user?.email ? ADMIN_EMAILS.includes(session.user.email) : false;
 }
 

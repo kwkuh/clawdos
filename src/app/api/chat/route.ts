@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { getOpenClawClient } from "@/lib/openclaw/client";
 import { db } from "@/lib/db";
 import { calculateMessageCost, deductCredits, getMinimumMessageCost } from "@/lib/credits";
@@ -18,7 +19,7 @@ function generateTitle(message: string): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getServerSession();
+    const session = await getServerSession(authOptions);
     if (!session?.user?.email) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
     const user = await db.user.findUnique({ where: { email: session.user.email } });

@@ -1,17 +1,12 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
+import { isAdmin } from "@/lib/admin";
 import { execSync } from "child_process";
 import { readdirSync, statSync, existsSync } from "fs";
 import path from "path";
 
-const ADMIN_EMAILS = ["kuhlaksana@gmail.com"];
 const BACKUP_DIR = "/root/backups";
 
-async function isAdmin() {
-  const s = await getServerSession();
-  return s?.user?.email && ADMIN_EMAILS.includes(s.user.email);
-}
 
 function safeExec(cmd: string): string {
   try { return execSync(cmd, { timeout: 30000 }).toString().trim(); } catch { return ""; }

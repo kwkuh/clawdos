@@ -1,15 +1,10 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
+import { isAdmin } from "@/lib/admin";
 import { readFileSync, writeFileSync, existsSync } from "fs";
 
-const ADMIN_EMAILS = ["kuhlaksana@gmail.com"];
 const SETTINGS_FILE = "/root/.openclaw/jarvis-settings.json";
 
-async function isAdmin() {
-  const s = await getServerSession();
-  return s?.user?.email && ADMIN_EMAILS.includes(s.user.email);
-}
 
 function getSettings() {
   if (!existsSync(SETTINGS_FILE)) return {};

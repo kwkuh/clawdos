@@ -1,14 +1,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
+import { isAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 
-const ADMIN_EMAILS = ["kuhlaksana@gmail.com"];
 
-async function isAdmin() {
-  const s = await getServerSession();
-  return s?.user?.email && ADMIN_EMAILS.includes(s.user.email);
-}
 
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
