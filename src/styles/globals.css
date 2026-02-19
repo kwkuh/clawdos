@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;450;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;450;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @layer base {
   * { @apply border-jarvis-border; }
@@ -11,40 +11,40 @@
     @apply bg-jarvis-bg text-jarvis-text-primary font-sans antialiased;
     font-feature-settings: "cv01", "cv02", "cv03", "cv04", "cv11";
   }
-  ::selection { @apply bg-jarvis-accent/30 text-jarvis-bg; }
+  ::selection { @apply bg-jarvis-accent/30 text-white; }
   ::-webkit-scrollbar { @apply w-1.5; }
   ::-webkit-scrollbar-track { @apply bg-transparent; }
   ::-webkit-scrollbar-thumb { @apply bg-white/[0.08] rounded-full hover:bg-white/[0.15]; }
 }
 
 @layer components {
-  /* ── Multi-color gradient text (Render's signature) ── */
-  .text-gradient-primary {
+  /* ── Gradient text — Red × Sea ── */
+  .text-gradient-red {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #53FCC3 0%, #C5F9AC 50%, #BEF264 100%);
+    background-image: linear-gradient(135deg, #FF6B57 0%, #E23D28 50%, #C42A18 100%);
   }
-  .text-gradient-vivid {
+  .text-gradient-sea {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #53FCC3 0%, #8B5CF6 50%, #FB7185 100%);
+    background-image: linear-gradient(135deg, #5BC0EB 0%, #2AA5DC 50%, #1B6B93 100%);
+  }
+  .text-gradient-fire {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #E23D28 0%, #FF6B57 30%, #2AA5DC 70%, #1B6B93 100%);
   }
   .text-gradient-subtle {
     @apply bg-clip-text text-transparent bg-gradient-to-b from-white via-white/90 to-white/50;
   }
-  .text-gradient-purple {
-    @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 50%, #C4B5FD 100%);
-  }
 
-  /* ── Buttons (teal accent, Render-style) ── */
+  /* ── Buttons — Bold lobster red ── */
   .btn-primary {
-    @apply px-5 py-2.5 bg-jarvis-accent text-jarvis-bg font-semibold
-           rounded-lg transition-all duration-200 text-sm tracking-[-0.01em]
-           hover:bg-jarvis-accent-hover hover:translate-y-[-1px] active:translate-y-0;
+    @apply px-6 py-3 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-bold
+           rounded-lg transition-all duration-200 text-[15px] tracking-[-0.01em]
+           hover:translate-y-[-1px] active:translate-y-0 hover:shadow-[0_8px_32px_rgba(226,61,40,0.25)];
   }
   .btn-secondary {
-    @apply px-5 py-2.5 bg-white/[0.05] hover:bg-white/[0.08] text-jarvis-text-primary font-medium
+    @apply px-6 py-3 bg-white/[0.05] hover:bg-white/[0.08] text-jarvis-text-primary font-semibold
            rounded-lg border border-white/[0.08] hover:border-white/[0.14] transition-all duration-200
-           text-sm tracking-[-0.01em];
+           text-[15px] tracking-[-0.01em];
   }
   .btn-ghost {
     @apply px-4 py-2 text-jarvis-text-secondary hover:text-jarvis-text-primary hover:bg-white/[0.04]
@@ -56,6 +56,10 @@
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full
            bg-jarvis-accent/10 border border-jarvis-accent/20 text-jarvis-accent text-micro font-medium;
   }
+  .badge-sea {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full
+           bg-jarvis-sea/10 border border-jarvis-sea/20 text-jarvis-sea text-micro font-medium;
+  }
 
   /* ── Cards ── */
   .card-feature {
@@ -63,9 +67,11 @@
            hover:border-jarvis-accent/20 hover:bg-white/[0.03] transition-all duration-300;
   }
 
-  /* ── Section typography ── */
-  .section-heading { @apply text-display-md text-gradient-subtle text-center mb-4; }
-  .section-subheading { @apply text-body-lg text-jarvis-text-secondary text-center max-w-xl mx-auto mb-16; }
+  /* ── Gradient bar (red → sea blue) ── */
+  .gradient-bar {
+    height: 3px;
+    background: linear-gradient(90deg, #E23D28, #FF6B57, #2AA5DC, #1B6B93);
+  }
 
   /* ── Inputs ── */
   .input-glass {
@@ -74,25 +80,12 @@
            focus:outline-none focus:border-jarvis-accent/40 focus:ring-1 focus:ring-jarvis-accent/15
            transition-all duration-200 text-body-sm;
   }
-
-  /* ── Colorful accent bar (Render-style) ── */
-  .gradient-bar {
-    height: 2px;
-    background: linear-gradient(90deg, #53FCC3, #C5F9AC, #BEF264, #8B5CF6, #FB7185);
-  }
 }
 
 .marquee-track { display: flex; gap: 2rem; animation: marquee 40s linear infinite; }
 .marquee-track:hover { animation-play-state: paused; }
 
-/* ── Prose ── */
 .prose-jarvis { @apply text-jarvis-text-primary leading-relaxed; }
 .prose-jarvis h1, .prose-jarvis h2, .prose-jarvis h3 { @apply font-semibold mt-6 mb-3 tracking-tight; }
 .prose-jarvis p { @apply mb-4; }
-.prose-jarvis ul, .prose-jarvis ol { @apply mb-4 pl-6; }
-.prose-jarvis li { @apply mb-1; }
 .prose-jarvis a { @apply text-jarvis-accent hover:text-jarvis-accent-hover underline underline-offset-2; }
-.prose-jarvis blockquote { @apply border-l-2 border-jarvis-accent/30 pl-4 italic text-jarvis-text-secondary my-4; }
-.prose-jarvis table { @apply w-full my-4; }
-.prose-jarvis th { @apply text-left font-medium text-jarvis-text-secondary text-xs uppercase tracking-wider pb-2 border-b border-white/[0.08]; }
-.prose-jarvis td { @apply py-2 border-b border-white/[0.04]; }
