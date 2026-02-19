@@ -249,7 +249,7 @@ export default function LandingPage() {
         </div>
         <div className="grid md:grid-cols-3 gap-5">
           {[
-            { name: "Free", desc: "Bring your own key", price: "0", features: ["Your own API key", "All models available", "Multi-model routing", "Session memory", "Unlimited usage"], cta: "Get Started", primary: false },
+            { name: "Trial", desc: "Bring your own key", price: "0", features: ["Your own API key", "All models available", "Multi-model routing", "Session memory", "Unlimited usage"], cta: "Get Started", primary: false },
             { name: "Pro", desc: "Everything included", price: "15", badge: "Popular", features: ["Everything in Free", "No API key needed", "500K tokens/month", "Persistent memory", "Webhooks & automations", "Priority support"], cta: "Upgrade to Pro", primary: true },
             { name: "Team", desc: "For growing teams", price: "39", features: ["Everything in Pro", "Up to 5 seats", "2M tokens/month", "Custom subdomain", "API access", "Priority support"], cta: "Contact Us", primary: false },
           ].map((plan) => (

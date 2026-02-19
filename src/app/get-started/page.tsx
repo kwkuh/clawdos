@@ -40,8 +40,8 @@ const channels = [
 ];
 
 const aiModes = [
-  { id: "managed", name: "Jarvis AI", desc: "Ready to go — free trial 50 messages, then $15/mo", icon: Sparkles, tag: "Recommended" },
-  { id: "byok", name: "Bring Your Own Key", desc: "Free forever — paste your API key", icon: Key, tag: "Free" },
+  { id: "managed", name: "Jarvis AI", desc: "50 free messages, then credit-based — from $9/mo", icon: Sparkles, tag: "Recommended" },
+  { id: "byok", name: "Bring Your Own Key", desc: "Use your API key — platform access from $9/mo", icon: Key, tag: "BYOK" },
 ];
 
 const steps = ["Name", "Personality", "Use Case", "Channel", "AI Brain", "Create Account"];
@@ -387,4 +387,3 @@ export default function GetStartedPage() {
     </div>
   );
 }
-

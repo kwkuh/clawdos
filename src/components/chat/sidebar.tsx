@@ -151,14 +151,7 @@ export function Sidebar({ conversations, activeId, isOpen, onToggle, onSelect, o
           <span className="text-micro text-jarvis-text-muted">Tip: Ask your agent to configure skills</span>
         </div>
 
-        <div className="px-2">
-          <div className="text-micro text-jarvis-text-muted uppercase tracking-wider mb-1">Credits</div>
-          <div className="text-lg font-bold text-jarvis-text-primary">$9.62</div>
-        </div>
-
-        <button className="w-full py-2 rounded-lg bg-white text-black text-body-sm font-medium hover:bg-white/90 transition-all">
-          Top Up
-        </button>
+        <CreditDisplay />
 
         <button onClick={() => signOut({ callbackUrl: "/login" })} className="w-full flex items-center justify-center gap-2 py-1.5 rounded-lg text-micro text-jarvis-text-muted hover:text-red-400 hover:bg-red-500/5 transition-all">
           <LogOut className="w-3 h-3" /> Sign out
