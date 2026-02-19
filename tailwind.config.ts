@@ -37,6 +37,7 @@ const config: Config = {
         sans: ['"Inter"', "system-ui", "-apple-system", "sans-serif"],
         apple: ["-apple-system", "BlinkMacSystemFont", '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', "system-ui", "sans-serif"],
         display: ['"Inter"', "system-ui", "sans-serif"],
+        serif: ['"Instrument Serif"', "Georgia", "Cambria", "serif"],
         mono: ['"JetBrains Mono"', "monospace"],
       },
       fontSize: {

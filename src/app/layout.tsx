@@ -3,17 +3,17 @@ import "@/styles/globals.css";
 import { Providers } from "@/components/providers";
 
 export const viewport: Viewport = {
-  themeColor: "#050505",
+  themeColor: "#0A0A0F",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: "Jarvis.md — AI Agents For the Masses",
-  description: "Deploy your personal AI agent in seconds. Multi-model routing, persistent memory, agent orchestration. Free with BYOK.",
+  title: "Jarvis.md — Your AI Agent, Always On",
+  description: "Deploy your personal AI agent in seconds. It handles email, calendar, research — while you focus on what matters.",
   openGraph: {
-    title: "Jarvis.md — AI Agents For the Masses",
-    description: "Deploy your personal AI agent in seconds. Free with your own API key, or $15/mo all-in-one.",
+    title: "Jarvis.md — Your AI Agent, Always On",
+    description: "Deploy your personal AI agent in seconds. Multi-model, persistent memory, agent orchestration.",
     url: "https://jarvis.md",
     siteName: "Jarvis.md",
     type: "website",
@@ -22,8 +22,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-jarvis-bg noise">
+    <html lang="en" className="dark" style={{ scrollBehavior: "smooth" }}>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+      </head>
+      <body className="min-h-screen bg-jarvis-bg">
         <Providers>{children}</Providers>
       </body>
     </html>
