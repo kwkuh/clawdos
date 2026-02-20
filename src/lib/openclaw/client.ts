@@ -11,7 +11,7 @@ const IDENTITY_PATH = "/tmp/jarvis-device-identity.json";
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
 function base64UrlEncode(buf: Buffer): string {
-  return buf.toString("base64").replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/g, "");
+  return buf.toString("base64").replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
 function derivePublicKeyRaw(publicKeyPem: string): Buffer {
@@ -60,6 +60,11 @@ interface SendOptions {
   message: string;
   model?: string;
   idempotencyKey?: string;
+  // ── Per-message persona injection ──
+  // systemPrompt: injected as context.systemPrompt into chat.send params.
+  // OpenClaw Protocol v3 passes this through to the agent runtime if supported.
+  // Falls back gracefully (ignored) if OC version does not support it.
+  systemPrompt?: string;
   onChunk?: (chunk: string) => void;
   onThinking?: (thought: string) => void;
   onDone?: () => void;
@@ -270,13 +275,22 @@ export class OpenClawClient {
         }
       });
 
-      this.request("chat.send", {
+      // Build chat.send params — inject systemPrompt via context field
+      const chatParams: any = {
         sessionKey: opts.sessionKey || opts.sessionId || this.defaultSessionKey || "agent:main:main",
         message: opts.message,
         idempotencyKey: randomUUID(),
+      };
 
-      }).catch((err: Error) => {
-        finish(); opts.onError(err.message); rejectMsg(err);
+      // ── System prompt injection ──
+      // Passed as context.systemPrompt for OpenClaw Protocol v3.
+      // OC runtime picks this up if the agent config supports per-message system overrides.
+      if (opts.systemPrompt) {
+        chatParams.context = { systemPrompt: opts.systemPrompt };
+      }
+
+      this.request("chat.send", chatParams).catch((err: Error) => {
+        finish(); opts.onError?.(err.message); rejectMsg(err);
       });
     });
   }
