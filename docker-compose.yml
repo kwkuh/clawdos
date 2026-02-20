@@ -11,6 +11,7 @@ services:
       - "3000:3000"
     environment:
       - ORCHESTRATOR_URL=http://jarvis-orchestrator:3001
+      - COMPOSIO_API_KEY=${COMPOSIO_API_KEY}
     env_file:
       - .env
     volumes:
