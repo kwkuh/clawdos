@@ -77,9 +77,13 @@ export async function POST(req: NextRequest) {
 
     const stream = new ReadableStream({
       async start(controller) {
+        let streamClosed = false;
+        const safeEnqueue = (data: Uint8Array) => {
+          if (!streamClosed) { try { controller.enqueue(data); } catch { streamClosed = true; } }
+        };
         try {
           if (convId) {
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "meta", conversationId: convId })}\n\n`));
+            safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "meta", conversationId: convId })}\n\n`));
           }
 
           await client.sendMessage({
@@ -87,10 +91,10 @@ export async function POST(req: NextRequest) {
             message,
             onChunk: (chunk: string) => {
               fullResponse += chunk;
-              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "chunk", content: chunk })}\n\n`));
+              safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "chunk", content: chunk })}\n\n`));
             },
             onThinking: (thought: string) => {
-              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "thinking", content: thought })}\n\n`));
+              safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "thinking", content: thought })}\n\n`));
             },
             onDone: async () => {
               try {
@@ -122,17 +126,17 @@ export async function POST(req: NextRequest) {
                   trialLimit: plan === "trial" ? trialLimit : undefined,
                 })}\n\n`));
               } catch (e) { console.error("[chat] save/credit error:", e); }
-              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
-              controller.close();
+              safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
+              if (!streamClosed) { try { controller.close(); } catch {} streamClosed = true; }
             },
             onError: (error: string) => {
-              controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", content: error })}\n\n`));
-              controller.close();
+              safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", content: error })}\n\n`));
+              if (!streamClosed) { try { controller.close(); } catch {} streamClosed = true; }
             },
           });
         } catch (error: any) {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", content: error.message })}\n\n`));
-          controller.close();
+          safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", content: error.message })}\n\n`));
+          if (!streamClosed) { try { controller.close(); } catch {} streamClosed = true; }
         }
       },
     });
