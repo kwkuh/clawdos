@@ -33,6 +33,9 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
 
+            # Ensure COMPOSIO_API_KEY is in .env
+            grep -q 'COMPOSIO_API_KEY' .env || echo 'COMPOSIO_API_KEY=${{ secrets.COMPOSIO_API_KEY }}' >> .env
+
             # Backup DB before deploy
             mkdir -p /root/backups
             docker exec jarvis-db pg_dump -U jarvis -d jarvismd --clean --if-exists | gzip > /root/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.gz
