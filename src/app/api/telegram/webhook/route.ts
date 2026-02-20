@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
       const outputTokens = Math.ceil(reply.length / 4);
       const costInfo = await calculateMessageCost("moonshotai/kimi-k2.5", inputTokens, outputTokens, plan, false);
       if (plan === "trial") {
-        await db.$executeRaw\`UPDATE "User" SET "trialMessagesUsed" = "trialMessagesUsed" + 1 WHERE "id" = \${user.id}\`;
+        await db.$executeRaw`UPDATE "User" SET "trialMessagesUsed" = "trialMessagesUsed" + 1 WHERE "id" = ${user.id}`;
       } else {
         await deductCredits(user.id, costInfo.totalCost, "Telegram chat", { model: "moonshotai/kimi-k2.5", inputTokens, outputTokens });
       }
