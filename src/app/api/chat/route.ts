@@ -3,9 +3,13 @@ import { NextRequest } from "next/server";
 import { getOpenClawClient } from "@/lib/openclaw/client";
 import { db } from "@/lib/db";
 import { calculateMessageCost, deductCredits, getMinimumMessageCost } from "@/lib/credits";
+import path from "path";
+import fs from "fs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/root/.openclaw";
 
 function generateTitle(message: string): string {
   const clean = message.replace(/\n/g, " ").trim();
@@ -14,6 +18,20 @@ function generateTitle(message: string): string {
   let title = "";
   for (const w of words) { if ((title + " " + w).length > 40) break; title += (title ? " " : "") + w; }
   return title + "...";
+}
+
+// Ensure user's SOUL.md is in place (written during onboarding, but guard here too)
+function ensureUserSoul(userId: string, agentName: string | null, personality: string | null, useCase: string | null, userName: string) {
+  try {
+    const soulPath = path.join(OPENCLAW_DIR, "workspace", "users", userId, "SOUL.md");
+    if (!fs.existsSync(soulPath)) {
+      const { buildSoulMd } = require("./soul");
+      // Fallback: write minimal soul if onboarding skipped
+      const minimal = `# ${agentName || "Jarvis"} — Private Agent for ${userName}\n\nYou are ${agentName || "Jarvis"}, a private AI agent dedicated exclusively to ${userName}. Be helpful, precise, and remember this is a completely private session.`;
+      fs.mkdirSync(path.dirname(soulPath), { recursive: true });
+      fs.writeFileSync(soulPath, minimal, "utf8");
+    }
+  } catch {}
 }
 
 export async function POST(req: NextRequest) {
@@ -45,15 +63,11 @@ export async function POST(req: NextRequest) {
     const isByok = userKeys.length > 0;
 
     let convId = body.conversationId || null;
-    let ocSessionId = body.sessionId || null;
     let isNew = false;
 
-    if (convId) {
-      ocSessionId = `agent:conv:${convId}:main`;
-    } else if (!ocSessionId) {
+    if (!convId) {
       const conv = await db.conversation.create({ data: { userId: user.id, title: generateTitle(message) } });
       convId = conv.id;
-      ocSessionId = `agent:conv:${convId}:main`;
       isNew = true;
     }
 
@@ -68,7 +82,15 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Dynamic routing: use per-agent container if available, else shared gateway
+    // ── Private per-user session key ──
+    // Every user gets their own isolated OpenClaw session: agent:user:{userId}:main
+    // Memory, context, and persona never cross between users.
+    const ocSessionKey = `agent:user:${user.id}:main`;
+
+    // Ensure SOUL.md exists for this user
+    const userName = user.name || session.user.email?.split("@")[0] || "User";
+    ensureUserSoul(user.id, (user as any).agentName, (user as any).agentPersonality, (user as any).agentUseCase, userName);
+
     const containerWsUrl = (user as any).containerWsUrl;
     const client = getOpenClawClient(containerWsUrl || undefined);
     const encoder = new TextEncoder();
@@ -87,7 +109,7 @@ export async function POST(req: NextRequest) {
           }
 
           await client.sendMessage({
-            sessionId: ocSessionId,
+            sessionId: ocSessionKey,
             message,
             onChunk: (chunk: string) => {
               fullResponse += chunk;
@@ -109,7 +131,6 @@ export async function POST(req: NextRequest) {
                   creditResult = await deductCredits(user.id, cost.totalCost, `Chat: ${detectedModel}`, { model: detectedModel, inputTokens, outputTokens, margin: cost.margin });
                 }
 
-                // Save assistant message — use safe column set
                 if (convId && fullResponse) {
                   await db.$executeRaw`
                     INSERT INTO "Message" ("id", "conversationId", "userId", "role", "content", "modelUsed", "tokenCost", "creditCharged", "inputTokens", "outputTokens", "source", "createdAt")

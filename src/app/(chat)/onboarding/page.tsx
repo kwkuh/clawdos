@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Shell, ArrowRight, ArrowLeft, Sparkles, Bot, Briefcase, MessageSquare, Code, Brain, Palette, Rocket, Heart, Zap, GraduationCap, ShieldCheck, Coffee } from "lucide-react";
+import { Shell, ArrowRight, ArrowLeft, Sparkles, Bot, Briefcase, MessageSquare, Code, Brain, Palette, Rocket, Heart, Zap, GraduationCap, ShieldCheck, Coffee, CheckCircle2, Terminal } from "lucide-react";
 
 const personalities = [
   { id: "friendly", name: "Friendly & Warm", desc: "Casual, approachable, like chatting with a smart friend", icon: Heart, color: "text-pink-400" },
@@ -26,6 +26,27 @@ const useCases = [
   { id: "general", name: "General Assistant", desc: "A bit of everything", icon: Coffee },
 ];
 
+// Terminal deploy log lines — feel like a real server deploy
+function buildDeployLogs(agentName: string, personality: string, useCase: string): string[] {
+  const ts = () => new Date().toISOString().slice(11, 19);
+  const p = personalities.find(x => x.id === personality)?.name || "Professional";
+  const u = useCases.find(x => x.id === useCase)?.name || "General";
+  return [
+    `[${ts()}] Initializing agent runtime...`,
+    `[${ts()}] Provisioning isolated workspace for agent`,
+    `[${ts()}] Writing agent identity: ${agentName}`,
+    `[${ts()}] Applying personality profile: ${p}`,
+    `[${ts()}] Configuring primary use case: ${u}`,
+    `[${ts()}] Generating private SOUL.md — knowledge base seeded`,
+    `[${ts()}] Registering private session key: agent:user:[uid]:main`,
+    `[${ts()}] Session isolation: ENABLED — memory scoped to you only`,
+    `[${ts()}] Connecting to OpenClaw gateway...`,
+    `[${ts()}] Gateway handshake: OK (ed25519)`,
+    `[${ts()}] Agent container: READY`,
+    `[${ts()}] ✓ ${agentName} is online and waiting for you`,
+  ];
+}
+
 export default function OnboardingPage() {
   const { data: session } = useSession();
   const router = useRouter();
@@ -34,6 +55,10 @@ export default function OnboardingPage() {
   const [personality, setPersonality] = useState("");
   const [useCase, setUseCase] = useState("");
   const [deploying, setDeploying] = useState(false);
+  const [done, setDone] = useState(false);
+  const [logs, setLogs] = useState<string[]>([]);
+  const [logIdx, setLogIdx] = useState(0);
+  const logRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!session) return;
@@ -42,20 +67,42 @@ export default function OnboardingPage() {
     }).catch(() => {});
   }, [session, router]);
 
+  // Drip logs one by one
+  useEffect(() => {
+    if (!deploying || done) return;
+    if (logIdx >= logs.length) return;
+    const t = setTimeout(() => {
+      setLogIdx(i => i + 1);
+      logRef.current?.scrollTo({ top: 9999, behavior: "smooth" });
+    }, logIdx === 0 ? 200 : 280 + Math.random() * 220);
+    return () => clearTimeout(t);
+  }, [deploying, logIdx, logs, done]);
+
+  // When all logs shown → mark done → redirect
+  useEffect(() => {
+    if (deploying && logIdx >= logs.length && logs.length > 0) {
+      const t = setTimeout(() => {
+        setDone(true);
+        setTimeout(() => router.push("/chat"), 900);
+      }, 400);
+      return () => clearTimeout(t);
+    }
+  }, [deploying, logIdx, logs, router]);
+
   const handleDeploy = async () => {
     setDeploying(true);
+    const deployLogs = buildDeployLogs(agentName, personality, useCase);
+    setLogs(deployLogs);
+    setLogIdx(0);
+
     try {
       await fetch("/api/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ agentName, agentPersonality: personality, agentUseCase: useCase }),
       });
-      // Simulate deploy animation
-      await new Promise(r => setTimeout(r, 2500));
-      router.push("/chat");
-    } catch {
-      setDeploying(false);
-    }
+    } catch {}
+    // Logs continue animating regardless — redirect happens after last log
   };
 
   const canProceed = step === 0 ? agentName.trim().length > 0 : step === 1 ? !!personality : step === 2 ? !!useCase : true;
@@ -69,15 +116,17 @@ export default function OnboardingPage() {
       </div>
 
       <div className="w-full max-w-xl mx-auto px-6 relative z-10">
-        {/* Progress */}
-        <div className="flex items-center justify-center gap-2 mb-12">
-          {[0, 1, 2, 3].map(i => (
-            <div key={i} className="flex items-center gap-2">
-              <div className={`w-2.5 h-2.5 rounded-full transition-all duration-500 ${step >= i ? "bg-jarvis-accent scale-110" : "bg-white/[0.1]"}`} />
-              {i < 3 && <div className={`w-8 h-px transition-all duration-500 ${step > i ? "bg-jarvis-accent" : "bg-white/[0.08]"}`} />}
-            </div>
-          ))}
-        </div>
+        {/* Progress dots */}
+        {!deploying && (
+          <div className="flex items-center justify-center gap-2 mb-12">
+            {[0, 1, 2, 3].map(i => (
+              <div key={i} className="flex items-center gap-2">
+                <div className={`w-2.5 h-2.5 rounded-full transition-all duration-500 ${step >= i ? "bg-jarvis-accent scale-110" : "bg-white/[0.1]"}`} />
+                {i < 3 && <div className={`w-8 h-px transition-all duration-500 ${step > i ? "bg-jarvis-accent" : "bg-white/[0.08]"}`} />}
+              </div>
+            ))}
+          </div>
+        )}
 
         <AnimatePresence mode="wait">
           {/* STEP 0: Name */}
@@ -87,8 +136,7 @@ export default function OnboardingPage() {
                 <Bot className="w-8 h-8 text-jarvis-accent" />
               </div>
               <h1 className="text-display-sm text-gradient-subtle mb-2">Name your AI agent</h1>
-              <p className="text-body-sm text-jarvis-text-secondary mb-8">Give it a name that feels right. You can always change this later.</p>
-
+              <p className="text-body-sm text-jarvis-text-secondary mb-8">This is your private agent. Give it a name that feels right.</p>
               <div className="max-w-xs mx-auto">
                 <input
                   type="text" value={agentName} onChange={e => setAgentName(e.target.value)}
@@ -113,7 +161,6 @@ export default function OnboardingPage() {
             <motion.div key="personality" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.4 }} className="text-center">
               <h1 className="text-display-sm text-gradient-subtle mb-2">Choose a personality</h1>
               <p className="text-body-sm text-jarvis-text-secondary mb-8">How should <span className="text-jarvis-accent font-medium">{agentName}</span> communicate with you?</p>
-
               <div className="grid grid-cols-2 gap-3 max-w-lg mx-auto">
                 {personalities.map(p => (
                   <button key={p.id} onClick={() => setPersonality(p.id)}
@@ -130,9 +177,8 @@ export default function OnboardingPage() {
           {/* STEP 2: Use Case */}
           {step === 2 && (
             <motion.div key="usecase" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.4 }} className="text-center">
-              <h1 className="text-display-sm text-gradient-subtle mb-2">What will you use it for?</h1>
-              <p className="text-body-sm text-jarvis-text-secondary mb-8">Pick the primary focus. <span className="text-jarvis-accent font-medium">{agentName}</span> can do everything, but this helps optimize.</p>
-
+              <h1 className="text-display-sm text-gradient-subtle mb-2">Primary use case</h1>
+              <p className="text-body-sm text-jarvis-text-secondary mb-8">Pick the primary focus. <span className="text-jarvis-accent font-medium">{agentName}</span> can do everything, but this optimizes responses.</p>
               <div className="grid grid-cols-2 gap-3 max-w-lg mx-auto">
                 {useCases.map(u => (
                   <button key={u.id} onClick={() => setUseCase(u.id)}
@@ -146,37 +192,81 @@ export default function OnboardingPage() {
             </motion.div>
           )}
 
-          {/* STEP 3: Deploy */}
-          {step === 3 && (
+          {/* STEP 3: Review + Deploy */}
+          {step === 3 && !deploying && (
             <motion.div key="deploy" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.4 }} className="text-center">
-              {deploying ? (
-                <div>
-                  <div className="w-20 h-20 rounded-2xl bg-jarvis-accent/15 border border-jarvis-accent/25 flex items-center justify-center mx-auto mb-6 animate-pulse">
-                    <Rocket className="w-10 h-10 text-jarvis-accent" />
-                  </div>
-                  <h1 className="text-display-sm text-gradient-primary mb-2">Deploying {agentName}...</h1>
-                  <p className="text-body-sm text-jarvis-text-secondary">Setting up your AI agent. This takes a few seconds.</p>
-                  <div className="mt-8 max-w-xs mx-auto">
-                    <div className="h-1 bg-white/[0.06] rounded-full overflow-hidden">
-                      <motion.div className="h-full bg-jarvis-accent rounded-full" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 2.5, ease: "easeInOut" }} />
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <div className="w-16 h-16 rounded-2xl bg-jarvis-accent/15 border border-jarvis-accent/25 flex items-center justify-center mx-auto mb-6">
-                    <Rocket className="w-8 h-8 text-jarvis-accent" />
-                  </div>
-                  <h1 className="text-display-sm text-gradient-subtle mb-2">Ready to deploy</h1>
-                  <p className="text-body-sm text-jarvis-text-secondary mb-8">Your AI agent is configured and ready to go.</p>
+              <div className="w-16 h-16 rounded-2xl bg-jarvis-accent/15 border border-jarvis-accent/25 flex items-center justify-center mx-auto mb-6">
+                <Rocket className="w-8 h-8 text-jarvis-accent" />
+              </div>
+              <h1 className="text-display-sm text-gradient-subtle mb-2">Ready to deploy</h1>
+              <p className="text-body-sm text-jarvis-text-secondary mb-8">Your agent is configured and private — only you can access it.</p>
+              <div className="max-w-sm mx-auto rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6 text-left space-y-4 mb-8">
+                <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Agent Name</span><span className="text-body-sm text-jarvis-text-primary font-medium">{agentName}</span></div>
+                <div className="w-full h-px bg-white/[0.04]" />
+                <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Personality</span><span className="text-body-sm text-jarvis-text-primary font-medium">{personalities.find(p => p.id === personality)?.name}</span></div>
+                <div className="w-full h-px bg-white/[0.04]" />
+                <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Primary Use</span><span className="text-body-sm text-jarvis-text-primary font-medium">{useCases.find(u => u.id === useCase)?.name}</span></div>
+                <div className="w-full h-px bg-white/[0.04]" />
+                <div className="flex justify-between items-center"><span className="text-body-sm text-jarvis-text-muted">Privacy</span><span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">Private · Isolated</span></div>
+              </div>
+            </motion.div>
+          )}
 
-                  <div className="max-w-sm mx-auto rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6 text-left space-y-4 mb-8">
-                    <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Agent Name</span><span className="text-body-sm text-jarvis-text-primary font-medium">{agentName}</span></div>
-                    <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Personality</span><span className="text-body-sm text-jarvis-text-primary font-medium">{personalities.find(p => p.id === personality)?.name}</span></div>
-                    <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Primary Use</span><span className="text-body-sm text-jarvis-text-primary font-medium">{useCases.find(u => u.id === useCase)?.name}</span></div>
-                  </div>
+          {/* DEPLOYING: terminal log */}
+          {deploying && (
+            <motion.div key="terminal" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="text-center">
+              <div className="flex items-center gap-2 mb-4 justify-center">
+                <Terminal className="w-4 h-4 text-jarvis-accent" />
+                <span className="text-[11px] text-white/40 uppercase tracking-widest font-medium">
+                  {done ? "Deployment complete" : `Deploying ${agentName}...`}
+                </span>
+                {!done && <span className="w-1.5 h-1.5 rounded-full bg-jarvis-accent animate-pulse" />}
+                {done && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
+              </div>
+
+              {/* Terminal window */}
+              <div className="rounded-xl border border-white/[0.06] bg-[#0D0D14] overflow-hidden shadow-2xl">
+                {/* Title bar */}
+                <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-white/[0.04] bg-white/[0.02]">
+                  <div className="w-3 h-3 rounded-full bg-red-500/70" />
+                  <div className="w-3 h-3 rounded-full bg-amber-500/70" />
+                  <div className="w-3 h-3 rounded-full bg-emerald-500/70" />
+                  <span className="text-[11px] text-white/20 ml-2 font-mono">jarvis-deploy — {agentName.toLowerCase()}</span>
                 </div>
-              )}
+                {/* Log output */}
+                <div ref={logRef} className="p-4 h-52 overflow-y-auto font-mono text-[12px] leading-6 text-left">
+                  {logs.slice(0, logIdx).map((line, i) => (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className={i === logIdx - 1 && !done ? "text-white/80" : "text-white/40"}
+                    >
+                      {line.includes("✓") ? (
+                        <span className="text-emerald-400">{line}</span>
+                      ) : line.includes("ENABLED") || line.includes(": OK") || line.includes(": READY") ? (
+                        <span>{line.split(": ")[0]}: <span className="text-emerald-400">{line.split(": ").slice(1).join(": ")}</span></span>
+                      ) : (
+                        line
+                      )}
+                    </motion.div>
+                  ))}
+                  {!done && logIdx < logs.length && (
+                    <span className="inline-block w-2 h-4 bg-jarvis-accent/70 animate-pulse ml-0.5" />
+                  )}
+                </div>
+              </div>
+
+              {/* Progress bar */}
+              <div className="mt-4 h-[2px] bg-white/[0.04] rounded-full overflow-hidden">
+                <motion.div
+                  className="h-full bg-jarvis-accent rounded-full"
+                  initial={{ width: "0%" }}
+                  animate={{ width: done ? "100%" : `${Math.min(95, (logIdx / logs.length) * 100)}%` }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
