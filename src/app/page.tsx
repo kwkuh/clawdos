@@ -52,6 +52,49 @@ function CountUp({ target, suffix = '' }: { target: number; suffix?: string }) {
   return <span ref={ref}>{count}{suffix}</span>;
 }
 
+
+/* ─── Animated nav logo ─── */
+function AnimatedLogo() {
+  const [phase, setPhase] = useState<'intro' | 'fade' | 'name'>('intro');
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setPhase('fade'), 2000);
+    const t2 = setTimeout(() => setPhase('name'), 2400);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, []);
+
+  return (
+    <Link href="/" className="relative flex items-center group" style={{ minWidth: 120, height: 36 }}>
+      {/* Phase 1: "Hey, I'm Jarvis." */}
+      <span
+        className="absolute left-0 top-1/2 -translate-y-1/2 text-[0.9375rem] text-white/60 whitespace-nowrap transition-all duration-400"
+        style={{ opacity: phase === 'intro' ? 1 : 0, transform: `translateY(-50%) ${phase !== 'intro' ? 'translateX(-6px)' : 'translateX(0)'}`, pointerEvents: 'none' }}
+      >
+        Hey, I&#39;m{' '}
+        <span className="text-white/90 font-medium" style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: 'italic' }}>Jarvis.</span>
+      </span>
+
+      {/* Phase 2: Large "Jarvis" */}
+      <span
+        className="absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap transition-all duration-500"
+        style={{
+          opacity: phase === 'name' ? 1 : 0,
+          transform: `translateY(-50%) ${phase === 'name' ? 'translateX(0)' : 'translateX(8px)'}`,
+          fontFamily: "'Instrument Serif', Georgia, serif",
+          fontSize: '1.625rem',
+          fontWeight: 700,
+          color: 'rgba(255,255,255,0.92)',
+          letterSpacing: '-0.03em',
+          lineHeight: 1,
+          pointerEvents: 'none',
+        }}
+      >
+        Jarvis
+      </span>
+    </Link>
+  );
+}
+
 /* ─── Data ─── */
 const capabilities = [
   { icon: '📧', title: 'Gmail Management', desc: 'Draft replies, send follow-ups, clean up threads — in your tone.' },
@@ -152,10 +195,7 @@ export default function LandingPage() {
       {/* ═══ NAV ═══ */}
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-[#0A0A0F]/90 backdrop-blur-xl border-b border-white/[0.04]' : ''}`}>
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 flex items-center justify-between h-16 sm:h-20">
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <LobsterIcon size={28} className="text-jarvis-accent transition-transform duration-700 group-hover:rotate-12" />
-            <span className="text-[1.125rem] font-semibold text-white/90 tracking-tight">Jarvis.md</span>
-          </Link>
+          <AnimatedLogo />
           <div className="hidden md:flex items-center gap-8">
             {['Features', 'How It Works', 'Pricing', 'FAQ'].map(l => (
               <a key={l} href={`#${l.toLowerCase().replace(/ /g, '-')}`} className="text-[0.875rem] text-white/40 hover:text-white/80 transition-colors duration-500">{l}</a>
