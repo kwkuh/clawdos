@@ -3,7 +3,7 @@
 import { motion, useInView } from 'framer-motion';
 import Link from 'next/link';
 import { useState, useEffect, useRef } from 'react';
-import { Check, X as XIcon, Menu, X, ArrowRight } from 'lucide-react';
+import { Check, X, Menu, ArrowRight } from 'lucide-react';
 import { LobsterIcon } from '@/components/icons/lobster-icons';
 
 /* ─── Animation helpers ─── */
@@ -259,7 +259,7 @@ export default function LandingPage() {
             <div className="space-y-4">
               {diyFeatures.map(f => (
                 <div key={f} className="flex items-start gap-3">
-                  <XIcon size={18} className="text-red-400/60 mt-0.5 shrink-0" />
+                  <X size={18} className="text-red-400/60 mt-0.5 shrink-0" />
                   <span className="text-body text-white/35">{f}</span>
                 </div>
               ))}
