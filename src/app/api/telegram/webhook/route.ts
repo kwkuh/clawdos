@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getOpenClawClient } from "@/lib/openclaw/client";
-import { deductCredits, checkCredits } from "@/lib/credits";
+import { deductCredits, calculateMessageCost } from "@/lib/credits";
 import fs from "fs";
 import path from "path";
 
@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
       await sendTyping(chatId, botToken);
       try {
         const gwUrl = process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
-        const client = await getOpenClawClient(gwUrl);
+        const client = getOpenClawClient(gwUrl);
         let reply = "";
         await client.sendMessage({ sessionKey: `agent:tg:${chatId}:main`, message: text, idempotencyKey: `tg-${chatId}-${Date.now()}`, onChunk: (c: string) => { reply += c; } });
         await sendTelegramMessage(chatId, reply || "...", botToken);
@@ -110,8 +110,12 @@ export async function POST(req: NextRequest) {
     // Linked user — with credit tracking
     if (user.suspended) { await sendTelegramMessage(chatId, "Your account is suspended. Contact support.", botToken); return NextResponse.json({ ok: true }); }
 
-    const creditCheck = await checkCredits(user);
-    if (!creditCheck.allowed) { await sendTelegramMessage(chatId, `*${creditCheck.reason}*\n\nTop up at jarvis.md/billing`, botToken); return NextResponse.json({ ok: true }); }
+    const plan = (user as any).plan || "trial";
+    const trialUsed = (user as any).trialMessagesUsed || 0;
+    const trialLimit = (user as any).trialMessagesLimit || 50;
+    const balance = Number((user as any).creditBalance) || 0;
+    if (plan === "trial" && trialUsed >= trialLimit) { await sendTelegramMessage(chatId, "Your 50 trial messages are used up. Upgrade at jarvis.md/billing", botToken); return NextResponse.json({ ok: true }); }
+    if (plan !== "trial" && balance < 0.001) { await sendTelegramMessage(chatId, "Insufficient credits. Top up at jarvis.md/billing", botToken); return NextResponse.json({ ok: true }); }
 
     // Get or create active conversation
     let conv = await db.conversation.findFirst({ where: { userId: user.id }, orderBy: { updatedAt: "desc" } });
@@ -124,20 +128,26 @@ export async function POST(req: NextRequest) {
     // Send to OpenClaw
     try {
       const gwUrl = process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
-      const client = await getOpenClawClient(gwUrl);
+      const client = getOpenClawClient(gwUrl);
       let reply = "";
-      let inputTokens = 0, outputTokens = 0, modelUsed = "kimi-k2.5";
       await client.sendMessage({
         sessionKey: `agent:conv:${conv.id}:main`,
         message: text,
         idempotencyKey: `tg-${chatId}-${Date.now()}`,
         onChunk: (c: string) => { reply += c; },
-        onUsage: (u: any) => { inputTokens = u.inputTokens || 0; outputTokens = u.outputTokens || 0; modelUsed = u.model || modelUsed; },
+
       });
 
       // Save assistant message + deduct credits
-      const { cost } = await deductCredits(user, inputTokens, outputTokens, modelUsed);
-      await db.message.create({ data: { conversationId: conv.id, userId: user.id, role: "assistant", content: reply, source: "telegram", modelUsed, inputTokens, outputTokens, tokenCost: cost, creditCharged: cost } });
+      const inputTokens = Math.ceil(text.length / 4);
+      const outputTokens = Math.ceil(reply.length / 4);
+      const costInfo = await calculateMessageCost("moonshotai/kimi-k2.5", inputTokens, outputTokens, plan, false);
+      if (plan === "trial") {
+        await db.$executeRaw\`UPDATE "User" SET "trialMessagesUsed" = "trialMessagesUsed" + 1 WHERE "id" = \${user.id}\`;
+      } else {
+        await deductCredits(user.id, costInfo.totalCost, "Telegram chat", { model: "moonshotai/kimi-k2.5", inputTokens, outputTokens });
+      }
+      await db.message.create({ data: { conversationId: conv.id, userId: user.id, role: "assistant", content: reply, source: "telegram" } });
       await db.conversation.update({ where: { id: conv.id }, data: { updatedAt: new Date() } });
 
       await sendTelegramMessage(chatId, reply || "...", botToken);

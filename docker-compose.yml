@@ -7,10 +7,12 @@ services:
       - "host.docker.internal:host-gateway"
     ports:
       - "3000:3000"
+    environment:
+      - ORCHESTRATOR_URL=http://jarvis-orchestrator:3001
     env_file:
       - .env
     volumes:
-      - /root/.openclaw:/var/openclaw:ro
+      - /root/.openclaw:/var/openclaw
     depends_on:
       db:
         condition: service_healthy

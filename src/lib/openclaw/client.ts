@@ -56,12 +56,15 @@ function loadOrCreateIdentity(): DeviceIdentity {
 
 interface SendOptions {
   sessionId?: string;
+  sessionKey?: string;
   message: string;
   model?: string;
-  onChunk: (chunk: string) => void;
+  idempotencyKey?: string;
+  onChunk?: (chunk: string) => void;
   onThinking?: (thought: string) => void;
-  onDone: () => void;
-  onError: (error: string) => void;
+  onDone?: () => void;
+  onError?: (error: string) => void;
+  onUsage?: (usage: any) => void;
 }
 
 export class OpenClawClient {
@@ -95,7 +98,7 @@ export class OpenClawClient {
     return new Promise((resolve, reject) => {
       this.handshakeComplete = false;
       this.connectNonce = null;
-      this.ws = new WebSocket(GATEWAY_URL, { headers: { Host: "127.0.0.1:18789" } });
+      this.ws = new WebSocket(this.gatewayUrl, { headers: { Host: "127.0.0.1:18789" } });
 
       const timeout = setTimeout(() => { reject(new Error("Connection timeout")); this.ws?.close(); }, 15000);
 
@@ -253,22 +256,22 @@ export class OpenClawClient {
           const data = p.data;
           if (!data) return;
           if (stream === "assistant") {
-            if (data.delta) opts.onChunk(data.delta);
-            else if (data.text && !data.delta) opts.onChunk(data.text);
+            if (data.delta) opts.onChunk?.(data.delta);
+            else if (data.text && !data.delta) opts.onChunk?.(data.text);
           } else if (stream === "thinking") {
             if (data.delta || data.text) opts.onThinking?.(data.delta || data.text);
           } else if (stream === "lifecycle") {
-            if (data.phase === "end") { finish(); opts.onDone(); resolveMsg(); }
-            else if (data.phase === "error") { finish(); opts.onError(data.message || "Agent error"); rejectMsg(new Error(data.message)); }
+            if (data.phase === "end") { finish(); opts.onDone?.(); resolveMsg(); }
+            else if (data.phase === "error") { finish(); opts.onError?.(data.message || "Agent error"); rejectMsg(new Error(data.message)); }
           }
         } else if (evt.event === "chat") {
-          if (p.state === "final") { finish(); opts.onDone(); resolveMsg(); }
-          else if (p.state === "error") { finish(); opts.onError(p.error || "Chat error"); rejectMsg(new Error(p.error)); }
+          if (p.state === "final") { finish(); opts.onDone?.(); resolveMsg(); }
+          else if (p.state === "error") { finish(); opts.onError?.(p.error || "Chat error"); rejectMsg(new Error(p.error)); }
         }
       });
 
       this.request("chat.send", {
-        sessionKey: opts.sessionId || this.defaultSessionKey || "agent:main:main",
+        sessionKey: opts.sessionKey || opts.sessionId || this.defaultSessionKey || "agent:main:main",
         message: opts.message,
         idempotencyKey: randomUUID(),
 
