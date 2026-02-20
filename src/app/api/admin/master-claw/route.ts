@@ -9,7 +9,7 @@ const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:300
 function fetchOrch(path: string): Promise<any> {
   return new Promise((resolve) => {
     const url = new URL(path, ORCH_URL);
-    const req = http.get(url.toString(), { timeout: 8000 }, (res) => {
+    const req = http.get(url.toString(), { timeout: 20000 }, (res) => {
       let data = "";
       res.on("data", (chunk: Buffer) => { data += chunk; });
       res.on("end", () => {

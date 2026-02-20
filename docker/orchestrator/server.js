@@ -151,24 +151,58 @@ app.get("/health", (req, res) => res.json({ status: "ok", timestamp: new Date().
 // ============================================================
 app.get('/metrics', (req, res) => {
   try {
-    const fmt = (s, sep) => {
-      try { return require('child_process').execSync(s, {encoding:'utf-8', timeout:15000}).trim(); } catch(e) { return sep||''; }
+    const fmt = (s) => {
+      try { return require('child_process').execSync(s, {encoding:'utf-8', timeout:15000}).trim(); } catch(e) { return ''; }
     };
+    // Get container list
     const psRaw = fmt('docker ps -a --format "CNAME={{.Names}}|CSTAT={{.Status}}|CSTATE={{.State}}"');
-    const containers = psRaw.split('\n').filter(Boolean).map(line => {
+    const runningNames = [];
+    const containerMap = {};
+    psRaw.split('\n').filter(Boolean).forEach(line => {
       const get = (key) => { const m = line.match(new RegExp(key+'=([^|]+)')); return m ? m[1] : ''; };
       const name = get('CNAME'), status = get('CSTAT'), state = get('CSTATE');
-      let cpu='0%', mem='—', memPct=0, net='—', pids=0;
-      if (state === 'running') {
-        const st = fmt('docker stats '+name+' --no-stream --format "CPU={{.CPUPerc}}|MEM={{.MemUsage}}|MEMP={{.MemPerc}}|NET={{.NetIO}}|PIDS={{.PIDs}}"');
-        const g = (k) => { const m = st.match(new RegExp(k+'=([^|]+)')); return m ? m[1].trim() : ''; };
-        cpu=g('CPU')||'0%'; mem=g('MEM')||'—'; memPct=parseInt(g('MEMP'))||0; net=g('NET')||'—'; pids=parseInt(g('PIDS'))||0;
-      }
-      return { name, status, cpu, mem, memPct, net, pids };
+      containerMap[name] = { name, status, state, cpu:'0%', mem:'—', memPct:0, net:'—', pids:0 };
+      if (state === 'running') runningNames.push(name);
     });
-    res.json({ containers });
-  } catch(e) { res.status(500).json({ error: e.message, containers: [] }); }
-});
+
+    // ONE docker stats call for ALL running containers
+    if (runningNames.length > 0) {
+      const statsRaw = fmt('docker stats --no-stream --format "{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}|{{.MemPerc}}|{{.NetIO}}|{{.PIDs}}" ' + runningNames.join(' '));
+      statsRaw.split('\n').filter(Boolean).forEach(line => {
+        const parts = line.split('|');
+        if (parts.length >= 6 && containerMap[parts[0]]) {
+          const c = containerMap[parts[0]];
+          c.cpu = parts[1];
+          c.mem = parts[2];
+          c.memPct = parseFloat(parts[3]) || 0;
+          c.net = parts[4];
+          c.pids = parseInt(parts[5]) || 0;
+        }
+      });
+    }
+
+    const containers = Object.values(containerMap);
+
+    // System info
+    const os = require('os');
+    const memTotal = (os.totalmem() / (1024**3)).toFixed(1) + ' GB';
+    const memUsed = ((os.totalmem() - os.freemem()) / (1024**3)).toFixed(1) + ' GB';
+    const diskRaw = fmt("df -h / --output=size,used,avail,pcent | tail -1").split(/\s+/).filter(Boolean);
+
+    res.json({
+      containers,
+      system: {
+        memTotal, memUsed,
+        cpuLoad: os.loadavg(),
+        diskTotal: diskRaw[0] || '?',
+        diskUsed: diskRaw[1] || '?',
+        diskFree: diskRaw[2] || '?',
+        diskPct: diskRaw[3] || '?',
+        uptime: Math.floor(os.uptime() / 3600) + 'h'
+      }
+    });
+  } catch(e) { res.status(500).json({error: e.message}); }
+})
 
 // ============================================================
 // PROMPTS endpoint — read/write SOUL.md files
