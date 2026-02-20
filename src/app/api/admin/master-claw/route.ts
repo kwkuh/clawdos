@@ -9,7 +9,7 @@ export async function GET() {
     await requireAdmin();
     let running = false, memory = "—", cpu = "—";
     try {
-      const metricsRes = await fetch("http://jarvis-orchestrator:3001/metrics", { signal: AbortSignal.timeout(4000) });
+      const metricsRes = await fetch("http://jarvis-orchestrator:3001/metrics", { cache: "no-store", signal: AbortSignal.timeout(4000) });
       if (metricsRes.ok) {
         const { containers } = await metricsRes.json();
         const oc = (containers || []).find((c: any) => c.name?.includes("openclaw") && !c.name?.includes("agent"));
