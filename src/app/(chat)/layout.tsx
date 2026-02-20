@@ -26,7 +26,6 @@ function ChatLayoutInner({ children }: { children: React.ReactNode }) {
     if (status === "unauthenticated") router.push("/login");
   }, [status, router]);
 
-  // Check onboarding
   useEffect(() => {
     if (!session) return;
     fetch("/api/onboarding").then(r => r.json()).then(d => {
@@ -84,19 +83,17 @@ function ChatLayoutInner({ children }: { children: React.ReactNode }) {
 
   if (status === "loading" || onboarded === null) {
     return (
-      <div className="min-h-screen bg-jarvis-bg flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-jarvis-accent/30 border-t-jarvis-accent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#0A0A0F] flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-white/10 border-t-[#E23D28]/50 rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!session) return null;
-
-  // Onboarding page gets rendered without sidebar
   if (pathname.includes("onboarding")) return <>{children}</>;
 
   return (
-    <div className="flex h-screen bg-jarvis-bg overflow-hidden">
+    <div className="flex h-screen bg-[#0A0A0F] overflow-hidden">
       <Sidebar conversations={conversations} activeId={activeConversationId || undefined} isOpen={sidebarOpen} onToggle={() => setSidebarOpen(!sidebarOpen)} onSelect={handleSelect} onNew={handleNewChat} onDelete={handleDelete} onRename={handleRename} />
       <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
     </div>
@@ -106,8 +103,8 @@ function ChatLayoutInner({ children }: { children: React.ReactNode }) {
 export default function ChatLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-jarvis-bg flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-jarvis-accent/30 border-t-jarvis-accent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#0A0A0F] flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-white/10 border-t-[#E23D28]/50 rounded-full animate-spin" />
       </div>
     }>
       <ChatLayoutInner>{children}</ChatLayoutInner>
