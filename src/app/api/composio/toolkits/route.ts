@@ -3,8 +3,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { getComposio, composioUserId } from "@/lib/composio";
 
-// GET /api/composio/toolkits
-// Returns all 800+ apps with per-user connection status
 export async function GET(req: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
@@ -14,21 +12,29 @@ export async function GET(req: NextRequest) {
 
     const composio = getComposio();
     const userId = composioUserId(session.user.id);
-    const composioSession = composio.createSession({ userId });
 
-    // Get toolkits with connection status for this user
-    const toolkits = await composioSession.toolkits();
+    const toolkitsResult = await composio.toolkits.list();
+    const toolkits = toolkitsResult?.items || toolkitsResult || [];
 
-    // Parse search/category query params
+    let connectedSlugs = new Set<string>();
+    try {
+      const accounts = await composio.connectedAccounts.list({ userId });
+      const items = accounts?.items || accounts || [];
+      for (const acc of items) {
+        if (acc.status === "ACTIVE" && acc.toolkitSlug) {
+          connectedSlugs.add(acc.toolkitSlug);
+        }
+      }
+    } catch {}
+
     const search = req.nextUrl.searchParams.get("search")?.toLowerCase();
-    const category = req.nextUrl.searchParams.get("category")?.toLowerCase();
 
-    let mapped = toolkits.map((tk: any) => ({
-      name: tk.name,
-      slug: tk.slug,
-      description: tk.description,
-      logo: tk.logo || null,
-      isConnected: tk.isConnected || false,
+    let mapped = (Array.isArray(toolkits) ? toolkits : []).map((tk: any) => ({
+      name: tk.name || tk.slug || "",
+      slug: tk.slug || tk.key || "",
+      description: tk.description || "",
+      logo: tk.logo || tk.logoUrl || null,
+      isConnected: connectedSlugs.has(tk.slug || tk.key || ""),
       categories: tk.categories || [],
     }));
 
@@ -41,15 +47,9 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    if (category) {
-      mapped = mapped.filter((tk: any) =>
-        tk.categories?.some((c: string) => c.toLowerCase().includes(category))
-      );
-    }
-
     return NextResponse.json({ toolkits: mapped, total: mapped.length });
   } catch (error: any) {
-    console.error("[composio/toolkits]", error.message);
-    return NextResponse.json({ error: "Failed to fetch toolkits" }, { status: 500 });
+    console.error("[composio/toolkits]", error?.message || error);
+    return NextResponse.json({ error: "Failed to fetch toolkits", detail: error?.message }, { status: 500 });
   }
 }

@@ -1,6 +1,5 @@
 import { Composio } from "@composio/core";
 
-// Singleton — one client per server lifecycle
 let _client: Composio | null = null;
 
 export function getComposio(): Composio {
@@ -12,10 +11,6 @@ export function getComposio(): Composio {
   return _client;
 }
 
-/**
- * Map Jarvis.md userId → Composio entity (isolated per user)
- * All tool calls and OAuth connections are namespaced under this ID.
- */
 export function composioUserId(jarvisUserId: string): string {
   return `jarvis_${jarvisUserId}`;
 }
