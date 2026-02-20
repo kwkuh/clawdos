@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { getComposio } from "@/lib/composio";
+import { deleteConnection } from "@/lib/composio";
 
 export async function POST(req: NextRequest) {
   try {
@@ -15,12 +15,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "connectionId is required" }, { status: 400 });
     }
 
-    const composio = getComposio();
-    await composio.connectedAccounts.delete(connectionId);
-
+    await deleteConnection(connectionId);
     return NextResponse.json({ success: true });
   } catch (error: any) {
-    console.error("[composio/disconnect]", error?.message || error);
+    console.error("[composio/disconnect]", error?.message);
     return NextResponse.json({ error: "Failed to disconnect", detail: error?.message }, { status: 500 });
   }
 }
