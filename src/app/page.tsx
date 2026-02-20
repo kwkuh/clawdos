@@ -1,53 +1,144 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
-import { ArrowRight, Check, ChevronRight, Mail, Calendar, Search, Brain, Shield, Globe, Menu, X, ArrowUpRight } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Check, X as XIcon, Menu, X, ArrowRight } from 'lucide-react';
 import { LobsterIcon } from '@/components/icons/lobster-icons';
 
-/* ─── Smooth animations ─── */
-const smooth = { type: 'spring' as const, stiffness: 80, damping: 18, mass: 1 };
-const inV = (d = 0) => ({
+/* ─── Animation helpers ─── */
+const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-60px' },
-  transition: { ...smooth, delay: d },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.7, delay, ease: [0.25, 0.4, 0.25, 1] },
 });
 
-const features = [
-  { icon: Mail, title: 'Email', desc: 'Reads, drafts, and sends on your behalf. You just approve.' },
-  { icon: Calendar, title: 'Calendar', desc: 'Schedules, reschedules, and reminds. Never miss a thing.' },
-  { icon: Search, title: 'Research', desc: 'Finds answers, compares options, summarizes pages.' },
-  { icon: Brain, title: 'Memory', desc: 'Persistent memory that grows with every conversation.' },
-  { icon: Shield, title: 'Private', desc: 'Your data stays yours. Bring your own key for full control.' },
-  { icon: Globe, title: 'Everywhere', desc: 'Web, Telegram, API — meets you wherever you are.' },
+function Section({ children, className = '', id }: { children: React.ReactNode; className?: string; id?: string }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: '-80px' });
+  return (
+    <section
+      id={id}
+      ref={ref}
+      className={`relative z-10 ${className}`}
+      style={{
+        opacity: isInView ? 1 : 0,
+        transform: isInView ? 'translateY(0)' : 'translateY(32px)',
+        transition: 'opacity 0.8s ease, transform 0.8s ease',
+      }}
+    >
+      {children}
+    </section>
+  );
+}
+
+function CountUp({ target, suffix = '' }: { target: number; suffix?: string }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!isInView) return;
+    let start = 0;
+    const end = target;
+    const dur = 1500;
+    const inc = end / (dur / 16);
+    const timer = setInterval(() => {
+      start += inc;
+      if (start >= end) { setCount(end); clearInterval(timer); }
+      else setCount(Math.floor(start));
+    }, 16);
+    return () => clearInterval(timer);
+  }, [isInView, target]);
+  return <span ref={ref}>{count}{suffix}</span>;
+}
+
+/* ─── Data ─── */
+const capabilities = [
+  { icon: '📧', title: 'Gmail Management', desc: 'Draft replies, send follow-ups, clean up threads — in your tone.' },
+  { icon: '📅', title: 'Calendar Autopilot', desc: 'Schedule meetings, move events, set reminders in seconds.' },
+  { icon: '🔍', title: 'Research & Summarize', desc: 'Find answers, compare options, summarize any page or PDF.' },
+  { icon: '🧠', title: 'Persistent Memory', desc: 'Remembers your preferences, tasks, and context. Gets smarter over time.' },
+  { icon: '🌐', title: 'Browser Control', desc: 'Complete web tasks on your behalf: click, fill, submit.' },
+  { icon: '🔗', title: '100+ App Integrations', desc: 'Connect Gmail, GitHub, Slack, Notion, and 800+ more via Claw skills.' },
+  { icon: '🔒', title: 'Privacy-First', desc: 'Your data stays yours. BYOK supported for full control.' },
+  { icon: '💬', title: 'Web + Telegram', desc: 'Meets you wherever you are — browser or mobile.' },
+  { icon: '⚡', title: 'Multi-Model Routing', desc: 'Claude, GPT, Gemini, Kimi — switch anytime. Jarvis picks the best molt.' },
+];
+
+const jarvisFeatures = [
+  'Sign up and start chatting',
+  'Guided 30-second setup',
+  'Skills pre-installed',
+  'Beautiful web + Telegram interface',
+  'One-click Google sign-in',
+  'Managed infrastructure',
+  'Built-in memory & credit billing',
+];
+const diyFeatures = [
+  'Install via terminal',
+  'Configure services manually',
+  'Download skills yourself',
+  'CLI-based interface',
+  'Complex auth setup',
+  'Manage your own servers',
+  'Figure out memory & billing',
 ];
 
 const steps = [
-  { n: '01', title: 'Name your agent', desc: 'Give it a personality and a purpose. Takes 30 seconds.' },
-  { n: '02', title: 'Choose your brain', desc: '50 free messages included, or bring your own API key.' },
-  { n: '03', title: 'Start chatting', desc: 'Your agent is live. Talk to it like you would a coworker.' },
+  { num: '01', title: 'Name your Claw agent', desc: 'Give it a personality and a purpose. Takes 30 seconds.' },
+  { num: '02', title: 'Choose your brain', desc: '50 free messages included. Or bring your own API key — full OpenClaw power either way.' },
+  { num: '03', title: 'Start chatting', desc: 'Your Claw agent is live 24/7. Talk to it like you would a coworker.' },
 ];
 
 const plans = [
-  { name: 'Starter', price: '$9', desc: 'Bring your own API key.', features: ['BYOK — use your own key', 'All AI models', 'Web + Telegram', 'Persistent memory', 'Agent skills'], highlight: false },
-  { name: 'Pro', price: '$19', desc: "We handle the AI for you.", badge: 'Popular', features: ['500K managed tokens', 'Everything in Starter', '15% credit discount', 'Priority support', 'Analytics dashboard'], highlight: true },
-  { name: 'Team', price: '$39', desc: 'AI for the whole team.', features: ['2M managed tokens', 'Up to 5 seats', 'API access', '25% credit discount', 'Everything in Pro'], highlight: false },
+  {
+    name: 'Claw',
+    price: 19,
+    credit: '$19 credit included',
+    badge: null,
+    extras: [],
+  },
+  {
+    name: 'Claw Pro',
+    price: 49,
+    credit: '$53.90 credit (10% bonus)',
+    badge: 'POPULAR',
+    extras: ['Priority queue', 'Email support'],
+  },
+  {
+    name: 'Claw Team',
+    price: 99,
+    credit: '$118.80 credit (20% bonus)',
+    badge: null,
+    extras: ['Up to 5 seats', 'API access', 'Priority support'],
+  },
+];
+
+const commonFeatures = [
+  'All AI models (Claude, GPT, Gemini, Kimi)',
+  'Persistent memory',
+  'Web + Telegram',
+  '800+ app integrations',
+  'Agent skills & automation',
+  'BYOK supported',
 ];
 
 const faqs = [
-  { q: 'Do I need to know anything technical?', a: 'Not at all. If you can send a message, you can use Jarvis.md. No code, no config, nothing.' },
-  { q: 'What does "bring your own key" mean?', a: 'You can use your own OpenAI, Anthropic, or Google API key. You pay them directly for usage — we provide the platform.' },
-  { q: 'Can I try it for free?', a: 'Yes. Every new account gets 50 free AI messages. No credit card needed.' },
-  { q: 'What\'s the difference between Starter and Pro?', a: 'Starter is for people who have their own API key. Pro includes managed AI tokens so you don\'t need one.' },
-  { q: 'Does it work on Telegram?', a: 'Yes. Connect in one click, or bring your own Telegram bot token for full control.' },
+  { q: 'What is Jarvis.md?', a: 'Jarvis.md is a managed OpenClaw platform that turns Clawdbot into a personal AI assistant anyone can use. No terminal, no config — just a beautiful web interface.' },
+  { q: 'Is this the same as OpenClaw/Clawdbot?', a: 'Yes. Jarvis.md runs the full OpenClaw engine. Same multi-model routing, persistent memory, and skill orchestration. We just made it accessible.' },
+  { q: 'How do credits work?', a: '1 credit = $1. Each message costs a fraction of a credit depending on the AI model. Sonnet ~$0.15/msg, GPT-4o ~$0.20/msg, Opus ~$0.80/msg. Dashboard shows your balance in real-time.' },
+  { q: 'Can I bring my own API key?', a: 'Yes. BYOK is supported on all plans. Your key, your quota — platform handles routing and memory.' },
+  { q: "What's the difference between plans?", a: 'All plans have identical features. The only difference is credit volume and bonus percentage. Pick what fits your usage.' },
+  { q: 'What AI models are available?', a: 'Claude (Sonnet, Opus), GPT-4o, Gemini, Kimi K2.5, and more. Switch anytime — Jarvis handles multi-model routing and picks the best molt for each task.' },
+  { q: 'Do I need technical skills?', a: 'If you can send a text message, you can use Jarvis.md. Setup takes 30 seconds.' },
+  { q: 'What happens when credits run out?', a: 'Your agent pauses until you top up or your next billing cycle. No surprises, no overcharges.' },
 ];
 
+/* ═══════════════════════════════════════════════════════════════ */
 export default function LandingPage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 40);
@@ -56,303 +147,323 @@ export default function LandingPage() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#0A0A0F] overflow-x-hidden selection:bg-jarvis-accent/20">
-      {/* ═══ Atmospheric background — subtle, not glow-y ═══ */}
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1400px] h-[800px] bg-gradient-to-b from-[#E23D28]/[0.03] via-transparent to-transparent rounded-full blur-[200px]" />
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-[#2AA5DC]/[0.02] to-transparent rounded-full blur-[180px]" />
-      </div>
+    <div className="relative min-h-screen bg-[#0A0A0F] overflow-x-hidden">
 
-      {/* ═══ NAV — glassmorphism on scroll ═══ */}
-      <motion.nav
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ${
-          scrolled
-            ? 'bg-[#0A0A0F]/70 backdrop-blur-2xl border-b border-white/[0.04]'
-            : 'bg-transparent'
-        }`}
-      >
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-4 sm:py-5 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/[0.06] border border-white/[0.08] flex items-center justify-center">
-              <LobsterIcon className="text-jarvis-accent" size={17} />
-            </div>
-            <span className="text-[16px] sm:text-[17px] font-semibold tracking-[-0.02em] text-white/90">Jarvis.md</span>
+      {/* ═══ NAV ═══ */}
+      <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-[#0A0A0F]/90 backdrop-blur-xl border-b border-white/[0.04]' : ''}`}>
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 flex items-center justify-between h-16 sm:h-20">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <LobsterIcon size={28} className="text-jarvis-accent transition-transform duration-700 group-hover:rotate-12" />
+            <span className="text-[1.125rem] font-semibold text-white/90 tracking-tight">Jarvis.md</span>
           </Link>
-
-          <div className="hidden md:flex items-center gap-8 text-[13px] font-medium text-white/35">
-            {['Features', 'How It Works', 'Pricing', 'FAQ'].map((l) => (
-              <a key={l} href={`#${l.toLowerCase().replace(/\s+/g, '-').replace('how-it-works', 'how')}`}
-                className="hover:text-white/70 transition-colors duration-500">{l}</a>
+          <div className="hidden md:flex items-center gap-8">
+            {['Features', 'How It Works', 'Pricing', 'FAQ'].map(l => (
+              <a key={l} href={`#${l.toLowerCase().replace(/ /g, '-')}`} className="text-[0.875rem] text-white/40 hover:text-white/80 transition-colors duration-500">{l}</a>
             ))}
           </div>
-
           <div className="hidden md:flex items-center gap-3">
-            <Link href="/login" className="text-[13px] font-medium text-white/40 hover:text-white/70 transition-colors duration-300 px-3 py-2">Sign in</Link>
-            <Link href="/get-started" className="text-[13px] font-semibold bg-white/[0.08] hover:bg-white/[0.12] border border-white/[0.08] text-white/90 px-5 py-2.5 rounded-full transition-all duration-500 hover:-translate-y-0.5">
-              Get Started
-            </Link>
+            <Link href="/login" className="text-[0.875rem] text-white/50 hover:text-white/80 transition-colors duration-500 px-4 py-2">Sign in</Link>
+            <Link href="/get-started" className="text-[0.875rem] font-medium text-white bg-jarvis-accent hover:bg-jarvis-accent-hover rounded-full px-5 py-2.5 transition-all duration-500">Get Started</Link>
           </div>
-
-          <button onClick={() => setMobileMenu(!mobileMenu)} className="md:hidden p-2 text-white/50">
-            {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          <button onClick={() => setMobileMenu(!mobileMenu)} className="md:hidden text-white/60 hover:text-white/90 transition-colors">
+            {mobileMenu ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
-
-        <AnimatePresence>
-          {mobileMenu && (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="md:hidden overflow-hidden border-t border-white/[0.04] bg-[#0A0A0F]/95 backdrop-blur-2xl">
-              <div className="px-5 py-4 space-y-1">
-                {['Features', 'How It Works', 'Pricing', 'FAQ'].map((l) => (
-                  <a key={l} href={`#${l.toLowerCase().replace(/\s+/g, '-').replace('how-it-works', 'how')}`}
-                    onClick={() => setMobileMenu(false)}
-                    className="block py-3 text-[15px] font-medium text-white/50">{l}</a>
-                ))}
-                <div className="pt-3 space-y-2">
-                  <Link href="/login" onClick={() => setMobileMenu(false)} className="block text-center py-3 text-[14px] font-medium text-white/50 border border-white/[0.06] rounded-xl">Sign in</Link>
-                  <Link href="/get-started" onClick={() => setMobileMenu(false)} className="block text-center py-3 text-[14px] font-semibold bg-jarvis-accent text-white rounded-xl">Get Started</Link>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.nav>
-
-      <div className="h-[60px] sm:h-[68px]" />
-
-      {/* ═══ HERO — editorial serif, atmospheric, restrained ═══ */}
-      <section className="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-8 pt-16 sm:pt-24 lg:pt-32 pb-20 sm:pb-28 lg:pb-36">
-        <div className="max-w-[800px] mx-auto text-center">
-          {/* Badge */}
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...smooth, delay: 0.15 }}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.06] mb-8 sm:mb-10">
-            <span className="w-1.5 h-1.5 rounded-full bg-jarvis-accent" />
-            <span className="text-[11px] sm:text-[12px] font-medium text-white/40 tracking-wide">AI Agents Platform</span>
-          </motion.div>
-
-          {/* Headline — serif */}
-          <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ ...smooth, delay: 0.25 }}
-            className="font-serif text-[2.8rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.5rem] leading-[1.02] tracking-[-0.03em] text-white/95 mb-5 sm:mb-6">
-            An AI That<br />
-            <span className="italic text-white/50">Remembers</span> You.
-          </motion.h1>
-
-          {/* Subtitle */}
-          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...smooth, delay: 0.4 }}
-            className="text-[15px] sm:text-[17px] lg:text-[18px] leading-[1.7] text-white/30 mb-10 sm:mb-12 max-w-[480px] mx-auto font-medium">
-            Deploy your personal AI agent in 30 seconds. It handles email, schedules, and research — while you focus on what matters.
-          </motion.p>
-
-          {/* CTAs */}
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...smooth, delay: 0.5 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-            <Link href="/get-started" className="w-full sm:w-auto bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-semibold text-[14px] sm:text-[15px] px-7 sm:px-8 py-3.5 sm:py-4 rounded-full transition-all duration-500 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-jarvis-accent/15 flex items-center justify-center gap-2.5">
-              Get Started — It&apos;s Free
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <a href="#how" className="text-[13px] sm:text-[14px] font-medium text-white/30 hover:text-white/50 transition-colors duration-500 flex items-center gap-1.5 py-3">
-              See how it works <ChevronRight className="w-3.5 h-3.5" />
-            </a>
-          </motion.div>
-
-          {/* Trust */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.7 }}
-            className="mt-16 sm:mt-20 flex items-center justify-center gap-6 sm:gap-8">
-            {['Anthropic', 'OpenAI', 'Google', 'Moonshot', 'DeepSeek'].map((n) => (
-              <span key={n} className="text-[10px] sm:text-[11px] font-semibold text-white/[0.08] tracking-wide uppercase">{n}</span>
+        {mobileMenu && (
+          <div className="md:hidden bg-[#0A0A0F]/95 backdrop-blur-xl border-b border-white/[0.04] px-5 pb-6">
+            {['Features', 'How It Works', 'Pricing', 'FAQ'].map(l => (
+              <a key={l} href={`#${l.toLowerCase().replace(/ /g, '-')}`} onClick={() => setMobileMenu(false)} className="block py-3 text-white/50 hover:text-white/80 transition-colors">{l}</a>
             ))}
-          </motion.div>
+            <div className="flex gap-3 pt-4">
+              <Link href="/login" className="text-white/50 border border-white/10 rounded-full px-5 py-2.5 text-sm">Sign in</Link>
+              <Link href="/get-started" className="text-white bg-jarvis-accent rounded-full px-5 py-2.5 text-sm font-medium">Get Started</Link>
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* ═══ HERO ═══ */}
+      <section className="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 text-center">
+        {/* Ghost lobster background */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <LobsterIcon size={400} className="text-white/[0.015] animate-pulse-soft" />
         </div>
+        <motion.div {...fadeUp(0)} className="inline-flex items-center gap-2 bg-white/[0.05] border border-white/[0.08] rounded-full px-4 py-1.5 mb-8">
+          <span className="text-sm">🦞</span>
+          <span className="text-[0.8125rem] text-white/50">Powered by OpenClaw</span>
+        </motion.div>
+        <motion.h1 {...fadeUp(0.1)} className="font-serif text-hero-mobile lg:text-hero max-w-[900px] text-white/95 tracking-tight">
+          Run OpenClaw Bot{' '}
+          <br className="hidden sm:block" />
+          in <em className="text-jarvis-accent">One Click.</em>
+        </motion.h1>
+        <motion.p {...fadeUp(0.2)} className="mt-6 sm:mt-8 text-body-lg sm:text-body-xl text-white/45 max-w-[600px] leading-relaxed">
+          Full OpenClaw power — delivered through a beautiful native interface.
+          <br className="hidden sm:block" />
+          Same capabilities as classic Clawdbot. No terminal. No config files. Just start.
+        </motion.p>
+        <motion.div {...fadeUp(0.3)} className="flex flex-col sm:flex-row gap-3 mt-10">
+          <Link href="/get-started" className="inline-flex items-center gap-2 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-medium rounded-full px-8 py-4 text-lg transition-all duration-500 hover:translate-y-[-2px]">
+            Get Started — 50 Free Messages <ArrowRight size={18} />
+          </Link>
+          <a href="#how-it-works" className="inline-flex items-center gap-2 border border-white/10 hover:border-white/20 text-white/60 hover:text-white/80 rounded-full px-8 py-4 text-lg transition-all duration-500">
+            See How It Works
+          </a>
+        </motion.div>
+        <motion.div {...fadeUp(0.5)} className="mt-16 flex flex-wrap justify-center gap-6 text-[0.8125rem] text-white/25">
+          {['Anthropic', 'OpenAI', 'Google', 'Moonshot', 'DeepSeek', 'Mistral'].map(p => (
+            <span key={p}>{p}</span>
+          ))}
+        </motion.div>
       </section>
 
-      {/* ═══ FEATURES — glass cards, restrained accents ═══ */}
-      <section id="features" className="relative z-10 max-w-[1200px] mx-auto px-5 sm:px-8 py-20 sm:py-28">
-        <motion.div {...inV()} className="text-center mb-12 sm:mb-16">
-          <p className="text-[11px] sm:text-[12px] font-semibold text-jarvis-accent/70 uppercase tracking-[0.15em] mb-3 sm:mb-4">Capabilities</p>
-          <h2 className="font-serif text-[2rem] sm:text-[2.8rem] lg:text-[3.5rem] leading-[1.08] tracking-[-0.02em] text-white/90">
-            Everything you need,<br className="hidden sm:block" /><span className="italic text-white/40"> nothing you don&apos;t.</span>
-          </h2>
-        </motion.div>
+      {/* ═══ SOCIAL PROOF ═══ */}
+      <Section className="max-w-[1000px] mx-auto px-5 sm:px-8 py-24 sm:py-32 text-center">
+        <h2 className="font-serif text-display-lg sm:text-display-xl lg:text-[4.5rem] lg:leading-[1.04] text-white/90 tracking-tight">
+          People love OpenClaw.
+          <br />
+          Jarvis made it <em className="text-jarvis-accent">easier.</em>
+        </h2>
+        <p className="mt-6 text-body-lg text-white/40 max-w-[640px] mx-auto">
+          The full Claw experience — persistent memory, molt upgrades, multi-model routing — wrapped in an interface anyone can use.
+        </p>
+      </Section>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {features.map((f, i) => (
-            <motion.div key={f.title} {...inV(i * 0.04)}
-              className="group p-6 sm:p-7 rounded-2xl sm:rounded-[20px] bg-white/[0.02] border border-white/[0.05] hover:bg-white/[0.04] hover:border-white/[0.08] transition-all duration-700">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-white/[0.04] border border-white/[0.06] flex items-center justify-center mb-4 sm:mb-5 group-hover:border-jarvis-accent/20 transition-colors duration-700">
-                <f.icon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-white/30 group-hover:text-jarvis-accent/70 transition-colors duration-700" />
-              </div>
-              <h3 className="text-[15px] sm:text-[16px] font-semibold text-white/80 mb-1.5">{f.title}</h3>
-              <p className="text-[13px] sm:text-[14px] text-white/25 leading-[1.65]">{f.desc}</p>
-            </motion.div>
+      {/* ═══ COMPARISON ═══ */}
+      <Section id="features" className="max-w-[1000px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+        <h2 className="font-serif text-display-md sm:text-display-lg lg:text-display-xl text-white/90 tracking-tight text-center mb-16">
+          Skip the <em>DevOps.</em>
+        </h2>
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Jarvis.md column */}
+          <div className="bg-white/[0.03] border border-white/[0.06] border-l-2 border-l-jarvis-accent rounded-2xl p-8">
+            <div className="flex items-center gap-3 mb-6">
+              <LobsterIcon size={24} className="text-jarvis-accent" />
+              <span className="text-lg font-semibold text-white/90">Jarvis.md</span>
+            </div>
+            <div className="space-y-4">
+              {jarvisFeatures.map(f => (
+                <div key={f} className="flex items-start gap-3">
+                  <Check size={18} className="text-green-400 mt-0.5 shrink-0" />
+                  <span className="text-body text-white/60">{f}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          {/* OpenClaw DIY column */}
+          <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-8">
+            <div className="flex items-center gap-3 mb-6">
+              <span className="text-lg">🦞</span>
+              <span className="text-lg font-semibold text-white/90">OpenClaw DIY</span>
+            </div>
+            <div className="space-y-4">
+              {diyFeatures.map(f => (
+                <div key={f} className="flex items-start gap-3">
+                  <XIcon size={18} className="text-red-400/60 mt-0.5 shrink-0" />
+                  <span className="text-body text-white/35">{f}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ═══ CAPABILITIES ═══ */}
+      <Section className="max-w-[1200px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+        <h2 className="font-serif text-display-md sm:text-display-lg lg:text-display-xl text-white/90 tracking-tight text-center mb-4">
+          Everything OpenClaw can do.
+          <br />
+          <em className="text-white/50">Nothing</em> you need to set up.
+        </h2>
+        <p className="text-body-lg text-white/35 text-center mb-16 max-w-[500px] mx-auto">
+          Core skills come pre-installed. Add more from the marketplace.
+        </p>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {capabilities.map((c, i) => (
+            <div key={i} className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 hover:bg-white/[0.05] transition-all duration-700">
+              <span className="text-2xl block mb-3">{c.icon}</span>
+              <h3 className="text-[1.0625rem] font-semibold text-white/85 mb-1.5">{c.title}</h3>
+              <p className="text-body-sm text-white/40">{c.desc}</p>
+            </div>
           ))}
         </div>
-      </section>
+      </Section>
 
-      {/* ═══ HOW IT WORKS — clean numbered steps ═══ */}
-      <section id="how" className="relative z-10 max-w-[800px] mx-auto px-5 sm:px-8 py-20 sm:py-28">
-        <motion.div {...inV()} className="text-center mb-12 sm:mb-16">
-          <p className="text-[11px] sm:text-[12px] font-semibold text-jarvis-sea/50 uppercase tracking-[0.15em] mb-3 sm:mb-4">How It Works</p>
-          <h2 className="font-serif text-[2rem] sm:text-[2.8rem] lg:text-[3.5rem] leading-[1.08] tracking-[-0.02em] text-white/90">
-            Three steps. <span className="italic text-white/40">That&apos;s it.</span>
-          </h2>
-        </motion.div>
-
-        <div className="space-y-3 sm:space-y-4">
+      {/* ═══ HOW IT WORKS ═══ */}
+      <Section id="how-it-works" className="max-w-[800px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+        <h2 className="font-serif text-display-md sm:text-display-lg lg:text-display-xl text-white/90 tracking-tight text-center mb-16">
+          Three steps.
+          <br />
+          <em className="text-jarvis-accent">That&#39;s it.</em>
+        </h2>
+        <div className="space-y-12">
           {steps.map((s, i) => (
-            <motion.div key={s.n} {...inV(i * 0.06)}
-              className="flex items-start gap-5 sm:gap-6 p-5 sm:p-7 rounded-2xl bg-white/[0.02] border border-white/[0.05] hover:border-white/[0.08] transition-all duration-700">
-              <span className="text-[2.5rem] sm:text-[3rem] font-serif italic leading-none text-white/[0.06] select-none flex-shrink-0">{s.n}</span>
-              <div className="pt-1 sm:pt-2">
-                <h3 className="text-[16px] sm:text-[18px] font-semibold text-white/80 mb-1">{s.title}</h3>
-                <p className="text-[13px] sm:text-[14px] text-white/25 leading-[1.65]">{s.desc}</p>
+            <div key={i} className="flex gap-6 sm:gap-8 items-start">
+              <span className="text-[5rem] font-serif font-bold text-white/[0.06] leading-none select-none shrink-0 -mt-3">{s.num}</span>
+              <div>
+                <h3 className="text-display-sm text-white/85 mb-2">{s.title}</h3>
+                <p className="text-body-lg text-white/40">{s.desc}</p>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
-      </section>
+      </Section>
 
-      {/* ═══ COMPARISON — minimal, editorial ═══ */}
-      <section className="relative z-10 max-w-[900px] mx-auto px-5 sm:px-8 py-20 sm:py-28">
-        <motion.div {...inV()} className="text-center mb-12 sm:mb-16">
-          <h2 className="font-serif text-[2rem] sm:text-[2.8rem] lg:text-[3.2rem] leading-[1.08] tracking-[-0.02em] text-white/90">
-            Skip <span className="italic text-white/40">the DevOps.</span>
-          </h2>
-        </motion.div>
-
-        <div className="grid sm:grid-cols-2 gap-3 sm:gap-4">
-          <motion.div {...inV(0.04)} className="p-6 sm:p-7 rounded-2xl bg-white/[0.02] border border-white/[0.05]">
-            <p className="text-[12px] font-semibold text-white/20 uppercase tracking-[0.1em] mb-5 sm:mb-6">Traditional Setup</p>
-            {['Pick a model & provider', 'Get API keys', 'Write integration code', 'Build a frontend', 'Handle auth & billing', 'Deploy servers', 'Figure out memory'].map((t) => (
-              <div key={t} className="flex items-center gap-2.5 py-2 sm:py-2.5 border-b border-white/[0.03] last:border-0">
-                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full border border-white/[0.08] flex items-center justify-center flex-shrink-0">
-                  <span className="text-[8px] sm:text-[9px] text-white/15">✕</span>
-                </div>
-                <span className="text-[13px] sm:text-[14px] text-white/20">{t}</span>
-              </div>
-            ))}
-          </motion.div>
-
-          <motion.div {...inV(0.08)} className="p-6 sm:p-7 rounded-2xl bg-jarvis-accent/[0.03] border border-jarvis-accent/[0.1]">
-            <p className="text-[12px] font-semibold text-jarvis-accent/50 uppercase tracking-[0.1em] mb-5 sm:mb-6">With Jarvis.md</p>
-            {['Choose a name', 'Pick your AI brain', 'Start chatting', 'Connect Telegram', 'Auto billing', 'We handle servers', 'Built-in memory'].map((t) => (
-              <div key={t} className="flex items-center gap-2.5 py-2 sm:py-2.5 border-b border-jarvis-accent/[0.04] last:border-0">
-                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-jarvis-accent/10 flex items-center justify-center flex-shrink-0">
-                  <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-jarvis-accent/60" />
-                </div>
-                <span className="text-[13px] sm:text-[14px] text-white/50">{t}</span>
-              </div>
-            ))}
-          </motion.div>
+      {/* ═══ FULL OPENCLAW POWER ═══ */}
+      <Section className="max-w-[900px] mx-auto px-5 sm:px-8 py-24 sm:py-32 text-center">
+        <h2 className="font-serif text-display-lg sm:text-[4rem] sm:leading-[1.04] lg:text-[4.5rem] lg:leading-[1.04] text-white/90 tracking-tight mb-8">
+          Full OpenClaw Power.
+          <br />
+          <em className="text-jarvis-accent">Zero Setup.</em>
+        </h2>
+        <div className="text-body-xl text-white/50 max-w-[700px] mx-auto space-y-6 text-left sm:text-center">
+          <p>
+            Jarvis.md is a managed OpenClaw platform. Every Claw agent you deploy
+            runs the same engine as classic Clawdbot — multi-model routing,
+            persistent memory, skill orchestration, molt upgrades — all included.
+          </p>
+          <p>
+            The difference? You don&#39;t touch a terminal. No Docker. No config files.
+            No debugging WebSocket handshakes at 2 AM.
+          </p>
+          <p className="text-white/70 font-medium">
+            Just sign up, name your agent, and let it work.
+          </p>
         </div>
-      </section>
+        <div className="mt-16 grid grid-cols-3 gap-8">
+          <div>
+            <div className="text-[3.5rem] sm:text-[4.5rem] font-serif font-bold text-white/90 leading-none tracking-tight">
+              <CountUp target={6} suffix="+" />
+            </div>
+            <p className="text-body-sm text-white/35 mt-2">AI Models</p>
+          </div>
+          <div>
+            <div className="text-[3.5rem] sm:text-[4.5rem] font-serif font-bold text-white/90 leading-none tracking-tight">
+              <CountUp target={800} suffix="+" />
+            </div>
+            <p className="text-body-sm text-white/35 mt-2">Connected Apps</p>
+          </div>
+          <div>
+            <div className="text-[3.5rem] sm:text-[4.5rem] font-serif font-bold text-white/90 leading-none tracking-tight">
+              <CountUp target={30} suffix="s" />
+            </div>
+            <p className="text-body-sm text-white/35 mt-2">Setup Time</p>
+          </div>
+        </div>
+      </Section>
 
-      {/* ═══ PRICING — clean, minimal borders ═══ */}
-      <section id="pricing" className="relative z-10 max-w-[1000px] mx-auto px-5 sm:px-8 py-20 sm:py-28">
-        <motion.div {...inV()} className="text-center mb-12 sm:mb-16">
-          <p className="text-[11px] sm:text-[12px] font-semibold text-jarvis-accent/70 uppercase tracking-[0.15em] mb-3 sm:mb-4">Pricing</p>
-          <h2 className="font-serif text-[2rem] sm:text-[2.8rem] lg:text-[3.5rem] leading-[1.08] tracking-[-0.02em] text-white/90">
-            Simple, <span className="italic text-white/40">honest</span> pricing.
-          </h2>
-          <p className="text-[14px] sm:text-[15px] text-white/25 mt-3 sm:mt-4">Start free. Upgrade when ready.</p>
-        </motion.div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {plans.map((p, i) => (
-            <motion.div key={p.name} {...inV(i * 0.05)}
-              className={`relative p-6 sm:p-7 rounded-2xl transition-all duration-700 ${
-                p.highlight
-                  ? 'bg-jarvis-accent/[0.04] border border-jarvis-accent/[0.15] hover:border-jarvis-accent/[0.25]'
-                  : 'bg-white/[0.02] border border-white/[0.05] hover:border-white/[0.08]'
-              } ${i === 1 ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
-              {p.badge && (
-                <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-3 py-0.5 text-[10px] font-semibold text-white rounded-full bg-jarvis-accent/80">{p.badge}</div>
+      {/* ═══ PRICING ═══ */}
+      <Section id="pricing" className="max-w-[1100px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+        <h2 className="font-serif text-display-md sm:text-display-lg lg:text-display-xl text-white/90 tracking-tight text-center mb-4">
+          Simple, <em className="text-jarvis-accent">honest</em> pricing.
+        </h2>
+        <p className="text-body-lg text-white/40 text-center mb-16 max-w-[500px] mx-auto">
+          All plans include every feature. Pick the credit volume that fits your usage.
+        </p>
+        <div className="grid md:grid-cols-3 gap-5">
+          {plans.map((plan, i) => (
+            <div
+              key={i}
+              className={`relative bg-white/[0.03] border rounded-2xl p-8 transition-all duration-700 hover:translate-y-[-4px] ${
+                plan.badge ? 'border-jarvis-accent/40 bg-white/[0.04]' : 'border-white/[0.06]'
+              }`}
+            >
+              {plan.badge && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-jarvis-accent text-white text-[0.6875rem] font-bold tracking-wider rounded-full px-4 py-1">
+                  {plan.badge}
+                </div>
               )}
-              <h3 className="text-[15px] sm:text-[16px] font-semibold text-white/80 mb-0.5">{p.name}</h3>
-              <p className="text-[12px] text-white/20 mb-5">{p.desc}</p>
-              <div className="flex items-baseline gap-1 mb-6">
-                <span className="text-[2.5rem] sm:text-[3rem] font-serif text-white/90 leading-none">{p.price}</span>
-                <span className="text-[13px] text-white/20">/mo</span>
+              <h3 className="text-display-sm text-white/90 mb-1">{plan.name}</h3>
+              <div className="flex items-baseline gap-1 mb-2">
+                <span className="text-[3rem] font-serif font-bold text-white/90">${plan.price}</span>
+                <span className="text-body-sm text-white/35">/mo</span>
               </div>
-              <div className="space-y-2.5 sm:space-y-3 mb-6 sm:mb-7">
-                {p.features.map((f) => (
-                  <div key={f} className="flex items-center gap-2.5">
-                    <Check className={`w-3.5 h-3.5 flex-shrink-0 ${p.highlight ? 'text-jarvis-accent/50' : 'text-white/15'}`} />
-                    <span className="text-[12px] sm:text-[13px] text-white/30">{f}</span>
+              <p className="text-body-sm text-jarvis-accent/80 mb-6">{plan.credit}</p>
+              <div className="space-y-3 mb-8">
+                {[...commonFeatures, ...plan.extras].map((f, j) => (
+                  <div key={j} className="flex items-start gap-2.5">
+                    <Check size={15} className="text-white/25 mt-0.5 shrink-0" />
+                    <span className="text-body-sm text-white/50">{f}</span>
                   </div>
                 ))}
               </div>
-              <Link href="/get-started" className={`block w-full text-center py-2.5 sm:py-3 rounded-full text-[13px] font-semibold transition-all duration-500 ${
-                p.highlight
-                  ? 'bg-jarvis-accent hover:bg-jarvis-accent-hover text-white'
-                  : 'bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-white/60'
-              }`}>
+              <Link
+                href="/get-started"
+                className={`block w-full text-center rounded-full py-3 text-[0.9375rem] font-medium transition-all duration-500 ${
+                  plan.badge
+                    ? 'bg-jarvis-accent hover:bg-jarvis-accent-hover text-white'
+                    : 'border border-white/10 hover:border-white/20 text-white/70 hover:text-white/90'
+                }`}
+              >
                 Get Started
               </Link>
-            </motion.div>
+            </div>
           ))}
         </div>
-      </section>
+        <p className="text-center text-body-sm text-white/30 mt-10 max-w-[600px] mx-auto">
+          Credits = dollars. Your balance depletes per message based on the AI model used.
+          Light models (~$0.02/msg) stretch further. Premium models (~$0.80/msg) burn faster. You choose.
+        </p>
+      </Section>
 
       {/* ═══ FAQ ═══ */}
-      <section id="faq" className="relative z-10 max-w-[640px] mx-auto px-5 sm:px-8 py-20 sm:py-28">
-        <motion.div {...inV()} className="text-center mb-10 sm:mb-14">
-          <h2 className="font-serif text-[1.8rem] sm:text-[2.5rem] lg:text-[3rem] leading-[1.08] tracking-[-0.02em] text-white/90">
-            Questions?
-          </h2>
-        </motion.div>
-
-        <div className="space-y-2">
-          {faqs.map((f, i) => (
-            <motion.div key={i} {...inV(i * 0.03)} className="border border-white/[0.05] rounded-xl sm:rounded-2xl overflow-hidden hover:border-white/[0.08] transition-colors duration-700">
-              <button onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                className="w-full text-left px-5 sm:px-6 py-4 sm:py-4.5 flex items-center justify-between">
-                <span className="text-[13px] sm:text-[14px] font-medium text-white/60 pr-4">{f.q}</span>
-                <motion.div animate={{ rotate: openFaq === i ? 90 : 0 }} transition={{ type: 'spring', stiffness: 200, damping: 20 }}>
-                  <ChevronRight className="w-4 h-4 text-white/15 flex-shrink-0" />
-                </motion.div>
+      <Section id="faq" className="max-w-[640px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+        <h2 className="font-serif text-display-md sm:text-display-lg text-white/90 tracking-tight text-center mb-16">
+          Questions? <em>Answers.</em>
+        </h2>
+        <div className="space-y-3">
+          {faqs.map((faq, i) => (
+            <div key={i} className="border border-white/[0.06] rounded-xl overflow-hidden">
+              <button
+                onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-white/[0.02] transition-colors duration-500"
+              >
+                <span className="text-body-lg text-white/75 font-medium pr-4">{faq.q}</span>
+                <span className={`text-white/30 transition-transform duration-300 shrink-0 ${openFaq === i ? 'rotate-45' : ''}`}>+</span>
               </button>
-              <AnimatePresence>
-                {openFaq === i && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-                    <p className="px-5 sm:px-6 pb-4 sm:pb-5 text-[12px] sm:text-[13px] text-white/25 leading-[1.7]">{f.a}</p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
+              {openFaq === i && (
+                <div className="px-6 pb-5">
+                  <p className="text-body text-white/40 leading-relaxed">{faq.a}</p>
+                </div>
+              )}
+            </div>
           ))}
         </div>
-      </section>
+      </Section>
 
-      {/* ═══ CTA — simple, editorial ═══ */}
-      <section className="relative z-10 max-w-[700px] mx-auto px-5 sm:px-8 py-20 sm:py-28 text-center">
-        <motion.div {...inV()}>
-          <h2 className="font-serif text-[2rem] sm:text-[3rem] lg:text-[3.5rem] leading-[1.08] tracking-[-0.02em] text-white/90 mb-4 sm:mb-5">
-            Ready to meet your<br /><span className="italic text-white/40">AI agent?</span>
-          </h2>
-          <p className="text-[14px] sm:text-[15px] text-white/25 mb-8 sm:mb-10 max-w-[360px] mx-auto">50 free messages. No credit card. Set up in 30 seconds.</p>
-          <Link href="/get-started" className="inline-flex items-center gap-2.5 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-semibold text-[14px] sm:text-[15px] px-8 sm:px-9 py-3.5 sm:py-4 rounded-full transition-all duration-500 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-jarvis-accent/15">
-            Get Started — It&apos;s Free
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </motion.div>
-      </section>
-
-      {/* ═══ FOOTER — minimal ═══ */}
-      <footer className="relative z-10 border-t border-white/[0.04]">
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-8 sm:py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <LobsterIcon size={14} className="text-white/15" />
-            <span className="text-[12px] text-white/10 font-medium">&copy; 2026 Jarvis.md</span>
+      {/* ═══ FINAL CTA ═══ */}
+      <Section className="max-w-[800px] mx-auto px-5 sm:px-8 py-24 sm:py-32 text-center">
+        <div className="relative">
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <LobsterIcon size={160} className="text-white/[0.03] animate-pulse-soft" />
           </div>
-          <div className="flex items-center gap-6 text-[12px] text-white/10 font-medium">
-            <a href="#" className="hover:text-white/25 transition-colors duration-500">Privacy</a>
-            <a href="#" className="hover:text-white/25 transition-colors duration-500">Terms</a>
-            <a href="#" className="hover:text-white/25 transition-colors duration-500">Contact</a>
+          <h2 className="relative font-serif text-display-lg sm:text-[4rem] sm:leading-[1.04] lg:text-[4.5rem] lg:leading-[1.04] text-white/90 tracking-tight">
+            Ready to deploy your
+            <br />
+            <em className="text-jarvis-accent">Claw agent?</em>
+          </h2>
+          <p className="relative mt-6 text-body-xl text-white/40">
+            50 free messages. No credit card. Full OpenClaw power.
+          </p>
+          <div className="relative mt-10">
+            <Link href="/get-started" className="inline-flex items-center gap-2 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-medium rounded-full px-10 py-4 text-lg transition-all duration-500 hover:translate-y-[-2px]">
+              Get Started — It&#39;s Free <ArrowRight size={18} />
+            </Link>
+          </div>
+        </div>
+      </Section>
+
+      {/* ═══ FOOTER ═══ */}
+      <footer className="relative z-10 border-t border-white/[0.04]">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <LobsterIcon size={20} className="text-jarvis-accent" />
+            <span className="text-body-sm text-white/30">Jarvis.md — Powered by OpenClaw</span>
+          </div>
+          <div className="flex gap-6 text-body-sm text-white/25">
+            <a href="#" className="hover:text-white/50 transition-colors duration-500">Privacy</a>
+            <a href="#" className="hover:text-white/50 transition-colors duration-500">Terms</a>
+            <a href="https://github.com/kwkuh" target="_blank" rel="noopener noreferrer" className="hover:text-white/50 transition-colors duration-500">GitHub</a>
           </div>
         </div>
       </footer>
