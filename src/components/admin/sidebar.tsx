@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -9,6 +9,7 @@ import {
   Send, ChevronDown, ChevronRight, HardDrive, Terminal, TrendingUp, DollarSign,
   Webhook, Radio, Cable, Code, Wand2, Shield, Lock
 } from "lucide-react";
+import { LobsterIcon } from "@/components/icons/lobster-icons";
 
 type NavSection = { title: string; items: NavItem[]; };
 type NavItem = { href: string; label: string; icon: any; badge?: string; badgeType?: string; };
@@ -101,12 +102,10 @@ export default function AdminSidebar() {
 
   return (
     <aside className="admin-sidebar w-[260px] flex-shrink-0 flex flex-col h-full overflow-hidden">
-      {/* Header */}
+      {/* Header — LobsterIcon brand mark (same as landing page nav) */}
       <div className="px-5 pt-5 pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ background: "var(--admin-accent)", color: "white" }}>
-            <Shield className="w-4 h-4" />
-          </div>
+          <LobsterIcon size={26} className="flex-shrink-0" style={{ color: "var(--admin-accent)" }} />
           <div>
             <h1 className="text-[15px] font-bold tracking-tight" style={{ color: "var(--admin-text)" }}>Jarvis.md</h1>
             <p className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}>Admin Console</p>

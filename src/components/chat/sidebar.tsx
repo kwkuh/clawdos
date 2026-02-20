@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { cn } from "@/lib/utils";
 import { MessageSquare, Puzzle, Link2, BarChart3, History, Settings as SettingsIcon, Plus, PanelLeftClose, PanelLeft, Trash2, Edit3, Check, X, LogOut, Shield, ChevronRight, Zap } from "lucide-react";
@@ -6,6 +6,7 @@ import { signOut, useSession } from "next-auth/react";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LobsterIcon } from "@/components/icons/lobster-icons";
 
 interface Conversation { id: string; title: string; updatedAt: string; pinned?: boolean; }
 interface SidebarProps {
@@ -102,12 +103,10 @@ export function Sidebar({ conversations, activeId, isOpen, onToggle, onSelect, o
 
   return (
     <div className="w-[240px] flex-shrink-0 border-r border-white/[0.04] bg-[#0A0A0F] flex flex-col">
-      {/* Header */}
+      {/* Header — LobsterIcon brand mark */}
       <div className="px-4 py-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-[#E23D28]/10 border border-[#E23D28]/20 flex items-center justify-center">
-            <span className="text-[#E23D28] text-xs font-bold">J</span>
-          </div>
+        <Link href="/" className="flex items-center gap-2.5 group">
+          <LobsterIcon size={22} className="text-[#E23D28] transition-transform duration-700 group-hover:rotate-12" />
           <div className="flex items-baseline gap-1.5">
             <span className="font-semibold text-sm text-white/90 tracking-tight">Jarvis<span className="text-[#E23D28]">.md</span></span>
             <span className="text-[9px] text-white/20 uppercase tracking-widest">beta</span>
