@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import fs from "fs";
 
-const CONFIG_PATH = "/root/.openclaw/openclaw.json";
+import path from "path";
+
+const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
+const CONFIG_PATH = path.join(OPENCLAW_DIR, "openclaw.json");
 
 function readConfig() {
   try { return JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8")); }

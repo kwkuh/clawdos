@@ -40,9 +40,10 @@ export default function AdminAnalyticsPage() {
           <h2 className="text-lg font-semibold text-[#1A1A1A] mb-4">User Distribution</h2>
           <div className="space-y-3">
             {[
-              { tier: "Free", count: (stats?.totalUsers || 0) - (stats?.proUsers || 0) - (stats?.teamUsers || 0), color: "bg-jarvis-accent" },
-              { tier: "Pro", count: stats?.proUsers || 0, color: "bg-amber-400" },
-              { tier: "Team", count: stats?.teamUsers || 0, color: "bg-purple-400" },
+              { tier: "Trial", count: (stats?.totalUsers || 0) - (stats?.clawUsers || 0) - (stats?.proUsers || 0) - (stats?.teamUsers || 0), color: "bg-gray-400" },
+              { tier: "Claw", count: stats?.clawUsers || 0, color: "bg-jarvis-accent" },
+              { tier: "Claw Pro", count: stats?.proUsers || 0, color: "bg-amber-400" },
+              { tier: "Claw Team", count: stats?.teamUsers || 0, color: "bg-purple-400" },
             ].map(t => (
               <div key={t.tier}>
                 <div className="flex justify-between text-sm mb-1"><span className="text-[#6B6B6B]">{t.tier}</span><span className="text-[#1A1A1A] font-medium">{t.count}</span></div>

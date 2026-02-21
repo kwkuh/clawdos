@@ -3,12 +3,15 @@ import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import fs from "fs";
 
-const OPENCLAW_CONFIG = "/root/.openclaw/openclaw.json";
+import pathLib from "path";
+
+const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
+const OPENCLAW_CONFIG = pathLib.join(OPENCLAW_DIR, "openclaw.json");
 const AGENT_DIRS = [
-  "/root/.openclaw/agents/conv/agent",
-  "/root/.openclaw/agents/user/agent",
-  "/root/.openclaw/agents/test/agent",
-  "/root/.openclaw/agents/main/agent",
+  pathLib.join(OPENCLAW_DIR, "agents/conv/agent"),
+  pathLib.join(OPENCLAW_DIR, "agents/user/agent"),
+  pathLib.join(OPENCLAW_DIR, "agents/test/agent"),
+  pathLib.join(OPENCLAW_DIR, "agents/main/agent"),
 ];
 
 // GET: Current routing chain

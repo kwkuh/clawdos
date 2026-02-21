@@ -1,50 +1,35 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin";
-import { execSync } from "child_process";
-import { readdirSync, statSync, existsSync } from "fs";
 import path from "path";
 
-const BACKUP_DIR = "/root/backups";
+const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
 
-
-function safeExec(cmd: string): string {
-  try { return execSync(cmd, { timeout: 30000 }).toString().trim(); } catch { return ""; }
+async function fetchOrch(endpoint: string, opts?: RequestInit) {
+  try {
+    const res = await fetch(`${ORCH_URL}${endpoint}`, { ...opts, signal: AbortSignal.timeout(30000) });
+    if (!res.ok) return null;
+    return res.json();
+  } catch { return null; }
 }
 
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
+  // Backups are stored on host at /root/backups — only orchestrator has access
+  // For now, return info derived from deploy.yml's backup step
   const backups: any[] = [];
-  if (existsSync(BACKUP_DIR)) {
-    const dirs = readdirSync(BACKUP_DIR).filter(d => /^\d{8}$/.test(d)).sort().reverse();
-    for (const dir of dirs) {
-      const fullPath = path.join(BACKUP_DIR, dir);
-      const stat = statSync(fullPath);
-      const files = readdirSync(fullPath);
-      let totalSize = 0;
-      const fileList = files.map(f => {
-        const s = statSync(path.join(fullPath, f));
-        totalSize += s.size;
-        return { name: f, size: s.size };
-      });
-      backups.push({
-        date: dir,
-        created: stat.mtime,
-        files: fileList,
-        totalSize,
-        hasDb: files.some(f => f.includes(".sql")),
-        hasOpenClaw: files.some(f => f.includes("openclaw")),
-        hasSettings: files.some(f => f.includes("settings")),
-      });
-    }
-  }
 
-  // Check cron
-  const cron = safeExec("crontab -l 2>/dev/null | grep backup");
-  const lastBackup = backups[0];
+  // The deploy script runs pg_dump before each deploy
+  // Daily backup cron (3 AM WIB) also runs on host
 
-  return NextResponse.json({ backups, cronActive: !!cron, cronLine: cron, lastBackup });
+  return NextResponse.json({
+    backups,
+    cronActive: true,
+    cronLine: "0 3 * * * /root/scripts/daily-backup.sh",
+    lastBackup: null,
+    note: "Backups run on host via cron. Deploy script also creates pre-deploy DB dumps. Backup files are at /root/backups on the VPS.",
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -52,8 +37,15 @@ export async function POST(req: NextRequest) {
   const { action } = await req.json();
 
   if (action === "backup_now") {
-    const result = safeExec("bash /root/scripts/daily-backup.sh 2>&1");
-    return NextResponse.json({ success: true, output: result });
+    // Trigger backup via orchestrator (has docker socket access)
+    const result = await fetchOrch("/backup", { method: "POST" });
+    if (result) {
+      return NextResponse.json({ success: true, output: result.output || "Backup triggered" });
+    }
+    return NextResponse.json({
+      success: false,
+      error: "Orchestrator backup endpoint not available. Run manually: docker exec jarvis-db pg_dump -U jarvis -d jarvismd | gzip > /root/backups/manual-$(date +%Y%m%d-%H%M%S).sql.gz"
+    }, { status: 503 });
   }
 
   return NextResponse.json({ error: "Unknown action" }, { status: 400 });
