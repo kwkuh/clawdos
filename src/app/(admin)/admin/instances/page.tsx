@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Server, Search, RefreshCw, ChevronDown, ChevronUp, Activity, Pause, Trash2, RotateCcw, Crown, Loader2, Bot, MessageSquare, Zap, Clock, Key, Database, HardDrive, Cpu, DollarSign, BarChart3 } from "lucide-react";
+import { Server, Search, RefreshCw, ChevronDown, ChevronUp, Pause, Play, RotateCcw, Loader2, Bot, MessageSquare, Clock, DollarSign, Database, Send } from "lucide-react";
 
 const personalityLabels: Record<string, string> = {
   friendly: "Friendly & Warm", professional: "Professional", creative: "Creative & Playful",
@@ -13,25 +13,29 @@ const useCaseLabels: Record<string, string> = {
 };
 
 function fmtBytes(b: number) {
-  if (b === 0) return "0 B";
-  if (b < 1024) return b + " B";
-  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
-  if (b < 1024 * 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
-  return (b / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+  if (b === 0) return "0 B"; if (b < 1024) return b + " B";
+  if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+  if (b < 1073741824) return (b / 1048576).toFixed(1) + " MB";
+  return (b / 1073741824).toFixed(2) + " GB";
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const c = status === "active" ? "bg-emerald-500/15 text-emerald-600 border-emerald-200" :
-    status === "idle" ? "bg-amber-50 text-amber-600 border-amber-500/15" :
-    "bg-red-50 text-red-600 border-red-500/15";
-  return <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${c}`}>{status}</span>;
+  const styles: Record<string, string> = {
+    active: "admin-badge admin-badge-green",
+    idle: "admin-badge admin-badge-gray",
+    suspended: "admin-badge admin-badge-red",
+  };
+  return <span className={styles[status] || "admin-badge admin-badge-gray"}>{status}</span>;
 }
 
-function TierBadge({ tier }: { tier: string }) {
-  const c = tier === "PRO" ? "bg-amber-500/15 text-amber-600 border-amber-200" :
-    tier === "TEAM" ? "bg-purple-500/15 text-purple-600 border-purple-500/20" :
-    "bg-[#E23D28]/[0.06] text-jarvis-accent border-jarvis-accent/15";
-  return <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full border ${c}`}>{tier}</span>;
+function PlanBadge({ plan }: { plan: string }) {
+  const styles: Record<string, string> = {
+    trial: "admin-badge admin-badge-gray",
+    claw: "admin-badge admin-badge-green",
+    claw_pro: "admin-badge admin-badge-blue",
+    claw_team: "admin-badge admin-badge-amber",
+  };
+  return <span className={styles[plan] || "admin-badge admin-badge-gray"}>{plan}</span>;
 }
 
 function timeAgo(date: string | Date) {
@@ -40,215 +44,161 @@ function timeAgo(date: string | Date) {
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`; return `${Math.floor(s / 86400)}d ago`;
 }
 
-function ResourceBar({ label, value, max, color, unit }: { label: string; value: number; max: number; color: string; unit?: string }) {
-  const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
-  return (
-    <div>
-      <div className="flex justify-between text-[10px] mb-1">
-        <span className="text-[#9B9B9B]">{label}</span>
-        <span className="text-[#6B6B6B] font-mono">{unit || fmtBytes(value)}</span>
-      </div>
-      <div className="h-1.5 bg-black/[0.05] rounded-full overflow-hidden">
-        <div className={`h-full rounded-full transition-all ${color}`} style={{ width: `${Math.max(pct, 1)}%` }} />
-      </div>
-    </div>
-  );
-}
-
 export default function AdminInstancesPage() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
-  const [filterTier, setFilterTier] = useState("all");
-  const [sortBy, setSortBy] = useState<string>("deployed-desc");
+  const [filterPlan, setFilterPlan] = useState("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [toast, setToast] = useState("");
 
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 3000); };
 
-  const refresh = () => { setLoading(true); fetch("/api/admin/instances").then(r => r.json()).then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false)); };
-  useEffect(() => { refresh(); const interval = setInterval(refresh, 20000); return () => clearInterval(interval); }, []);;
+  const refresh = () => {
+    setLoading(true);
+    fetch("/api/admin/instances").then(r => r.json()).then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false));
+  };
+  useEffect(() => { refresh(); const i = setInterval(refresh, 20000); return () => clearInterval(i); }, []);
 
-  const execAction = async (action: string, userId: string, extra?: any) => {
-    setActionLoading(userId + action);
-    try { const res = await fetch("/api/admin/instances", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, userId, data: extra }) }); if (res.ok) { showToast("Done"); refresh(); } else showToast("Failed"); } catch { showToast("Error"); }
+  const doAction = async (userId: string, action: string) => {
+    setActionLoading(userId);
+    try {
+      const res = await fetch("/api/admin/instances", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, userId }) });
+      const d = await res.json();
+      if (d.success) { showToast(action === "suspend" ? "Suspended" : action === "unsuspend" ? "Unsuspended" : "Reset"); refresh(); }
+      else showToast("Error: " + (d.error || "Failed"));
+    } catch { showToast("Failed"); }
     setActionLoading(null);
   };
 
-  const [sField, sDir] = sortBy.split("-");
-  const instances = (data?.instances || [])
-    .filter((i: any) => {
-      if (filterStatus !== "all" && i.status !== filterStatus) return false;
-      if (filterTier !== "all" && i.tier !== filterTier) return false;
-      if (search) { const q = search.toLowerCase(); return i.owner.name?.toLowerCase().includes(q) || i.owner.email.toLowerCase().includes(q) || i.agent.name.toLowerCase().includes(q); }
-      return true;
-    })
-    .sort((a: any, b: any) => {
-      let av: any, bv: any;
-      if (sField === "deployed") { av = new Date(a.deployedAt).getTime(); bv = new Date(b.deployedAt).getTime(); }
-      else if (sField === "lastActive") { av = new Date(a.lastActive).getTime(); bv = new Date(b.lastActive).getTime(); }
-      else if (sField === "messages") { av = a.stats.totalMessages; bv = b.stats.totalMessages; }
-      else if (sField === "tokens") { av = a.stats.totalTokens; bv = b.stats.totalTokens; }
-      else if (sField === "storage") { av = a.resources.dbStorage; bv = b.resources.dbStorage; }
-      else if (sField === "cost") { av = a.resources.allTimeCost; bv = b.resources.allTimeCost; }
-      else { av = 0; bv = 0; }
-      return sDir === "desc" ? bv - av : av - bv;
-    });
+  const instances = (data?.instances || []).filter((i: any) => {
+    if (search && !(i.name || "").toLowerCase().includes(search.toLowerCase()) &&
+        !i.email.toLowerCase().includes(search.toLowerCase()) &&
+        !(i.agentName || "").toLowerCase().includes(search.toLowerCase())) return false;
+    if (filterStatus !== "all" && i.status !== filterStatus) return false;
+    if (filterPlan !== "all" && i.plan !== filterPlan) return false;
+    return true;
+  });
 
-  const summary = data?.summary;
-  const gr = summary?.globalResources;
-
-  // Find max values for relative bars
-  const maxDbStorage = Math.max(...(instances.map((i: any) => i.resources.dbStorage) || [1]), 1);
-  const maxTokens = Math.max(...(instances.map((i: any) => i.stats.totalTokens) || [1]), 1);
-  const maxMessages = Math.max(...(instances.map((i: any) => i.stats.totalMessages) || [1]), 1);
+  const stats = data?.stats || {};
 
   return (
-    <div className="p-8">
-      {toast && <div className="fixed top-4 right-4 z-50 px-4 py-2 bg-[#E23D28]/[0.1] text-jarvis-accent rounded-xl text-sm animate-fade-in">{toast}</div>}
+    <div>
+      {toast && <div className="fixed top-4 right-4 z-50 px-4 py-2 rounded-xl text-[13px] font-medium shadow-lg" style={{ background: "var(--admin-accent)", color: "#fff" }}>{toast}</div>}
 
-      <div className="flex items-center justify-between mb-8">
-        <div><h1 className="text-2xl font-bold text-[#1A1A1A]">Instances</h1><p className="text-[#6B6B6B] text-sm mt-1">Deployed agents — resources, usage, and ownership</p></div>
-        <button onClick={refresh} className="flex items-center gap-2 px-4 py-2 glass admin-card rounded-xl text-sm text-[#1A1A1A]"><RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh</button>
+      <div className="admin-page-header">
+        <div>
+          <h1 className="admin-page-title">Agent Instances</h1>
+          <p className="admin-page-subtitle">{stats.total || 0} users — {stats.active || 0} active, {stats.paying || 0} paying</p>
+        </div>
+        <button onClick={refresh} className="admin-btn admin-btn-secondary" disabled={loading}>
+          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
+        </button>
       </div>
 
-      {/* Global Resource Overview */}
-      {gr && (
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
-          <div className="admin-card p-4 rounded-2xl">
-            <div className="flex items-center gap-2 mb-2"><Server className="w-4 h-4 text-blue-600" /><span className="text-[10px] text-[#9B9B9B] uppercase">Instances</span></div>
-            <p className="text-xl font-bold text-[#1A1A1A]">{summary.total}</p>
-            <div className="flex gap-2 mt-1"><span className="text-[10px] text-emerald-600">{summary.active} active</span><span className="text-[10px] text-amber-600">{summary.idle} idle</span></div>
+      {/* Stats */}
+      <div className="grid grid-cols-4 gap-3 mb-6">
+        {[
+          { label: "Total", value: stats.total || 0, color: "var(--admin-accent)" },
+          { label: "Active", value: stats.active || 0, color: "var(--admin-green)" },
+          { label: "Paying", value: stats.paying || 0, color: "#f59e0b" },
+          { label: "DB Storage", value: fmtBytes(stats.totalDbBytes || 0), color: "#6366f1" },
+        ].map(s => (
+          <div key={s.label} className="admin-card p-3 text-center">
+            <div className="text-lg font-bold" style={{ color: "var(--admin-text)" }}>{s.value}</div>
+            <div className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>{s.label}</div>
           </div>
-          <div className="admin-card p-4 rounded-2xl">
-            <div className="flex items-center gap-2 mb-2"><Database className="w-4 h-4 text-purple-600" /><span className="text-[10px] text-[#9B9B9B] uppercase">DB Storage</span></div>
-            <p className="text-xl font-bold text-[#1A1A1A]">{fmtBytes(gr.totalDbSize)}</p>
-            <p className="text-[10px] text-[#9B9B9B] mt-1">{fmtBytes(gr.totalContentBytes)} content</p>
-          </div>
-          <div className="admin-card p-4 rounded-2xl">
-            <div className="flex items-center gap-2 mb-2"><HardDrive className="w-4 h-4 text-emerald-600" /><span className="text-[10px] text-[#9B9B9B] uppercase">Agent Disk</span></div>
-            <p className="text-xl font-bold text-[#1A1A1A]">{fmtBytes(gr.openclawDisk)}</p>
-            <p className="text-[10px] text-[#9B9B9B] mt-1">OpenClaw workspace</p>
-          </div>
-          <div className="admin-card p-4 rounded-2xl">
-            <div className="flex items-center gap-2 mb-2"><Cpu className="w-4 h-4 text-blue-600" /><span className="text-[10px] text-[#9B9B9B] uppercase">App Container</span></div>
-            <p className="text-xl font-bold text-[#1A1A1A]">{gr.containers?.["jarvis-app"]?.mem?.split("/")[0]?.trim() || "—"}</p>
-            <p className="text-[10px] text-[#9B9B9B] mt-1">CPU: {gr.containers?.["jarvis-app"]?.cpu || "—"}</p>
-          </div>
-          <div className="admin-card p-4 rounded-2xl">
-            <div className="flex items-center gap-2 mb-2"><DollarSign className="w-4 h-4 text-amber-600" /><span className="text-[10px] text-[#9B9B9B] uppercase">API Cost</span></div>
-            <p className="text-xl font-bold text-[#1A1A1A]">${gr.totalMonthCost}</p>
-            <p className="text-[10px] text-[#9B9B9B] mt-1">${gr.totalAllTimeCost} all time</p>
-          </div>
-        </div>
-      )}
+        ))}
+      </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-3 mb-6 flex-wrap">
-        <div className="relative flex-1 min-w-[200px]"><Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9B9B9B]" /><input type="text" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search owner, email, agent name..." className="w-full pl-10 pr-4 py-2.5 bg-black/[0.04] border border-black/[0.08] rounded-xl text-sm text-[#1A1A1A] focus:outline-none focus:border-jarvis-accent/30" /></div>
-        <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="px-3 py-2.5 bg-black/[0.04] border border-black/[0.08] rounded-xl text-sm text-[#1A1A1A] focus:outline-none"><option value="all">All Status</option><option value="active">Active</option><option value="idle">Idle</option><option value="suspended">Suspended</option></select>
-        <select value={filterTier} onChange={e => setFilterTier(e.target.value)} className="px-3 py-2.5 bg-black/[0.04] border border-black/[0.08] rounded-xl text-sm text-[#1A1A1A] focus:outline-none"><option value="all">All Tiers</option><option value="FREE">Free</option><option value="PRO">Pro</option><option value="TEAM">Team</option></select>
-        <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="px-3 py-2.5 bg-black/[0.04] border border-black/[0.08] rounded-xl text-sm text-[#1A1A1A] focus:outline-none">
-          <option value="deployed-desc">Newest</option><option value="deployed-asc">Oldest</option><option value="lastActive-desc">Recent</option>
-          <option value="storage-desc">Most Storage</option><option value="tokens-desc">Most Tokens</option><option value="cost-desc">Highest Cost</option><option value="messages-desc">Most Messages</option>
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2" style={{ color: "var(--admin-text-muted)" }} />
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name, email, agent..." className="admin-input pl-10 w-full" />
+        </div>
+        <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="admin-input text-[12px]">
+          <option value="all">All Status</option>
+          <option value="active">Active</option>
+          <option value="idle">Idle</option>
+          <option value="suspended">Suspended</option>
+        </select>
+        <select value={filterPlan} onChange={e => setFilterPlan(e.target.value)} className="admin-input text-[12px]">
+          <option value="all">All Plans</option>
+          <option value="trial">Trial</option>
+          <option value="claw">Claw</option>
+          <option value="claw_pro">Claw Pro</option>
+          <option value="claw_team">Claw Team</option>
         </select>
       </div>
 
       {/* Instance list */}
-      <div className="space-y-3">
-        {loading ? <div className="flex items-center justify-center py-20"><Loader2 className="w-6 h-6 text-jarvis-accent animate-spin" /></div>
-        : instances.length === 0 ? <div className="text-center py-20"><Server className="w-12 h-12 text-white/[0.06] mx-auto mb-4" /><p className="text-sm text-[#9B9B9B]">No instances found</p></div>
-        : instances.map((inst: any) => (
-          <div key={inst.id} className="admin-card rounded-2xl overflow-hidden transition-all">
-            {/* Row header */}
-            <button onClick={() => setExpandedId(expandedId === inst.id ? null : inst.id)}
-              className="w-full flex items-center gap-4 px-5 py-4 hover:bg-white/[0.02] transition-all text-left">
-              <div className="w-10 h-10 rounded-xl bg-jarvis-accent/15 border border-jarvis-accent/20 flex items-center justify-center flex-shrink-0">
-                <span className="text-sm font-bold text-jarvis-accent">{inst.agent.name[0].toUpperCase()}</span>
+      <div className="space-y-2">
+        {loading && !data ? (
+          <div className="flex items-center justify-center py-12"><Loader2 className="w-5 h-5 animate-spin" style={{ color: "var(--admin-accent)" }} /></div>
+        ) : instances.length === 0 ? (
+          <div className="text-center py-8 text-[13px]" style={{ color: "var(--admin-text-muted)" }}>No instances found</div>
+        ) : instances.map((inst: any) => (
+          <div key={inst.id} className="admin-card rounded-xl overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-3 cursor-pointer" onClick={() => setExpandedId(expandedId === inst.id ? null : inst.id)}>
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-bold" style={{ background: "var(--admin-bg-secondary)", color: "var(--admin-text)" }}>
+                  {(inst.agentName || inst.name || inst.email)[0].toUpperCase()}
+                </div>
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13px] font-medium" style={{ color: "var(--admin-text)" }}>{inst.agentName || inst.name || "—"}</span>
+                    <StatusBadge status={inst.status} />
+                    <PlanBadge plan={inst.plan} />
+                  </div>
+                  <div className="text-[11px] flex items-center gap-3" style={{ color: "var(--admin-text-muted)" }}>
+                    <span>{inst.email}</span>
+                    <span>{inst.totalMessages} msgs</span>
+                    <span>${inst.creditBalance.toFixed(2)} credits</span>
+                    {inst.telegramLinked && <span className="flex items-center gap-0.5"><Send className="w-3 h-3" style={{ color: "#29a9eb" }} />@{inst.telegramUsername || "linked"}</span>}
+                  </div>
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2"><span className="text-sm font-semibold text-[#1A1A1A]">{inst.agent.name}</span><StatusBadge status={inst.status} /><TierBadge tier={inst.tier} /></div>
-                <div className="text-xs text-[#9B9B9B] mt-0.5 truncate">{inst.owner.name || "—"} · <span className="font-mono">{inst.owner.email}</span></div>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}>{timeAgo(inst.lastActive)}</span>
+                {expandedId === inst.id ? <ChevronUp className="w-4 h-4" style={{ color: "var(--admin-text-muted)" }} /> : <ChevronDown className="w-4 h-4" style={{ color: "var(--admin-text-muted)" }} />}
               </div>
-              {/* Resource preview */}
-              <div className="hidden lg:flex items-center gap-5 text-xs text-[#9B9B9B]">
-                <div className="text-center w-16"><p className="text-sm font-semibold text-[#1A1A1A]">{fmtBytes(inst.resources.dbStorage)}</p><p>storage</p></div>
-                <div className="text-center w-16"><p className="text-sm font-semibold text-[#1A1A1A]">{(inst.stats.totalTokens || 0).toLocaleString()}</p><p>tokens</p></div>
-                <div className="text-center w-14"><p className="text-sm font-semibold text-[#1A1A1A]">{inst.stats.totalMessages}</p><p>msgs</p></div>
-                <div className="text-center w-16"><p className="text-sm font-semibold text-[#1A1A1A]">${inst.resources.allTimeCost}</p><p>cost</p></div>
-                <div className="text-center w-14"><p className="text-xs text-[#6B6B6B]">{timeAgo(inst.lastActive)}</p><p>seen</p></div>
-              </div>
-              {expandedId === inst.id ? <ChevronUp className="w-4 h-4 text-[#9B9B9B]" /> : <ChevronDown className="w-4 h-4 text-[#9B9B9B]" />}
-            </button>
+            </div>
 
-            {/* Expanded */}
             {expandedId === inst.id && (
-              <div className="px-5 pb-5 border-t border-white/[0.04] pt-4 space-y-4">
-                {/* Resource bars */}
-                <div className="glass p-4 rounded-xl">
-                  <h3 className="text-xs font-semibold text-[#1A1A1A] uppercase tracking-wider mb-3 flex items-center gap-2"><BarChart3 className="w-3.5 h-3.5 text-jarvis-accent" /> Resource Usage</h3>
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="space-y-2">
-                      <ResourceBar label="DB Storage" value={inst.resources.dbStorage} max={maxDbStorage} color="bg-purple-400" />
-                      <ResourceBar label="Content Data" value={inst.resources.contentBytes} max={inst.resources.dbStorage || 1} color="bg-purple-300" />
-                    </div>
-                    <div className="space-y-2">
-                      <ResourceBar label="Tokens Used" value={inst.stats.totalTokens} max={maxTokens} color="bg-blue-400" unit={`${(inst.stats.totalTokens || 0).toLocaleString()} tok`} />
-                      <ResourceBar label="Messages" value={inst.stats.totalMessages} max={maxMessages} color="bg-blue-300" unit={`${inst.stats.totalMessages} msgs`} />
-                    </div>
-                    <div className="space-y-2">
-                      <ResourceBar label="Month Tokens" value={inst.resources.monthCost} max={Math.max(inst.resources.allTimeCost, 0.01)} color="bg-amber-400" unit={`$${inst.resources.monthCost}`} />
-                      <ResourceBar label="All-Time Cost" value={inst.resources.allTimeCost} max={Math.max(...(instances.map((x: any) => x.resources.allTimeCost) || [1]), 0.01)} color="bg-amber-300" unit={`$${inst.resources.allTimeCost}`} />
-                    </div>
-                    <div className="space-y-2">
-                      <div><div className="flex justify-between text-[10px] mb-1"><span className="text-[#9B9B9B]">Avg Msg Size</span><span className="text-[#6B6B6B] font-mono">{fmtBytes(inst.resources.avgMessageSize)}</span></div></div>
-                      <div><div className="flex justify-between text-[10px] mb-1"><span className="text-[#9B9B9B]">Max Msg Size</span><span className="text-[#6B6B6B] font-mono">{fmtBytes(inst.resources.maxMessageSize)}</span></div></div>
-                      <div><div className="flex justify-between text-[10px] mb-1"><span className="text-[#9B9B9B]">Token/Message</span><span className="text-[#6B6B6B] font-mono">{inst.resources.tokenVelocity} tok/msg</span></div></div>
-                      <div><div className="flex justify-between text-[10px] mb-1"><span className="text-[#9B9B9B]">Est. Memory</span><span className="text-[#6B6B6B] font-mono">{fmtBytes(inst.resources.estimatedMemory)}</span></div></div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Detail cards */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                  <div className="bg-black/[0.03] rounded-xl p-3">
-                    <div className="text-[10px] text-[#9B9B9B] uppercase tracking-wider mb-1">Agent Config</div>
-                    <p className="text-xs text-[#1A1A1A]"><strong>Name:</strong> {inst.agent.name}</p>
-                    <p className="text-xs text-[#6B6B6B]">{personalityLabels[inst.agent.personality] || inst.agent.personality}</p>
-                    <p className="text-xs text-[#6B6B6B]">{useCaseLabels[inst.agent.useCase] || inst.agent.useCase}</p>
-                  </div>
-                  <div className="bg-black/[0.03] rounded-xl p-3">
-                    <div className="text-[10px] text-[#9B9B9B] uppercase tracking-wider mb-1">This Month</div>
-                    <p className="text-xs text-[#1A1A1A]"><strong>{inst.stats.monthMessages}</strong> messages</p>
-                    <p className="text-xs text-[#6B6B6B]"><strong>{(inst.stats.monthTokens || 0).toLocaleString()}</strong> tokens</p>
-                    <p className="text-xs text-[#6B6B6B]">~${inst.resources.monthCost} est. cost</p>
-                  </div>
-                  <div className="bg-black/[0.03] rounded-xl p-3">
-                    <div className="text-[10px] text-[#9B9B9B] uppercase tracking-wider mb-1">Resources</div>
-                    <p className="text-xs text-[#1A1A1A]"><Key className="w-3 h-3 inline mr-1" />{inst.stats.apiKeysCount} API key{inst.stats.apiKeysCount !== 1 ? "s" : ""}</p>
-                    <p className="text-xs text-[#6B6B6B]">Limit: {inst.stats.tokensLimit > 0 ? inst.stats.tokensLimit.toLocaleString() + " tok" : "Unlimited"}</p>
-                    <p className="text-xs text-[#6B6B6B]">{inst.stats.totalConversations} conversations</p>
-                  </div>
-                  <div className="bg-black/[0.03] rounded-xl p-3">
-                    <div className="text-[10px] text-[#9B9B9B] uppercase tracking-wider mb-1">Timeline</div>
-                    <p className="text-xs text-[#6B6B6B]">Deployed: {new Date(inst.deployedAt).toLocaleDateString()}</p>
-                    <p className="text-xs text-[#6B6B6B]">Last active: {timeAgo(inst.lastActive)}</p>
-                    {inst.lastConversation && <p className="text-xs text-[#9B9B9B] mt-1 truncate" title={inst.lastConversation.title}>{inst.lastConversation.title}</p>}
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-2 flex-wrap">
-                  {inst.status !== "suspended" ? (
-                    <button onClick={() => execAction("suspend", inst.id)} disabled={actionLoading === inst.id + "suspend"} className="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-600 text-xs font-medium hover:bg-amber-500/20 flex items-center gap-1 border border-amber-500/15"><Pause className="w-3 h-3" /> Suspend</button>
-                  ) : (
-                    <button onClick={() => execAction("unsuspend", inst.id)} disabled={actionLoading === inst.id + "unsuspend"} className="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-600 text-xs font-medium hover:bg-emerald-100 flex items-center gap-1 border border-emerald-500/15"><Activity className="w-3 h-3" /> Unsuspend</button>
+              <div className="px-4 pb-4 border-t" style={{ borderColor: "var(--admin-border)" }}>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3 text-[12px]">
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Agent</span><br /><span style={{ color: "var(--admin-text)" }}>{inst.agentName || "—"}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Personality</span><br /><span style={{ color: "var(--admin-text)" }}>{personalityLabels[inst.agentPersonality] || inst.agentPersonality || "—"}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Use Case</span><br /><span style={{ color: "var(--admin-text)" }}>{useCaseLabels[inst.agentUseCase] || inst.agentUseCase || "—"}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Onboarded</span><br /><span style={{ color: "var(--admin-text)" }}>{inst.onboarded ? "Yes" : "No"}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Total Credits Added</span><br /><span className="font-mono" style={{ color: "var(--admin-text)" }}>${inst.totalCreditsAdded.toFixed(2)}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Monthly Messages</span><br /><span style={{ color: "var(--admin-text)" }}>{inst.monthlyMessages}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Conversations</span><br /><span style={{ color: "var(--admin-text)" }}>{inst.totalConversations}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>DB Storage</span><br /><span style={{ color: "var(--admin-text)" }}>{fmtBytes(inst.dbStorageBytes)}</span></div>
+                  {inst.plan === "trial" && (
+                    <div><span style={{ color: "var(--admin-text-muted)" }}>Trial Usage</span><br /><span style={{ color: "var(--admin-text)" }}>{inst.trialMessagesUsed}/{inst.trialMessagesLimit}</span></div>
                   )}
-                  <button onClick={() => execAction("resetUsage", inst.id)} className="px-3 py-1.5 rounded-lg bg-black/[0.05] text-[#6B6B6B] text-xs font-medium hover:bg-white/[0.1] flex items-center gap-1 border border-black/[0.08]"><RotateCcw className="w-3 h-3" /> Reset Usage</button>
-                  <select onChange={e => { if (e.target.value) execAction("changeTier", inst.id, { tier: e.target.value }); e.target.value = ""; }} className="px-3 py-1.5 rounded-lg bg-black/[0.05] text-[#6B6B6B] text-xs border border-black/[0.08] focus:outline-none"><option value="">Change Tier...</option><option value="FREE">Free</option><option value="PRO">Pro</option><option value="TEAM">Team</option></select>
-                  <button onClick={() => { if (confirm("Delete this instance and all user data?")) execAction("delete", inst.id); }} className="px-3 py-1.5 rounded-lg bg-red-50 text-red-600 text-xs font-medium hover:bg-red-100 flex items-center gap-1 border border-red-500/15 ml-auto"><Trash2 className="w-3 h-3" /> Delete</button>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>API Keys</span><br /><span style={{ color: "var(--admin-text)" }}>{inst.totalApiKeys}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Deployed</span><br /><span style={{ color: "var(--admin-text)" }}>{new Date(inst.deployedAt).toLocaleDateString()}</span></div>
+                </div>
+                <div className="flex gap-2 mt-3">
+                  {inst.suspended ? (
+                    <button onClick={() => doAction(inst.id, "unsuspend")} disabled={actionLoading === inst.id} className="admin-btn admin-btn-secondary text-[12px]">
+                      <Play className="w-3.5 h-3.5" /> Unsuspend
+                    </button>
+                  ) : (
+                    <button onClick={() => doAction(inst.id, "suspend")} disabled={actionLoading === inst.id} className="admin-btn admin-btn-secondary text-[12px]">
+                      <Pause className="w-3.5 h-3.5" /> Suspend
+                    </button>
+                  )}
+                  {inst.plan === "trial" && (
+                    <button onClick={() => doAction(inst.id, "reset")} disabled={actionLoading === inst.id} className="admin-btn admin-btn-secondary text-[12px]">
+                      <RotateCcw className="w-3.5 h-3.5" /> Reset Trial
+                    </button>
+                  )}
                 </div>
               </div>
             )}

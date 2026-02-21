@@ -1,15 +1,37 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Cpu, HardDrive, Server, Clock, RefreshCw, Terminal, Database, RotateCcw, Trash2, Activity, Loader2 } from "lucide-react";
+import { Cpu, HardDrive, Server, Clock, RefreshCw, RotateCcw, Trash2, Activity, Loader2, Wifi } from "lucide-react";
 
-function fmtBytes(b: number) { const g = b/(1024*1024*1024); return g >= 1 ? `${g.toFixed(1)} GB` : `${(b/(1024*1024)).toFixed(0)} MB`; }
-function fmtUptime(s: number) { const d=Math.floor(s/86400),h=Math.floor((s%86400)/3600),m=Math.floor((s%3600)/60); return d>0?`${d}d ${h}h ${m}m`:h>0?`${h}h ${m}m`:`${m}m`; }
+function fmtUptime(s: string | number) {
+  if (typeof s === "string") return s;
+  const d = Math.floor(Number(s)/86400), h = Math.floor((Number(s)%86400)/3600), m = Math.floor((Number(s)%3600)/60);
+  return d > 0 ? `${d}d ${h}h ${m}m` : h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function GaugeRing({ pct, label, detail, color }: { pct: number; label: string; detail: string; color: string }) {
+  const r = 40, c = 2 * Math.PI * r, fill = c * (1 - pct / 100);
+  const ringColor = pct >= 90 ? "#ef4444" : pct >= 75 ? "#f59e0b" : color;
+  return (
+    <div className="admin-card p-4 text-center">
+      <div className="relative w-24 h-24 mx-auto">
+        <svg className="w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="7" />
+          <circle cx="50" cy="50" r={r} fill="none" stroke={ringColor} strokeWidth="7" strokeLinecap="round"
+            strokeDasharray={c} strokeDashoffset={fill} className="transition-all duration-700" />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-xl font-bold" style={{ color: ringColor }}>{pct}%</span>
+        </div>
+      </div>
+      <p className="text-sm font-semibold mt-2" style={{ color: "var(--admin-text)" }}>{label}</p>
+      <p className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}>{detail}</p>
+    </div>
+  );
+}
 
 export default function AdminSystemPage() {
   const [sys, setSys] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [logTarget, setLogTarget] = useState<string | null>(null);
-  const [logContent, setLogContent] = useState("");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [toast, setToast] = useState("");
 
@@ -26,139 +48,118 @@ export default function AdminSystemPage() {
     try {
       const res = await fetch("/api/admin/system", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, target }) });
       const data = await res.json();
-      if (action === "logs") { setLogContent(data.logs || "No logs"); setLogTarget(target || null); }
-      else { showToast(data.output || "Done"); refresh(); }
+      showToast(data.output || data.message || "Done");
+      refresh();
     } catch { showToast("Failed"); }
     setActionLoading(null);
   };
 
-  if (loading && !sys) return <div className="flex-1 flex items-center justify-center p-8"><Loader2 className="w-6 h-6 text-jarvis-accent animate-spin" /></div>;
+  if (loading && !sys) return <div className="flex-1 flex items-center justify-center p-8"><Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--admin-accent)" }} /></div>;
+
+  const srv = sys?.server || {};
+  const disk = sys?.disk || {};
+  const containers = sys?.containers || [];
 
   return (
-    <div className="p-8">
-      {toast && <div className="fixed top-4 right-4 z-50 px-4 py-2 bg-[#E23D28]/[0.1] text-jarvis-accent rounded-xl text-sm animate-fade-in">{toast}</div>}
-      <div className="flex items-center justify-between mb-8">
-        <div><h1 className="text-2xl font-bold text-[#1A1A1A]">System</h1><p className="text-[#6B6B6B] text-sm mt-1">Server health, containers, and logs</p></div>
-        <button onClick={refresh} className="flex items-center gap-2 px-4 py-2 glass admin-card rounded-xl text-sm text-[#1A1A1A]"><RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh</button>
+    <div>
+      {toast && <div className="fixed top-4 right-4 z-50 px-4 py-2 rounded-xl text-[13px] font-medium shadow-lg" style={{ background: "var(--admin-accent)", color: "#fff" }}>{toast}</div>}
+
+      <div className="admin-page-header">
+        <div>
+          <h1 className="admin-page-title">System Health</h1>
+          <p className="admin-page-subtitle">{srv.hostname || "Server"} — {srv.platform} {srv.arch} — up {fmtUptime(srv.uptimeHuman || srv.uptime || 0)}</p>
+        </div>
+        <button onClick={refresh} className="admin-btn admin-btn-secondary" disabled={loading}>
+          <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
+        </button>
       </div>
 
-      {sys?.server && (<>
-        {/* Server stats */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          <div className="admin-card p-5 rounded-2xl">
-            <div className="flex items-center gap-2 mb-3"><Cpu className="w-5 h-5 text-blue-600" /><span className="text-sm font-medium text-[#1A1A1A]">CPU</span></div>
-            <p className="text-lg font-bold text-[#1A1A1A]">{sys.server.cpuCount} cores</p>
-            <p className="text-xs text-[#9B9B9B] mt-1">{sys.server.cpuModel}</p>
-            <p className="text-xs text-[#9B9B9B] mt-0.5">Load: {sys.server.loadAvg?.["1m"]} / {sys.server.loadAvg?.["5m"]} / {sys.server.loadAvg?.["15m"]}</p>
-          </div>
-          <div className="admin-card p-5 rounded-2xl">
-            <div className="flex items-center gap-2 mb-3"><HardDrive className="w-5 h-5 text-emerald-600" /><span className="text-sm font-medium text-[#1A1A1A]">Memory</span></div>
-            <p className="text-lg font-bold text-[#1A1A1A]">{fmtBytes(sys.server.usedMemory)} / {fmtBytes(sys.server.totalMemory)}</p>
-            <div className="mt-2 h-2 bg-black/[0.05] rounded-full overflow-hidden"><div className="h-full bg-emerald-400 rounded-full transition-all" style={{ width: `${sys.server.memoryPercent}%` }} /></div>
-            <p className="text-xs text-[#9B9B9B] mt-1">{sys.server.memoryPercent}% used</p>
-          </div>
-          <div className="admin-card p-5 rounded-2xl">
-            <div className="flex items-center gap-2 mb-3"><Database className="w-5 h-5 text-purple-600" /><span className="text-sm font-medium text-[#1A1A1A]">Disk</span></div>
-            <p className="text-lg font-bold text-[#1A1A1A]">{sys.disk?.used} / {sys.disk?.total}</p>
-            <div className="mt-2 h-2 bg-black/[0.05] rounded-full overflow-hidden"><div className="h-full bg-purple-400 rounded-full transition-all" style={{ width: `${sys.disk?.percent || 0}%` }} /></div>
-            <p className="text-xs text-[#9B9B9B] mt-1">{sys.disk?.percent}% used · {sys.disk?.available} free</p>
-          </div>
-          <div className="admin-card p-5 rounded-2xl">
-            <div className="flex items-center gap-2 mb-3"><Clock className="w-5 h-5 text-amber-600" /><span className="text-sm font-medium text-[#1A1A1A]">Uptime</span></div>
-            <p className="text-lg font-bold text-[#1A1A1A]">{fmtUptime(sys.server.uptime)}</p>
-            <p className="text-xs text-[#9B9B9B] mt-1">Node {sys.server.nodeVersion} · {sys.server.platform}/{sys.server.arch}</p>
-          </div>
+      {/* Gauges */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <GaugeRing pct={srv.memoryPercent || 0} label="Memory" detail={`${srv.memUsedHuman || "?"} / ${srv.memTotalHuman || "?"}`} color="#3b82f6" />
+        <GaugeRing pct={disk.percent || 0} label="Disk" detail={`${disk.used || "?"} / ${disk.total || "?"}`} color="#10b981" />
+        <GaugeRing pct={srv.cpuUsagePercent || 0} label="CPU" detail={`${srv.cpuCount || "?"} cores — Load: ${Array.isArray(srv.cpuLoad) ? srv.cpuLoad.map((v: number) => v?.toFixed?.(2) || v).join(" / ") : (srv.loadAvg?.["1m"] || "?")}`} color="#8b5cf6" />
+        <div className="admin-card p-4 text-center">
+          <Server className="w-8 h-8 mx-auto mb-2" style={{ color: "var(--admin-accent)" }} />
+          <p className="text-xl font-bold" style={{ color: "var(--admin-text)" }}>{containers.length}</p>
+          <p className="text-sm font-semibold" style={{ color: "var(--admin-text)" }}>Containers</p>
+          <p className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}>{containers.filter((c: any) => c.running).length} running</p>
         </div>
+      </div>
 
-        {/* Containers — with real CPU & memory from docker stats */}
-        <div className="admin-card p-6 rounded-2xl mb-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-[#1A1A1A]">Containers ({sys.containers?.length || 0})</h2>
-            <button onClick={() => execAction("prune")} className="text-xs px-3 py-1.5 rounded-lg bg-black/[0.05] text-[#9B9B9B] hover:bg-white/[0.1] flex items-center gap-1"><Trash2 className="w-3 h-3" /> Prune</button>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b border-black/[0.08]">
-                  <th className="text-left px-3 py-2 text-[10px] font-medium text-[#9B9B9B] uppercase">Container</th>
-                  <th className="text-left px-3 py-2 text-[10px] font-medium text-[#9B9B9B] uppercase">Status</th>
-                  <th className="text-left px-3 py-2 text-[10px] font-medium text-[#9B9B9B] uppercase">CPU</th>
-                  <th className="text-left px-3 py-2 text-[10px] font-medium text-[#9B9B9B] uppercase">Memory</th>
-                  <th className="text-left px-3 py-2 text-[10px] font-medium text-[#9B9B9B] uppercase">Network I/O</th>
-                  <th className="text-left px-3 py-2 text-[10px] font-medium text-[#9B9B9B] uppercase">PIDs</th>
-                  <th className="text-right px-3 py-2 text-[10px] font-medium text-[#9B9B9B] uppercase">Actions</th>
-                </tr>
-              </thead>
+      {/* CPU Info */}
+      <div className="admin-card p-4 mb-6">
+        <h3 className="text-[13px] font-semibold mb-2" style={{ color: "var(--admin-text)" }}>
+          <Cpu className="w-4 h-4 inline mr-1" />{srv.cpuModel || "CPU"}
+        </h3>
+        <div className="text-[12px]" style={{ color: "var(--admin-text-muted)" }}>
+          Node {srv.nodeVersion || "?"} | Load Average: {Array.isArray(srv.cpuLoad) ? srv.cpuLoad.map((v: number) => v?.toFixed?.(2) || v).join(" / ") : "?"}
+        </div>
+      </div>
+
+      {/* Containers */}
+      <h3 className="text-[14px] font-semibold mb-3" style={{ color: "var(--admin-text)" }}>Containers</h3>
+      <div className="admin-card overflow-hidden mb-6">
+        <table className="admin-table w-full">
+          <thead>
+            <tr>
+              <th>Name</th><th>Status</th><th>CPU</th><th>Memory</th><th>Net I/O</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {containers.map((c: any) => (
+              <tr key={c.name}>
+                <td>
+                  <span className="text-[13px] font-medium" style={{ color: "var(--admin-text)" }}>{c.name}</span>
+                  {c.image && <div className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>{c.image}</div>}
+                </td>
+                <td>
+                  <span className={c.running ? "admin-badge admin-badge-green" : "admin-badge admin-badge-red"}>
+                    {c.running ? "Running" : c.state || c.status || "Stopped"}
+                  </span>
+                </td>
+                <td className="font-mono text-[12px]">{c.cpu || "—"}</td>
+                <td className="font-mono text-[12px]">{c.mem || "—"}<br /><span className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>{c.memPct || ""}</span></td>
+                <td className="font-mono text-[12px]">{c.net || "—"}</td>
+                <td>
+                  <button onClick={() => execAction("restart", c.name)} disabled={actionLoading === c.name} className="admin-btn admin-btn-secondary text-[11px] py-1 px-2">
+                    <RotateCcw className={`w-3 h-3 ${actionLoading === c.name ? "animate-spin" : ""}`} /> Restart
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Docker Disk */}
+      {sys?.dockerDisk?.length > 0 && (
+        <>
+          <h3 className="text-[14px] font-semibold mb-3" style={{ color: "var(--admin-text)" }}>Docker Disk Usage</h3>
+          <div className="admin-card overflow-hidden mb-6">
+            <table className="admin-table w-full">
+              <thead><tr><th>Type</th><th>Count</th><th>Size</th><th>Reclaimable</th></tr></thead>
               <tbody>
-                {(sys.containers || []).map((c: any) => (
-                  <tr key={c.name} className="border-b border-white/[0.04] hover:bg-white/[0.02] transition-all">
-                    <td className="px-3 py-3">
-                      <div className="flex items-center gap-2">
-                        <div className={`w-2 h-2 rounded-full flex-shrink-0 ${c.running ? "bg-emerald-400 animate-pulse" : "bg-red-400"}`} />
-                        <div>
-                          <p className="text-sm font-medium text-[#1A1A1A]">{c.name}</p>
-                          <p className="text-[10px] text-[#9B9B9B]">{c.image}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-3 py-3"><span className="text-xs text-[#6B6B6B]">{c.status}</span></td>
-                    <td className="px-3 py-3"><span className="text-xs font-mono text-[#1A1A1A]">{c.cpu}</span></td>
-                    <td className="px-3 py-3">
-                      <span className="text-xs font-mono text-[#1A1A1A]">{c.mem}</span>
-                      {c.memPerc && c.memPerc !== "0%" && <span className="text-[10px] text-[#9B9B9B] ml-1">({c.memPerc})</span>}
-                    </td>
-                    <td className="px-3 py-3"><span className="text-xs font-mono text-[#9B9B9B]">{c.net}</span></td>
-                    <td className="px-3 py-3"><span className="text-xs text-[#9B9B9B]">{c.pids}</span></td>
-                    <td className="px-3 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <button onClick={() => execAction("logs", c.name)} className="px-2 py-1 rounded-lg hover:bg-black/[0.05] text-[10px] text-[#9B9B9B] flex items-center gap-1"><Terminal className="w-3 h-3" /> Logs</button>
-                        <button onClick={() => execAction("restart", c.name)} disabled={actionLoading === c.name}
-                          className="px-2 py-1 rounded-lg hover:bg-black/[0.05] text-[10px] text-[#9B9B9B] flex items-center gap-1">
-                          <RotateCcw className={`w-3 h-3 ${actionLoading === c.name ? "animate-spin" : ""}`} /> Restart
-                        </button>
-                      </div>
-                    </td>
+                {sys.dockerDisk.map((d: any) => (
+                  <tr key={d.type}>
+                    <td className="text-[13px] font-medium" style={{ color: "var(--admin-text)" }}>{d.type}</td>
+                    <td className="text-[12px]">{d.count}</td>
+                    <td className="text-[12px] font-mono">{d.size}</td>
+                    <td className="text-[12px] font-mono">{d.reclaimable}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </>
+      )}
 
-        {/* Docker Disk */}
-        {sys.dockerDisk?.length > 0 && (
-          <div className="admin-card p-6 rounded-2xl mb-8">
-            <h2 className="text-lg font-semibold text-[#1A1A1A] mb-4">Docker Disk Usage</h2>
-            <div className="space-y-2">
-              {sys.dockerDisk.map((d: any) => (
-                <div key={d.type} className="flex items-center justify-between px-4 py-2 bg-black/[0.03] rounded-xl">
-                  <span className="text-sm text-[#1A1A1A]">{d.type}</span>
-                  <div className="flex items-center gap-4 text-xs text-[#9B9B9B]">
-                    <span>Count: {d.count}</span><span>Size: {d.size}</span><span>Reclaimable: {d.reclaimable}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Logs viewer */}
-        {logTarget && (
-          <div className="admin-card p-6 rounded-2xl mb-8">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-[#1A1A1A]">Logs: {logTarget}</h2>
-              <button onClick={() => setLogTarget(null)} className="text-xs text-[#9B9B9B] hover:text-[#1A1A1A]">Close</button>
-            </div>
-            <pre className="text-xs text-[#6B6B6B] bg-black/50 rounded-xl p-4 overflow-x-auto max-h-80 overflow-y-auto font-mono whitespace-pre-wrap">{logContent}</pre>
-          </div>
-        )}
-
-        {/* OpenClaw Logs */}
-        <div className="admin-card p-6 rounded-2xl">
-          <h2 className="text-lg font-semibold text-[#1A1A1A] mb-4">OpenClaw Gateway Logs</h2>
-          <pre className="text-xs text-[#6B6B6B] bg-black/50 rounded-xl p-4 overflow-x-auto max-h-60 overflow-y-auto font-mono whitespace-pre-wrap">{sys.logs?.openclaw || "No logs available"}</pre>
-        </div>
-      </>)}
+      {/* Quick Actions */}
+      <div className="flex gap-3">
+        <button onClick={() => execAction("prune")} disabled={!!actionLoading} className="admin-btn admin-btn-secondary text-[12px]">
+          <Trash2 className="w-3.5 h-3.5" /> Docker Prune
+        </button>
+      </div>
     </div>
   );
 }

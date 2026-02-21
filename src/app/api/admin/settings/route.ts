@@ -7,16 +7,21 @@ const SETTINGS_PATH = "/root/.openclaw/jarvis-settings.json";
 const DEFAULTS = {
   platform: { name: "Jarvis.md", domain: "jarvis.md", adminEmail: "kuhlaksana@gmail.com", tagline: "AI Agents Without Infrastructure" },
   features: { registration: true, byok: true, billing: false, rateLimit: true, emailNotifications: false, maintenance: false },
-  tiers: [
-    { name: "Free", price: 0, tokens: 0, label: "Unlimited (BYOK)" },
-    { name: "Pro", price: 15, tokens: 500000, label: "500K tokens/mo" },
-    { name: "Team", price: 39, tokens: 2000000, label: "2M tokens/mo" },
+  plans: [
+    { name: "Trial", key: "trial", price: 0, credits: 0, label: "50 free messages" },
+    { name: "Claw", key: "claw", price: 19, credits: 19, label: "$19 credits/mo" },
+    { name: "Claw Pro", key: "claw_pro", price: 49, credits: 53.90, label: "$53.90 credits/mo (+10%)" },
+    { name: "Claw Team", key: "claw_team", price: 99, credits: 118.80, label: "$118.80 credits/mo (+20%, 5 seats)" },
   ],
 };
 
 function readSettings() {
-  try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); }
-  catch { return { ...DEFAULTS }; }
+  try {
+    const raw = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
+    // Migrate old tiers to plans if needed
+    if (raw.tiers && !raw.plans) { raw.plans = DEFAULTS.plans; delete raw.tiers; }
+    return raw;
+  } catch { return { ...DEFAULTS }; }
 }
 
 function writeSettings(s: any) {
@@ -39,7 +44,7 @@ export async function PUT(req: NextRequest) {
     const current = readSettings();
     if (body.platform) current.platform = { ...current.platform, ...body.platform };
     if (body.features) current.features = { ...current.features, ...body.features };
-    if (body.tiers) current.tiers = body.tiers;
+    if (body.plans) current.plans = body.plans;
     writeSettings(current);
     return NextResponse.json({ success: true, settings: current });
   } catch (e: any) {
