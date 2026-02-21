@@ -46,36 +46,59 @@ export async function listConnectedAccounts(userId: string): Promise<any[]> {
 }
 
 /**
- * Find auth_config_id for a toolkit.
- * Try with is_composio_managed=true first, fall back to unfiltered.
+ * Find or create auth_config_id for a toolkit.
+ * 1. Look for existing auth configs (managed first, then any)
+ * 2. If none found, auto-create one using Composio managed auth
  */
-async function findAuthConfigId(toolkitSlug: string): Promise<string | null> {
+async function findOrCreateAuthConfigId(toolkitSlug: string): Promise<string> {
   const slug = (toolkitSlug || "").trim();
-  if (!slug) {
-    console.error("[composio] findAuthConfigId called with empty slug");
-    return null;
-  }
+  if (!slug) throw new Error("Empty toolkit slug");
 
+  // Step 1: Look for existing auth configs
   for (const managed of [true, false]) {
     try {
       const qs = new URLSearchParams({ toolkit_slug: slug });
       if (managed) qs.set("is_composio_managed", "true");
-      console.log(`[composio] GET /auth_configs?${qs}`);
       const data = await composioFetch(`/auth_configs?${qs}`);
       const configs: any[] = data?.items || [];
-      console.log(`[composio] auth_configs for "${slug}" (managed=${managed}): ${configs.length} found`);
-      if (configs.length === 0) continue;
-
-      // Prefer ENABLED configs
-      const enabled = configs.filter((c: any) => c.status === "ENABLED");
-      const pick = enabled.length > 0 ? enabled[0] : configs[0];
-      console.log(`[composio] Using auth_config: id=${pick.id} scheme=${pick.auth_scheme} status=${pick.status}`);
-      return pick.id || null;
+      if (configs.length > 0) {
+        const enabled = configs.filter((c: any) => c.status === "ENABLED");
+        const pick = enabled.length > 0 ? enabled[0] : configs[0];
+        console.log(`[composio] Found existing auth_config: id=${pick.id} scheme=${pick.auth_scheme}`);
+        return pick.id;
+      }
     } catch (e: any) {
-      console.error(`[composio] findAuthConfigId error (managed=${managed}):`, e.message);
+      console.error(`[composio] findAuthConfig error (managed=${managed}):`, e.message);
     }
   }
-  return null;
+
+  // Step 2: No auth config found — auto-create using Composio managed auth
+  console.log(`[composio] No auth config for "${slug}" — creating with managed auth...`);
+  try {
+    const body = {
+      toolkit: { slug },
+      auth_config: {
+        type: "use_composio_managed_auth",
+        name: `${slug} (auto)`,
+      },
+    };
+    const data = await composioFetch("/auth_configs", {
+      method: "POST",
+      body: JSON.stringify(body),
+    });
+    const newId = data?.auth_config?.id;
+    if (!newId) {
+      console.error("[composio] POST /auth_configs response:", JSON.stringify(data).slice(0, 500));
+      throw new Error("No auth_config id in creation response");
+    }
+    console.log(`[composio] Created auth_config: id=${newId} for toolkit "${slug}"`);
+    return newId;
+  } catch (e: any) {
+    console.error(`[composio] Failed to create auth_config for "${slug}":`, e.message);
+    throw new Error(
+      `Could not find or create auth config for "${slug}": ${e.message}`
+    );
+  }
 }
 
 /**
@@ -90,14 +113,7 @@ export async function initiateConnection(
   const slug = (toolkitSlug || "").trim();
   console.log(`[composio] initiateConnection: userId=${userId} toolkit="${slug}" callback=${callbackUrl}`);
 
-  const authConfigId = await findAuthConfigId(slug);
-  if (!authConfigId) {
-    throw new Error(
-      `No auth config found for toolkit "${slug}". ` +
-      `Check your Composio dashboard (platform.composio.dev) → Auth Configs tab ` +
-      `to verify auth configs exist for this toolkit.`
-    );
-  }
+  const authConfigId = await findOrCreateAuthConfigId(slug);
 
   const body = {
     auth_config_id: authConfigId,
