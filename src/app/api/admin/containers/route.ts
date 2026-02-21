@@ -1,59 +1,47 @@
-
 import { NextRequest, NextResponse } from "next/server";
-import { isAdmin } from "@/lib/admin";
-import { execSync } from "child_process";
+import { requireAdmin } from "@/lib/admin";
 
+const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
 
-
-function safeExec(cmd: string): string {
-  try { return execSync(cmd, { timeout: 15000 }).toString().trim(); } catch { return ""; }
+async function fetchOrch(path: string, opts?: RequestInit) {
+  const res = await fetch(`${ORCH_URL}${path}`, { ...opts, signal: AbortSignal.timeout(15000) });
+  if (!res.ok) throw new Error(`Orchestrator ${path}: ${res.status}`);
+  return res.json();
 }
 
 export async function GET() {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-
-  // Container list with stats
-  const ps = safeExec("docker ps -a --format '{{.Names}}|{{.Status}}|{{.Image}}|{{.Ports}}|{{.CreatedAt}}'");
-  const stats = safeExec("docker stats --no-stream --format '{{.Name}}|{{.CPUPerc}}|{{.MemUsage}}|{{.NetIO}}|{{.PIDs}}'");
-
-  const statsMap: Record<string, any> = {};
-  for (const line of stats.split("\n").filter(Boolean)) {
-    const [name, cpu, mem, net, pids] = line.split("|");
-    statsMap[name] = { cpu, mem, net, pids };
+  try {
+    await requireAdmin();
+    const data = await fetchOrch("/metrics");
+    return NextResponse.json({
+      containers: data.containers || [],
+      disk: data.docker?.disk || [],
+    });
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: e.message === "Forbidden" ? 403 : 500 });
   }
-
-  const containers = ps.split("\n").filter(Boolean).map(line => {
-    const [name, status, image, ports, created] = line.split("|");
-    const s = statsMap[name] || {};
-    return { name, status, image, ports, created, running: status?.includes("Up"), ...s };
-  });
-
-  // Docker disk usage
-  const diskUsage = safeExec("docker system df --format '{{.Type}}|{{.TotalCount}}|{{.Size}}|{{.Reclaimable}}'");
-  const disk = diskUsage.split("\n").filter(Boolean).map(l => {
-    const [type, count, size, reclaimable] = l.split("|");
-    return { type, count, size, reclaimable };
-  });
-
-  return NextResponse.json({ containers, disk });
 }
 
 export async function POST(req: NextRequest) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const { action, container } = await req.json();
+  try {
+    await requireAdmin();
+    const { action, container } = await req.json();
 
-  if (action === "restart" && container) {
-    const result = safeExec(`docker restart ${container} 2>&1`);
-    return NextResponse.json({ success: true, result });
-  }
-  if (action === "logs" && container) {
-    const logs = safeExec(`docker logs ${container} --tail 100 2>&1`);
-    return NextResponse.json({ logs: logs.split("\n") });
-  }
-  if (action === "prune") {
-    const result = safeExec("docker system prune -f 2>&1");
-    return NextResponse.json({ success: true, result });
-  }
+    if (action === "restart" && container) {
+      const data = await fetchOrch(`/containers/${container}/restart`, { method: "POST" });
+      return NextResponse.json(data);
+    }
+    if (action === "logs" && container) {
+      const data = await fetchOrch(`/containers/${container}/logs?lines=100`);
+      return NextResponse.json(data);
+    }
+    if (action === "prune") {
+      const data = await fetchOrch("/containers/prune", { method: "POST" });
+      return NextResponse.json(data);
+    }
 
-  return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+    return NextResponse.json({ error: "Unknown action" }, { status: 400 });
+  } catch (e: any) {
+    return NextResponse.json({ error: e.message }, { status: e.message === "Forbidden" ? 403 : 500 });
+  }
 }
