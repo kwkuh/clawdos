@@ -7,7 +7,9 @@ function getApiKey(): string {
 }
 
 async function composioFetch(path: string, options?: RequestInit) {
-  const res = await fetch(`${COMPOSIO_V3}${path}`, {
+  const url = `${COMPOSIO_V3}${path}`;
+  console.log(`[composio] ${options?.method || "GET"} ${url}`);
+  const res = await fetch(url, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -15,14 +17,19 @@ async function composioFetch(path: string, options?: RequestInit) {
       ...(options?.headers || {}),
     },
   });
+  const text = await res.text();
+  console.log(`[composio] ${res.status} ${text.slice(0, 300)}`);
   if (!res.ok) {
-    const body = await res.text();
-    throw new Error(`Composio API ${res.status}: ${body}`);
+    throw new Error(`Composio API ${res.status}: ${text}`);
   }
-  return res.json();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`Composio API returned non-JSON: ${text.slice(0, 200)}`);
+  }
 }
 
-/** GET /api/v3/toolkits — search by name/slug/description (min 3 chars) */
+/** GET /api/v3/toolkits */
 export async function listToolkits(search?: string): Promise<any[]> {
   const params = new URLSearchParams();
   if (search && search.length >= 3) params.set("search", search);
@@ -38,24 +45,29 @@ export async function listConnectedAccounts(userId: string): Promise<any[]> {
   return data?.items || [];
 }
 
-/** GET /api/v3/auth_configs?toolkit_slug=xxx — find auth config for a toolkit */
+/** GET /api/v3/auth_configs?toolkit_slug=xxx&is_composio_managed=true */
 async function findAuthConfigId(toolkitSlug: string): Promise<string | null> {
   try {
     const data = await composioFetch(
-      `/auth_configs?toolkit_slug=${encodeURIComponent(toolkitSlug)}`
+      `/auth_configs?toolkit_slug=${encodeURIComponent(toolkitSlug)}&is_composio_managed=true`
     );
     const configs = data?.items || [];
+    console.log(`[composio] auth_configs for ${toolkitSlug}: ${configs.length} found`);
     if (configs.length === 0) return null;
-    return configs[0].id || null;
-  } catch {
+    // Prefer ENABLED + OAUTH2 config
+    const enabled = configs.filter((c: any) => c.status === "ENABLED");
+    const best = enabled.length > 0 ? enabled[0] : configs[0];
+    console.log(`[composio] Using auth_config: ${best.id} (${best.auth_scheme}, ${best.status})`);
+    return best.id || null;
+  } catch (e: any) {
+    console.error(`[composio] findAuthConfigId error:`, e.message);
     return null;
   }
 }
 
 /**
  * POST /api/v3/connected_accounts/link
- * Creates a hosted auth link session.
- * Returns { redirect_url, connected_account_id }
+ * Returns { redirect_url, connected_account_id, link_token, expires_at }
  */
 export async function initiateConnection(
   userId: string,
@@ -64,9 +76,10 @@ export async function initiateConnection(
 ): Promise<{ redirectUrl: string; connectedAccountId: string }> {
   const authConfigId = await findAuthConfigId(toolkitSlug);
   if (!authConfigId) {
-    throw new Error(`No auth config found for toolkit "${toolkitSlug}"`);
+    throw new Error(`No auth config found for toolkit "${toolkitSlug}". The app may not support managed auth.`);
   }
 
+  console.log(`[composio] Creating connection link: authConfigId=${authConfigId}, userId=${userId}`);
   const data = await composioFetch("/connected_accounts/link", {
     method: "POST",
     body: JSON.stringify({
@@ -76,8 +89,11 @@ export async function initiateConnection(
     }),
   });
 
+  const redirectUrl = data.redirect_url || "";
+  console.log(`[composio] Got redirect_url: ${redirectUrl.slice(0, 100)}...`);
+
   return {
-    redirectUrl: data.redirect_url || "",
+    redirectUrl,
     connectedAccountId: data.connected_account_id || "",
   };
 }

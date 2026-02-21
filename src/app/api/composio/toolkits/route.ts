@@ -21,38 +21,43 @@ export async function GET(req: NextRequest) {
       apps = await listToolkits(search);
     } catch (e: any) {
       console.error("[composio/toolkits] listToolkits failed:", e.message);
+      return NextResponse.json(
+        { error: "Failed to list toolkits", detail: e.message },
+        { status: 502 }
+      );
     }
 
-    // Build connected-slugs set from v3 connected_accounts
+    // Build connected-slugs set
     const connectedSlugs = new Set<string>();
     try {
       const entityId = composioUserId(session.user.id);
       const accounts = await listConnectedAccounts(entityId);
       for (const acc of accounts) {
         const status = (acc.status || "").toUpperCase();
-        // v3 shape: acc.toolkit.slug or acc.auth_config.toolkit_slug
         const slug = (
           acc.toolkit?.slug ||
           acc.auth_config?.toolkit_slug ||
-          acc.appName ||
           ""
         ).toLowerCase();
         if (status === "ACTIVE" && slug) {
           connectedSlugs.add(slug);
         }
       }
-    } catch {}
+    } catch (e: any) {
+      console.error("[composio/toolkits] listConnectedAccounts failed:", e.message);
+    }
 
-    const mapped = apps.map((app: any) => ({
-      name: app.name || app.slug || "",
-      slug: (app.slug || app.key || app.name || "").toLowerCase(),
-      description: app.description || "",
-      logo: app.logo || app.meta?.logo || null,
-      isConnected: connectedSlugs.has(
-        (app.slug || app.key || app.name || "").toLowerCase()
-      ),
-      categories: app.categories || [],
-    }));
+    // v3 shape: name, slug at top level; description + logo inside meta
+    const mapped = apps
+      .filter((app: any) => app.slug && app.name)  // skip broken entries
+      .map((app: any) => ({
+        name: app.name || app.slug,
+        slug: app.slug.toLowerCase(),
+        description: app.meta?.description || "",
+        logo: app.meta?.logo || null,
+        isConnected: connectedSlugs.has(app.slug.toLowerCase()),
+        categories: app.categories || [],
+      }));
 
     return NextResponse.json({ toolkits: mapped, total: mapped.length });
   } catch (error: any) {
