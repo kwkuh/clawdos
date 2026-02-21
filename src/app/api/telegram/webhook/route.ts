@@ -81,8 +81,7 @@ Your agent is private — no code, no access.`, botToken);
     // === /link CODE ===
     if (text.startsWith("/link ")) {
       const code = text.split(" ")[1]?.toUpperCase().trim();
-      if (!code) { await sendTelegramMessage(chatId, "Usage: `/link YOUR_CODE`
-Get your code from jarvis.md/connections", botToken); return NextResponse.json({ ok: true }); }
+      if (!code) { await sendTelegramMessage(chatId, "Usage: `/link YOUR_CODE`\nGet your code from jarvis.md/connections", botToken); return NextResponse.json({ ok: true }); }
       const user = await db.user.findFirst({ where: { telegramLinkCode: code } });
       if (!user) { await sendTelegramMessage(chatId, "❌ Invalid or expired code. Get a new one from jarvis.md/connections", botToken); return NextResponse.json({ ok: true }); }
       await db.user.update({ where: { id: user.id }, data: { telegramChatId: String(chatId), telegramUsername: username, telegramLinkedAt: new Date(), telegramLinkCode: null } });
