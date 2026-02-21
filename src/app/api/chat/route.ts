@@ -134,8 +134,8 @@ export async function POST(req: NextRequest) {
       (user as any).agentUseCase, userName
     );
 
-    const containerWsUrl = (user as any).containerWsUrl;
-    const client = getOpenClawClient(containerWsUrl || undefined);
+    const gwUrl = (user as any).containerWsUrl || process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
+    const client = getOpenClawClient(gwUrl);
     const encoder = new TextEncoder();
     let fullResponse = "";
     const detectedModel = "moonshotai/kimi-k2.5";
@@ -154,7 +154,7 @@ export async function POST(req: NextRequest) {
           }
 
           await client.sendMessage({
-            sessionId: ocSessionKey,
+            sessionKey: ocSessionKey,
             message,
             systemPrompt,  // ← injected per-user persona on every call
             onChunk: (chunk: string) => {
