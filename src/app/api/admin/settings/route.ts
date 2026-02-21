@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import fs from "fs";
+import path from "path";
 
-const SETTINGS_PATH = "/root/.openclaw/jarvis-settings.json";
+const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
+const SETTINGS_PATH = path.join(OPENCLAW_DIR, "jarvis-settings.json");
 
 const DEFAULTS = {
   platform: { name: "Jarvis.md", domain: "jarvis.md", adminEmail: "kuhlaksana@gmail.com", tagline: "AI Agents Without Infrastructure" },
@@ -20,11 +22,20 @@ function readSettings() {
     const raw = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
     // Migrate old tiers to plans if needed
     if (raw.tiers && !raw.plans) { raw.plans = DEFAULTS.plans; delete raw.tiers; }
-    return raw;
+    // Ensure all top-level keys exist
+    return {
+      platform: { ...DEFAULTS.platform, ...(raw.platform || {}) },
+      features: { ...DEFAULTS.features, ...(raw.features || {}) },
+      plans: raw.plans || DEFAULTS.plans,
+      ...raw,
+    };
   } catch { return { ...DEFAULTS }; }
 }
 
 function writeSettings(s: any) {
+  // Ensure directory exists
+  const dir = path.dirname(SETTINGS_PATH);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(s, null, 2), "utf8");
 }
 
@@ -48,6 +59,7 @@ export async function PUT(req: NextRequest) {
     writeSettings(current);
     return NextResponse.json({ success: true, settings: current });
   } catch (e: any) {
+    console.error("[Settings PUT]", e);
     return NextResponse.json({ error: e.message }, { status: e.message === "Forbidden" ? 403 : 500 });
   }
 }
