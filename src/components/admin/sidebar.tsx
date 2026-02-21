@@ -28,6 +28,7 @@ const navSections: NavSection[] = [
     title: "Users & Agents",
     items: [
       { href: "/admin/users", label: "User Management", icon: Users },
+      { href: "/admin/claws", label: "Claw Monitor", icon: Shield, badge: "1:1", badgeType: "amber" },
       { href: "/admin/instances", label: "Agent Instances", icon: Bot },
       { href: "/admin/conversations", label: "Conversations", icon: MessageSquare },
       { href: "/admin/sessions", label: "Active Sessions", icon: Radio, badge: "Live", badgeType: "green" },
