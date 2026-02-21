@@ -32,6 +32,14 @@ export default function AdminSettingsPage() {
     setSettings((s: any) => ({ ...s, features: { ...s?.features, [key]: !s?.features?.[key] } }));
   };
 
+  const updatePlan = (index: number, field: string, value: any) => {
+    setSettings((s: any) => {
+      const plans = [...(s?.plans || [])];
+      plans[index] = { ...plans[index], [field]: value };
+      return { ...s, plans };
+    });
+  };
+
   const configureTelegram = async () => {
     if (!tgToken.trim()) { showToast("Enter bot token first"); return; }
     setTgConfiguring(true);
@@ -44,7 +52,6 @@ export default function AdminSettingsPage() {
     if (data.ok) {
       showToast("Telegram bot connected! @" + (data.botInfo?.username || ""));
       setTgToken("");
-      // Refresh status
       const s = await fetch("/api/admin/telegram").then(r => r.json());
       setTgStatus(s);
     } else {
@@ -61,32 +68,32 @@ export default function AdminSettingsPage() {
     showToast("Telegram disconnected");
   };
 
-  if (loading) return <div className="flex-1 flex items-center justify-center p-8"><Loader2 className="w-6 h-6 text-jarvis-accent animate-spin" /></div>;
+  if (loading) return <div className="flex-1 flex items-center justify-center p-8"><Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--admin-accent)" }} /></div>;
 
   const features = settings?.features || {};
-  const pricing = settings?.pricing || { free: { tokensLimit: 0 }, pro: { price: 15, tokensLimit: 500000 }, team: { price: 39, tokensLimit: 2000000 } };
+  const plans = settings?.plans || [];
 
   return (
     <div className="p-8">
-      {toast && <div className="fixed top-4 right-4 z-50 px-4 py-2 bg-[#E23D28]/[0.1] text-jarvis-accent rounded-xl text-sm animate-fade-in">{toast}</div>}
+      {toast && <div className="fixed top-4 right-4 z-50 px-4 py-2 rounded-xl text-[13px] font-medium shadow-lg" style={{ background: "var(--admin-accent)", color: "#fff" }}>{toast}</div>}
       <div className="flex items-center justify-between mb-8">
-        <div><h1 className="text-2xl font-bold text-[#1A1A1A]">Settings</h1><p className="text-[#6B6B6B] text-sm mt-1">Platform configuration</p></div>
-        <button onClick={save} disabled={saving} className="flex items-center gap-2 px-4 py-2 bg-white text-black rounded-xl text-sm font-medium hover:bg-white/90 transition-all">
+        <div><h1 className="text-2xl font-bold" style={{ color: "var(--admin-text)" }}>Settings</h1><p className="text-sm mt-1" style={{ color: "var(--admin-text-muted)" }}>Platform configuration</p></div>
+        <button onClick={save} disabled={saving} className="admin-btn admin-btn-secondary">
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save All
         </button>
       </div>
 
       <div className="space-y-6 max-w-3xl">
 
-        {/* === TELEGRAM INTEGRATION === */}
+        {/* Telegram */}
         <div className="admin-card p-6 rounded-2xl space-y-4">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-[#2AABEE]/10 flex items-center justify-center">
               <MessageCircle className="w-4 h-4 text-[#2AABEE]" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-[#1A1A1A]">Telegram Bot</h2>
-              <p className="text-xs text-[#9B9B9B]">Let users chat with their agent via Telegram</p>
+              <h2 className="text-lg font-semibold" style={{ color: "var(--admin-text)" }}>Telegram Bot</h2>
+              <p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Let users chat with their agent via Telegram</p>
             </div>
             {tgStatus?.configured && (
               <span className="ml-auto px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-600">Active</span>
@@ -96,25 +103,23 @@ export default function AdminSettingsPage() {
           {tgStatus?.configured ? (
             <div className="space-y-3">
               <div className="grid grid-cols-3 gap-3">
-                <div className="p-3 bg-black/[0.03] rounded-xl">
-                  <p className="text-xs text-[#9B9B9B]">Bot</p>
-                  <p className="text-sm font-medium text-[#1A1A1A] mt-1">
-                    @{tgStatus.botInfo?.username || "—"}
-                  </p>
+                <div className="p-3 rounded-xl" style={{ background: "var(--admin-bg-secondary)" }}>
+                  <p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Bot</p>
+                  <p className="text-sm font-medium mt-1" style={{ color: "var(--admin-text)" }}>@{tgStatus.botInfo?.username || "\u2014"}</p>
                 </div>
-                <div className="p-3 bg-black/[0.03] rounded-xl">
-                  <p className="text-xs text-[#9B9B9B]">Token</p>
-                  <p className="text-sm font-mono text-[#1A1A1A] mt-1">{tgStatus.tokenMasked}</p>
+                <div className="p-3 rounded-xl" style={{ background: "var(--admin-bg-secondary)" }}>
+                  <p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Token</p>
+                  <p className="text-sm font-mono mt-1" style={{ color: "var(--admin-text)" }}>{tgStatus.tokenMasked}</p>
                 </div>
-                <div className="p-3 bg-black/[0.03] rounded-xl">
-                  <p className="text-xs text-[#9B9B9B]">Linked Users</p>
-                  <p className="text-sm font-bold text-[#1A1A1A] mt-1">{tgStatus.linkedUsers || 0}</p>
+                <div className="p-3 rounded-xl" style={{ background: "var(--admin-bg-secondary)" }}>
+                  <p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Linked Users</p>
+                  <p className="text-sm font-bold mt-1" style={{ color: "var(--admin-text)" }}>{tgStatus.linkedUsers || 0}</p>
                 </div>
               </div>
               {tgStatus.webhookUrl && (
-                <div className="p-3 bg-black/[0.03] rounded-xl">
-                  <p className="text-xs text-[#9B9B9B] mb-1">Webhook URL</p>
-                  <p className="text-xs font-mono text-[#6B6B6B] break-all">{tgStatus.webhookUrl}</p>
+                <div className="p-3 rounded-xl" style={{ background: "var(--admin-bg-secondary)" }}>
+                  <p className="text-xs mb-1" style={{ color: "var(--admin-text-muted)" }}>Webhook URL</p>
+                  <p className="text-xs font-mono break-all" style={{ color: "var(--admin-text-muted)" }}>{tgStatus.webhookUrl}</p>
                 </div>
               )}
               <div className="flex gap-2">
@@ -126,26 +131,20 @@ export default function AdminSettingsPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="p-4 bg-black/[0.03] rounded-xl space-y-2">
-                <p className="text-sm text-[#6B6B6B]">Quick setup:</p>
-                <ol className="text-xs text-[#9B9B9B] space-y-1 list-decimal list-inside">
+              <div className="p-4 rounded-xl space-y-2" style={{ background: "var(--admin-bg-secondary)" }}>
+                <p className="text-sm" style={{ color: "var(--admin-text-muted)" }}>Quick setup:</p>
+                <ol className="text-xs space-y-1 list-decimal list-inside" style={{ color: "var(--admin-text-muted)" }}>
                   <li>Open <a href="https://t.me/BotFather" target="_blank" className="text-[#2AABEE] hover:underline">@BotFather</a> on Telegram</li>
-                  <li>Send <code className="px-1 py-0.5 bg-black/[0.05] rounded">/newbot</code> and follow the prompts</li>
+                  <li>Send <code className="px-1 py-0.5 rounded" style={{ background: "var(--admin-border)" }}>/newbot</code> and follow the prompts</li>
                   <li>Copy the bot token and paste it below</li>
                 </ol>
               </div>
               <div className="flex gap-2">
-                <input
-                  type="password"
-                  placeholder="Paste bot token here..."
-                  value={tgToken}
-                  onChange={e => setTgToken(e.target.value)}
-                  className="flex-1 px-3 py-2 bg-black/[0.04] border border-black/[0.08] rounded-lg text-sm text-[#1A1A1A] focus:outline-none focus:border-[#2AABEE]/50 font-mono"
-                />
+                <input type="password" placeholder="Paste bot token here..." value={tgToken} onChange={e => setTgToken(e.target.value)}
+                  className="admin-input flex-1 font-mono" />
                 <button onClick={configureTelegram} disabled={tgConfiguring || !tgToken.trim()}
                   className="flex items-center gap-2 px-4 py-2 bg-[#2AABEE] text-white rounded-lg text-sm font-medium hover:bg-[#2AABEE]/90 transition-all disabled:opacity-50">
-                  {tgConfiguring ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />}
-                  Connect
+                  {tgConfiguring ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />} Connect
                 </button>
               </div>
             </div>
@@ -154,47 +153,48 @@ export default function AdminSettingsPage() {
 
         {/* Platform */}
         <div className="admin-card p-6 rounded-2xl space-y-4">
-          <h2 className="text-lg font-semibold text-[#1A1A1A]">Platform</h2>
+          <h2 className="text-lg font-semibold" style={{ color: "var(--admin-text)" }}>Platform</h2>
           <div className="grid grid-cols-2 gap-4">
-            <div><label className="text-xs text-[#9B9B9B] block mb-1">Site Name</label><input type="text" value={settings?.siteName || "Jarvis.md"} onChange={e => setSettings((s: any) => ({ ...s, siteName: e.target.value }))} className="w-full px-3 py-2 bg-black/[0.04] border border-black/[0.08] rounded-lg text-sm text-[#1A1A1A] focus:outline-none" /></div>
-            <div><label className="text-xs text-[#9B9B9B] block mb-1">Support Email</label><input type="email" value={settings?.supportEmail || ""} onChange={e => setSettings((s: any) => ({ ...s, supportEmail: e.target.value }))} className="w-full px-3 py-2 bg-black/[0.04] border border-black/[0.08] rounded-lg text-sm text-[#1A1A1A] focus:outline-none" /></div>
+            <div><label className="text-xs block mb-1" style={{ color: "var(--admin-text-muted)" }}>Site Name</label><input type="text" value={settings?.platform?.name || "Jarvis.md"} onChange={e => setSettings((s: any) => ({ ...s, platform: { ...s?.platform, name: e.target.value } }))} className="admin-input" /></div>
+            <div><label className="text-xs block mb-1" style={{ color: "var(--admin-text-muted)" }}>Support Email</label><input type="email" value={settings?.platform?.adminEmail || ""} onChange={e => setSettings((s: any) => ({ ...s, platform: { ...s?.platform, adminEmail: e.target.value } }))} className="admin-input" /></div>
           </div>
         </div>
 
         {/* Feature Flags */}
         <div className="admin-card p-6 rounded-2xl space-y-4">
-          <h2 className="text-lg font-semibold text-[#1A1A1A]">Feature Flags</h2>
+          <h2 className="text-lg font-semibold" style={{ color: "var(--admin-text)" }}>Feature Flags</h2>
           {[
-            { key: "openRegistration", label: "Open Registration", desc: "Allow new user sign-ups" },
-            { key: "byokMode", label: "BYOK Mode", desc: "Allow users to use their own API keys" },
-            { key: "billingEnabled", label: "Billing", desc: "Enable Stripe billing" },
-            { key: "rateLimiting", label: "Rate Limiting", desc: "Enforce token limits per user" },
-            { key: "maintenanceMode", label: "Maintenance Mode", desc: "Show maintenance page" },
+            { key: "registration", label: "Open Registration", desc: "Allow new user sign-ups" },
+            { key: "byok", label: "BYOK Mode", desc: "Allow users to use their own API keys" },
+            { key: "billing", label: "Billing", desc: "Enable Polar.sh billing" },
+            { key: "rateLimit", label: "Rate Limiting", desc: "Enforce rate limits per user" },
+            { key: "maintenance", label: "Maintenance Mode", desc: "Show maintenance page" },
           ].map(f => (
             <div key={f.key} className="flex items-center justify-between py-2">
-              <div><p className="text-sm text-[#1A1A1A]">{f.label}</p><p className="text-xs text-[#9B9B9B]">{f.desc}</p></div>
-              <button onClick={() => toggleFeature(f.key)} className="text-jarvis-accent">
-                {features[f.key] ? <ToggleRight className="w-8 h-8" /> : <ToggleLeft className="w-8 h-8 text-[#9B9B9B]" />}
+              <div><p className="text-sm" style={{ color: "var(--admin-text)" }}>{f.label}</p><p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>{f.desc}</p></div>
+              <button onClick={() => toggleFeature(f.key)} style={{ color: features[f.key] ? "var(--admin-accent)" : "var(--admin-text-muted)" }}>
+                {features[f.key] ? <ToggleRight className="w-8 h-8" /> : <ToggleLeft className="w-8 h-8" />}
               </button>
             </div>
           ))}
         </div>
 
-        {/* Pricing */}
+        {/* Plans (Credit System) */}
         <div className="admin-card p-6 rounded-2xl space-y-4">
-          <h2 className="text-lg font-semibold text-[#1A1A1A] flex items-center gap-2"><DollarSign className="w-5 h-5" /> Pricing Tiers</h2>
-          <div className="grid grid-cols-3 gap-4">
-            {(["free", "pro", "team"] as const).map(tier => (
-              <div key={tier} className="p-4 bg-black/[0.03] rounded-xl space-y-3">
-                <h3 className="text-sm font-bold text-[#1A1A1A] uppercase">{tier}</h3>
-                {tier !== "free" && (
-                  <div><label className="text-xs text-[#9B9B9B]">Price ($/mo)</label>
-                    <input type="number" value={pricing[tier]?.price || 0} onChange={e => setSettings((s: any) => ({ ...s, pricing: { ...s?.pricing, [tier]: { ...s?.pricing?.[tier], price: +e.target.value } } }))}
-                      className="w-full mt-1 px-2 py-1 bg-black/[0.04] border border-black/[0.08] rounded text-sm text-[#1A1A1A] focus:outline-none" /></div>
-                )}
-                <div><label className="text-xs text-[#9B9B9B]">Token Limit</label>
-                  <input type="number" value={pricing[tier]?.tokensLimit || 0} onChange={e => setSettings((s: any) => ({ ...s, pricing: { ...s?.pricing, [tier]: { ...s?.pricing?.[tier], tokensLimit: +e.target.value } } }))}
-                    className="w-full mt-1 px-2 py-1 bg-black/[0.04] border border-black/[0.08] rounded text-sm text-[#1A1A1A] focus:outline-none" /></div>
+          <h2 className="text-lg font-semibold flex items-center gap-2" style={{ color: "var(--admin-text)" }}><DollarSign className="w-5 h-5" /> Plans (Credit System)</h2>
+          <div className="grid grid-cols-2 gap-4">
+            {plans.map((plan: any, idx: number) => (
+              <div key={plan.key || idx} className="p-4 rounded-xl space-y-3" style={{ background: "var(--admin-bg-secondary)" }}>
+                <h3 className="text-sm font-bold uppercase" style={{ color: "var(--admin-text)" }}>{plan.name}</h3>
+                <div><label className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Price ($/mo)</label>
+                  <input type="number" value={plan.price || 0} onChange={e => updatePlan(idx, "price", +e.target.value)}
+                    className="admin-input mt-1" /></div>
+                <div><label className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Credits</label>
+                  <input type="number" step="0.01" value={plan.credits || 0} onChange={e => updatePlan(idx, "credits", +e.target.value)}
+                    className="admin-input mt-1" /></div>
+                <div><label className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Label</label>
+                  <input type="text" value={plan.label || ""} onChange={e => updatePlan(idx, "label", e.target.value)}
+                    className="admin-input mt-1" /></div>
               </div>
             ))}
           </div>
@@ -204,7 +204,7 @@ export default function AdminSettingsPage() {
         <div className="admin-card p-6 rounded-2xl space-y-4 border border-red-200">
           <h2 className="text-lg font-semibold text-red-600">Danger Zone</h2>
           <button onClick={async () => {
-            const res = await fetch("/api/admin/system", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "restart", container: "jarvis-openclaw" }) });
+            const res = await fetch("/api/admin/system", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "restart", target: "jarvis-openclaw" }) });
             showToast(res.ok ? "OpenClaw restarting..." : "Failed");
           }} className="px-4 py-2 text-sm border border-red-400/20 text-red-600 rounded-xl hover:bg-red-400/10 transition-all">
             Restart OpenClaw
