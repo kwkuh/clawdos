@@ -1,29 +1,32 @@
-// src/app/api/billing/checkout/route.ts
 import { getSession } from "@/lib/get-session";
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { createCheckout, getOrCreateCustomer, PLAN_PRODUCTS } from "@/lib/polar";
 
 export async function POST(req: NextRequest) {
-  const session = await getSession();
-  if (!session?.user?.email) return Response.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const session = await getSession();
+    if (!session?.user?.email) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-  const { planSlug } = await req.json();
-  const productId = PLAN_PRODUCTS[planSlug];
-  if (!productId) return Response.json({ error: "Invalid plan" }, { status: 400 });
+    const { planSlug } = await req.json();
+    const productId = PLAN_PRODUCTS[planSlug];
+    if (!productId) return Response.json({ error: "Invalid plan" }, { status: 400 });
 
-  const user = await db.user.findUnique({ where: { email: session.user.email } });
-  if (!user) return Response.json({ error: "User not found" }, { status: 404 });
+    const user = await db.user.findUnique({ where: { email: session.user.email } });
+    if (!user) return Response.json({ error: "User not found" }, { status: 404 });
 
-  // Get or create Polar customer
-  const customer = await getOrCreateCustomer(user.email!, user.name || undefined);
+    const customer = await getOrCreateCustomer(user.email!, user.name || undefined);
 
-  const checkout = await createCheckout(
-    productId,
-    user.email!,
-    `${process.env.NEXTAUTH_URL}/billing?success=1`,
-    { userId: user.id, planSlug, polarCustomerId: customer.id }
-  );
+    const checkout = await createCheckout(
+      productId,
+      user.email!,
+      `${process.env.NEXTAUTH_URL}/billing?success=1`,
+      { userId: user.id, planSlug, polarCustomerId: customer.id }
+    );
 
-  return Response.json({ url: checkout.url });
+    return Response.json({ url: checkout.url });
+  } catch (e: any) {
+    console.error("[Billing Checkout]", e);
+    return Response.json({ error: e.message || "Checkout failed" }, { status: 500 });
+  }
 }
