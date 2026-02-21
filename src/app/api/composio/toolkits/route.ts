@@ -16,13 +16,13 @@ export async function GET(req: NextRequest) {
 
     const search = req.nextUrl.searchParams.get("search") || undefined;
 
-    let apps: any[] = [];
+    let apps: any[];
     try {
       apps = await listToolkits(search);
     } catch (e: any) {
-      console.error("[composio/toolkits] listToolkits failed:", e.message);
+      console.error("[composio/toolkits] listToolkits error:", e.message);
       return NextResponse.json(
-        { error: "Failed to list toolkits", detail: e.message },
+        { error: "Failed to fetch apps from Composio", detail: e.message },
         { status: 502 }
       );
     }
@@ -34,22 +34,16 @@ export async function GET(req: NextRequest) {
       const accounts = await listConnectedAccounts(entityId);
       for (const acc of accounts) {
         const status = (acc.status || "").toUpperCase();
-        const slug = (
-          acc.toolkit?.slug ||
-          acc.auth_config?.toolkit_slug ||
-          ""
-        ).toLowerCase();
-        if (status === "ACTIVE" && slug) {
-          connectedSlugs.add(slug);
-        }
+        const slug = (acc.toolkit?.slug || "").toLowerCase();
+        if (status === "ACTIVE" && slug) connectedSlugs.add(slug);
       }
     } catch (e: any) {
-      console.error("[composio/toolkits] listConnectedAccounts failed:", e.message);
+      console.error("[composio/toolkits] connected_accounts error:", e.message);
     }
 
-    // v3 shape: name, slug at top level; description + logo inside meta
+    // v3: description + logo are inside `meta`
     const mapped = apps
-      .filter((app: any) => app.slug && app.name)  // skip broken entries
+      .filter((app: any) => app.slug)
       .map((app: any) => ({
         name: app.name || app.slug,
         slug: app.slug.toLowerCase(),
@@ -61,9 +55,9 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ toolkits: mapped, total: mapped.length });
   } catch (error: any) {
-    console.error("[composio/toolkits]", error?.message || error);
+    console.error("[composio/toolkits] unexpected:", error?.message);
     return NextResponse.json(
-      { error: "Failed to fetch toolkits", detail: error?.message },
+      { error: "Internal error", detail: error?.message },
       { status: 500 }
     );
   }

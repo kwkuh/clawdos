@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { Send, ExternalLink, CheckCircle, Copy, Check, Link2, Unlink, Loader2, Search, Zap, ChevronDown, ChevronRight } from "lucide-react";
+import { Send, ExternalLink, CheckCircle, Copy, Check, Link2, Unlink, Loader2, Search, Zap, ChevronDown, ChevronRight, AlertCircle, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Toolkit {
@@ -10,6 +10,19 @@ interface Toolkit {
   logo: string | null;
   isConnected: boolean;
   categories: string[];
+}
+
+/* ─── Toast ─── */
+function Toast({ message, onClose }: { message: string; onClose: () => void }) {
+  useEffect(() => { const t = setTimeout(onClose, 6000); return () => clearTimeout(t); }, [onClose]);
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20 }}
+      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 bg-red-500/10 border border-red-500/20 text-red-400 px-4 py-3 rounded-xl shadow-lg max-w-md text-sm">
+      <AlertCircle className="w-4 h-4 flex-shrink-0" />
+      <span className="flex-1">{message}</span>
+      <button onClick={onClose}><X className="w-3.5 h-3.5 text-red-400/60 hover:text-red-400" /></button>
+    </motion.div>
+  );
 }
 
 /* ─── Telegram Top Bar (collapsible) ─── */
@@ -51,7 +64,6 @@ function TelegramBar() {
 
   return (
     <div className="bg-white/[0.02] border border-white/[0.04] rounded-xl overflow-hidden">
-      {/* Collapsed bar — always visible */}
       <button onClick={() => setExpanded(!expanded)}
         className="w-full flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02] transition-colors">
         <div className="w-8 h-8 rounded-lg bg-[#229ED9]/10 flex items-center justify-center flex-shrink-0">
@@ -71,7 +83,6 @@ function TelegramBar() {
         </div>
       </button>
 
-      {/* Expanded details */}
       <AnimatePresence>
         {expanded && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}
@@ -97,14 +108,11 @@ function TelegramBar() {
                 </div>
               ) : (
                 <div className="pt-3 space-y-3">
-                  {/* Steps */}
                   <div className="flex flex-col sm:flex-row gap-3 text-sm text-white/40">
                     <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-[#E23D28]/15 text-[#E23D28] text-[10px] font-bold flex items-center justify-center flex-shrink-0">1</span> Open the bot</div>
                     <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-[#E23D28]/15 text-[#E23D28] text-[10px] font-bold flex items-center justify-center flex-shrink-0">2</span> Send /start</div>
                     <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-[#E23D28]/15 text-[#E23D28] text-[10px] font-bold flex items-center justify-center flex-shrink-0">3</span> Send link code</div>
                   </div>
-
-                  {/* Bot link + generate */}
                   <div className="flex gap-2">
                     <a href={botLink} target="_blank" rel="noopener noreferrer"
                       className="flex-1 flex items-center justify-center gap-2 bg-[#229ED9] hover:bg-[#1a8fc9] text-white font-medium py-2.5 rounded-lg transition-colors text-sm">
@@ -114,8 +122,6 @@ function TelegramBar() {
                       {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-white/40" />}
                     </button>
                   </div>
-
-                  {/* Link code */}
                   {linkCode ? (
                     <div className="border border-dashed border-white/[0.08] rounded-lg p-3">
                       <div className="text-xs text-white/30 mb-2">Send this to the bot:</div>
@@ -151,6 +157,7 @@ function AppsGrid() {
   const [toolkits, setToolkits] = useState<Toolkit[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [connecting, setConnecting] = useState<string | null>(null);
   const [disconnecting, setDisconnecting] = useState<string | null>(null);
@@ -162,7 +169,7 @@ function AppsGrid() {
       if (q) params.set("search", q);
       const res = await fetch(`/api/composio/toolkits?${params}`);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || data.error || "Failed");
+      if (!res.ok) throw new Error(data.detail || data.error || `Error ${res.status}`);
       setToolkits(data.toolkits || []);
     } catch (e: any) { setError(e.message); setToolkits([]); } finally { setLoading(false); }
   }, []);
@@ -177,19 +184,46 @@ function AppsGrid() {
   const connect = async (slug: string) => {
     setConnecting(slug);
     try {
-      const res = await fetch("/api/composio/connect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ toolkit: slug }) });
+      const res = await fetch("/api/composio/connect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ toolkit: slug }),
+      });
       const data = await res.json();
-      if (data.redirectUrl) window.location.href = data.redirectUrl;
-      else setConnecting(null);
-    } catch { setConnecting(null); }
+      if (!res.ok) {
+        setToast(data.error || data.detail || `Failed to connect (${res.status})`);
+        setConnecting(null);
+        return;
+      }
+      if (data.redirectUrl) {
+        window.location.href = data.redirectUrl;
+      } else {
+        setToast("No redirect URL received. This app may not support OAuth.");
+        setConnecting(null);
+      }
+    } catch (e: any) {
+      setToast(e.message || "Network error");
+      setConnecting(null);
+    }
   };
 
   const disconnect = async (slug: string) => {
     setDisconnecting(slug);
     try {
-      await fetch("/api/composio/disconnect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ toolkit: slug }) });
-      setToolkits(prev => prev.map(tk => tk.slug === slug ? { ...tk, isConnected: false } : tk));
-    } catch {} finally { setDisconnecting(null); }
+      const res = await fetch("/api/composio/disconnect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ toolkit: slug }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setToast(data.error || data.detail || `Failed to disconnect (${res.status})`);
+      } else {
+        setToolkits(prev => prev.map(tk => tk.slug === slug ? { ...tk, isConnected: false } : tk));
+      }
+    } catch (e: any) {
+      setToast(e.message || "Network error");
+    } finally { setDisconnecting(null); }
   };
 
   const connected = toolkits.filter(t => t.isConnected);
@@ -197,6 +231,10 @@ function AppsGrid() {
 
   return (
     <div className="flex-1 flex flex-col min-h-0">
+      <AnimatePresence>
+        {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+      </AnimatePresence>
+
       {/* Header + Search */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-4">
         <div className="flex items-center gap-2">
@@ -207,12 +245,12 @@ function AppsGrid() {
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/15" />
           <input type="text" value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="Search 800+ apps…"
+            placeholder="Search 800+ apps (min 3 chars)…"
             className="w-full bg-white/[0.02] border border-white/[0.04] rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-white/15 focus:outline-none focus:border-white/[0.08] transition-colors" />
         </div>
       </div>
 
-      {error && <div className="text-xs text-red-400/60 mb-3">API error: {error}</div>}
+      {error && <div className="flex items-center gap-2 text-xs text-red-400/60 mb-3"><AlertCircle className="w-3.5 h-3.5" />{error}</div>}
 
       {/* Connected apps */}
       {connected.length > 0 && (
@@ -221,12 +259,12 @@ function AppsGrid() {
           <div className="flex flex-wrap gap-2">
             {connected.map(tk => (
               <div key={tk.slug} className="flex items-center gap-2 bg-emerald-500/5 border border-emerald-500/10 rounded-lg px-3 py-1.5">
-                {tk.logo ? <img src={tk.logo} alt={tk.name} className="w-4 h-4 rounded object-contain" /> : <div className="w-4 h-4 rounded bg-white/[0.06] flex items-center justify-center text-[8px] font-bold text-white/30">{tk.name[0]}</div>}
+                {tk.logo ? <img src={tk.logo} alt={tk.name} className="w-4 h-4 rounded object-contain" /> : <div className="w-4 h-4 rounded bg-white/[0.06] flex items-center justify-center text-[8px] font-bold text-white/30">{(tk.name || "?")[0]}</div>}
                 <span className="text-xs text-white/60 font-medium">{tk.name}</span>
                 <div className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
                 <button onClick={() => disconnect(tk.slug)} disabled={disconnecting === tk.slug}
                   className="text-white/20 hover:text-red-400 transition-colors ml-1">
-                  {disconnecting === tk.slug ? <Loader2 className="w-3 h-3 animate-spin" /> : <span className="text-xs">×</span>}
+                  {disconnecting === tk.slug ? <Loader2 className="w-3 h-3 animate-spin" /> : <span className="text-xs">&times;</span>}
                 </button>
               </div>
             ))}
@@ -234,7 +272,7 @@ function AppsGrid() {
         </div>
       )}
 
-      {/* All apps — scrollable */}
+      {/* All apps */}
       {loading ? (
         <div className="flex items-center justify-center py-12 text-white/15">
           <Loader2 className="w-5 h-5 animate-spin mr-2" /><span className="text-sm">Loading apps…</span>
@@ -250,7 +288,7 @@ function AppsGrid() {
                 {tk.logo ? (
                   <img src={tk.logo} alt={tk.name} className="w-8 h-8 rounded-lg object-contain group-hover:scale-105 transition-transform" />
                 ) : (
-                  <div className="w-8 h-8 rounded-lg bg-white/[0.04] flex items-center justify-center text-white/25 text-xs font-bold group-hover:bg-white/[0.06] transition-colors">{tk.name[0]}</div>
+                  <div className="w-8 h-8 rounded-lg bg-white/[0.04] flex items-center justify-center text-white/25 text-xs font-bold group-hover:bg-white/[0.06] transition-colors">{(tk.name || "?")[0]}</div>
                 )}
                 <div className="w-full min-w-0">
                   <p className="text-[11px] text-white/60 font-medium truncate">{tk.name}</p>
@@ -270,18 +308,13 @@ export default function ConnectionsPage() {
   return (
     <div className="h-full flex flex-col bg-[#0A0A0F] text-white overflow-hidden">
       <div className="flex-1 flex flex-col min-h-0 max-w-5xl w-full mx-auto p-4 sm:p-6">
-        {/* Page header */}
         <div className="mb-4 sm:mb-6 flex-shrink-0">
           <h1 className="text-lg sm:text-xl font-semibold text-white/90">Connections</h1>
           <p className="text-white/25 text-xs sm:text-sm mt-0.5">Connect your agent to platforms and apps</p>
         </div>
-
-        {/* Telegram — slim collapsible bar */}
         <div className="mb-4 sm:mb-6 flex-shrink-0">
           <TelegramBar />
         </div>
-
-        {/* Apps — takes remaining space, scrollable */}
         <AppsGrid />
       </div>
     </div>
