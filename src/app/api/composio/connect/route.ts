@@ -12,16 +12,22 @@ export async function POST(req: NextRequest) {
 
     const { toolkit } = await req.json();
     if (!toolkit) {
-      return NextResponse.json({ error: "toolkit is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "toolkit is required" },
+        { status: 400 }
+      );
     }
 
     const entityId = composioUserId(session.user.id);
-    const redirectUrl = `${process.env.NEXTAUTH_URL}/connections?connected=${toolkit}`;
-    const result = await initiateConnection(entityId, toolkit, redirectUrl);
+    const callbackUrl = `${process.env.NEXTAUTH_URL}/connections?connected=${toolkit}`;
+    const result = await initiateConnection(entityId, toolkit, callbackUrl);
 
     return NextResponse.json(result);
   } catch (error: any) {
     console.error("[composio/connect]", error?.message);
-    return NextResponse.json({ error: "Failed to initiate connection", detail: error?.message }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to initiate connection", detail: error?.message },
+      { status: 500 }
+    );
   }
 }

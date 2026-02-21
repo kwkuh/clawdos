@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { listToolkits, listConnectedAccounts, composioUserId } from "@/lib/composio";
+import {
+  listToolkits,
+  listConnectedAccounts,
+  composioUserId,
+} from "@/lib/composio";
 
 export async function GET(req: NextRequest) {
   try {
@@ -19,14 +23,21 @@ export async function GET(req: NextRequest) {
       console.error("[composio/toolkits] listToolkits failed:", e.message);
     }
 
-    let connectedSlugs = new Set<string>();
+    // Build connected-slugs set from v3 connected_accounts
+    const connectedSlugs = new Set<string>();
     try {
       const entityId = composioUserId(session.user.id);
       const accounts = await listConnectedAccounts(entityId);
       for (const acc of accounts) {
-        const status = acc.status || "";
-        const slug = (acc.toolkit?.slug || acc.appName || acc.appUniqueId || "").toLowerCase();
-        if (status.toUpperCase() === "ACTIVE" && slug) {
+        const status = (acc.status || "").toUpperCase();
+        // v3 shape: acc.toolkit.slug or acc.auth_config.toolkit_slug
+        const slug = (
+          acc.toolkit?.slug ||
+          acc.auth_config?.toolkit_slug ||
+          acc.appName ||
+          ""
+        ).toLowerCase();
+        if (status === "ACTIVE" && slug) {
           connectedSlugs.add(slug);
         }
       }
@@ -37,13 +48,18 @@ export async function GET(req: NextRequest) {
       slug: (app.slug || app.key || app.name || "").toLowerCase(),
       description: app.description || "",
       logo: app.logo || app.meta?.logo || null,
-      isConnected: connectedSlugs.has((app.slug || app.key || app.name || "").toLowerCase()),
+      isConnected: connectedSlugs.has(
+        (app.slug || app.key || app.name || "").toLowerCase()
+      ),
       categories: app.categories || [],
     }));
 
     return NextResponse.json({ toolkits: mapped, total: mapped.length });
   } catch (error: any) {
     console.error("[composio/toolkits]", error?.message || error);
-    return NextResponse.json({ error: "Failed to fetch toolkits", detail: error?.message }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to fetch toolkits", detail: error?.message },
+      { status: 500 }
+    );
   }
 }
