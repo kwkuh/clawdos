@@ -3,7 +3,8 @@ import { getOpenClawClient } from "@/lib/openclaw/client";
 import fs from "fs";
 import path from "path";
 
-const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "jarvis-settings.json");
+const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
+const SETTINGS_PATH = path.join(OPENCLAW_DIR, "jarvis-settings.json");
 const GATEWAY_URL = process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
 const SESSION_KEY = "agent:admin:master-claw:main";
 
@@ -14,6 +15,25 @@ function getSettings() {
 function getMasterClawConfig() {
   const s = getSettings();
   return s?.masterClaw || {};
+}
+
+// Load Master Claw SOUL.md — the master system prompt with full platform context
+function getMasterClawSoul(): string {
+  const soulPath = path.join(OPENCLAW_DIR, "workspace", "SOUL.md");
+  try {
+    if (fs.existsSync(soulPath)) {
+      return fs.readFileSync(soulPath, "utf8");
+    }
+  } catch {}
+  // Fallback if SOUL.md is missing
+  return [
+    "# Master Claw — Jarvis.md Admin Agent",
+    "",
+    "You are **Master Claw**, the supreme admin agent for Jarvis.md.",
+    "You have full context about the platform: architecture, users, billing, containers, deployments.",
+    "You speak to the platform owner/admin. Be direct, technical, and helpful.",
+    "If you lack specific real-time data, say so and suggest checking the admin dashboard.",
+  ].join("\n");
 }
 
 async function sendTg(chatId: number, text: string, token: string) {
@@ -51,13 +71,13 @@ export async function POST(req: NextRequest) {
     // ADMIN-ONLY: only respond to the configured admin chatId
     const adminChatId = config.adminChatId || "";
     if (String(chatId) !== String(adminChatId)) {
-      await sendTg(chatId, "⛔ Access denied. This bot is private.", botToken);
+      await sendTg(chatId, "Access denied. This bot is private.", botToken);
       return NextResponse.json({ ok: true });
     }
 
     // Handle commands
     if (text === "/start") {
-      await sendTg(chatId, "🦞 *Master Claw Online*\n\nI'm your dedicated admin agent for Jarvis.md. I have full platform context — server, containers, users, billing, everything.\n\nJust message me anything.", botToken);
+      await sendTg(chatId, "Master Claw Online\n\nI'm your dedicated admin agent for Jarvis.md. I have full platform context — server, containers, users, billing, everything.\n\nJust message me anything.", botToken);
       return NextResponse.json({ ok: true });
     }
 
@@ -70,38 +90,40 @@ export async function POST(req: NextRequest) {
         const running = containers.filter((c: any) => c.state === "running").length;
         const total = containers.length;
         const sys = metrics.system || {};
-        let status = `📊 *System Status*\n\n`;
+        let status = `System Status\n\n`;
         status += `Containers: ${running}/${total} running\n`;
         status += `Memory: ${sys.memUsed} / ${sys.memTotal}\n`;
         status += `Disk: ${sys.diskUsed} / ${sys.diskTotal} (${sys.diskPct})\n`;
         status += `CPU Load: ${(sys.cpuLoad || []).map((l: number) => l.toFixed(2)).join(", ")}\n`;
         status += `Uptime: ${sys.uptime}\n\n`;
         containers.forEach((c: any) => {
-          const icon = c.state === "running" ? "🟢" : "🔴";
+          const icon = c.state === "running" ? "[OK]" : "[DOWN]";
           status += `${icon} ${c.name}: ${c.cpu} CPU, ${c.mem}\n`;
         });
         await sendTg(chatId, status, botToken);
       } catch (e: any) {
-        await sendTg(chatId, `❌ Failed to fetch metrics: ${e.message}`, botToken);
+        await sendTg(chatId, `Failed to fetch metrics: ${e.message}`, botToken);
       }
       return NextResponse.json({ ok: true });
     }
 
     if (text === "/help") {
-      await sendTg(chatId, "*Master Claw Commands*\n\n/start — Welcome\n/status — Server & container status\n/help — This message\n\nOr just send any message to chat with the AI.", botToken);
+      await sendTg(chatId, "Master Claw Commands\n\n/start — Welcome\n/status — Server & container status\n/help — This message\n\nOr just send any message to chat with the AI.", botToken);
       return NextResponse.json({ ok: true });
     }
 
-    // Route to OpenClaw with Master Claw session
+    // Route to OpenClaw with Master Claw session + SOUL.md system prompt
     await sendTyping(chatId, botToken);
 
     try {
       const client = getOpenClawClient();
+      const systemPrompt = getMasterClawSoul();
       let reply = "";
 
       await client.sendMessage({
         sessionKey: SESSION_KEY,
         message: text,
+        systemPrompt,  // <-- THIS WAS MISSING — injects full platform context every call
         idempotencyKey: `mc-${chatId}-${Date.now()}`,
         onChunk: (c: string) => { reply += c; },
       });
@@ -109,7 +131,7 @@ export async function POST(req: NextRequest) {
       await sendTg(chatId, reply || "...", botToken);
     } catch (e: any) {
       console.error("[MasterClaw Telegram]", e);
-      await sendTg(chatId, `❌ Error: ${e.message}`, botToken);
+      await sendTg(chatId, `Error: ${e.message}`, botToken);
     }
 
     return NextResponse.json({ ok: true });
