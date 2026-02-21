@@ -10,7 +10,7 @@ import fs from "fs";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/root/.openclaw";
+const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
 
 // ── Limits ──────────────────────────────────────────────────────
 const MAX_MESSAGE_LENGTH = 32_000; // ~8k tokens, generous but bounded

@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import fs from "fs";
 import path from "path";
 
-const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/root/.openclaw";
+const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
 
 // Build a rich SOUL.md from user persona choices
 function buildSoulMd(agentName: string, personality: string, useCase: string, userName: string): string {

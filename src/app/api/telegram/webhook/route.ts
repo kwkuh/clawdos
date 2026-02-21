@@ -6,7 +6,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import fs from "fs";
 import path from "path";
 
-const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/root/.openclaw", "jarvis-settings.json");
+const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "jarvis-settings.json");
 const MAX_TG_MSG_LENGTH = 4000;
 
 function getSettings() { try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch { return {}; } }
@@ -32,7 +32,7 @@ async function sendTyping(chatId: number, token: string) {
 
 function getUserSystemPrompt(userId: string): string | null {
   try {
-    const soulPath = path.join(process.env.OPENCLAW_DIR || "/root/.openclaw", "workspace", "users", userId, "SOUL.md");
+    const soulPath = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "workspace", "users", userId, "SOUL.md");
     if (fs.existsSync(soulPath)) return fs.readFileSync(soulPath, "utf8");
   } catch {}
   return null;

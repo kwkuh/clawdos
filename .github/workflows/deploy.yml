@@ -37,6 +37,7 @@ jobs:
             grep -q 'COMPOSIO_API_KEY' .env || echo 'COMPOSIO_API_KEY=${{ secrets.COMPOSIO_API_KEY }}' >> .env
             grep -q 'POLAR_WEBHOOK_SECRET' .env || echo 'POLAR_WEBHOOK_SECRET=${{ secrets.POLAR_WEBHOOK_SECRET }}' >> .env
             grep -q 'POLAR_ACCESS_TOKEN' .env || echo 'POLAR_ACCESS_TOKEN=${{ secrets.POLAR_ACCESS_TOKEN }}' >> .env
+            grep -q 'OPENCLAW_DIR' .env || echo 'OPENCLAW_DIR=/var/openclaw' >> .env
 
             # Install + configure fail2ban if not present
             if ! command -v fail2ban-client &>/dev/null; then
@@ -46,6 +47,14 @@ jobs:
               systemctl start fail2ban
               echo "Fail2ban installed and configured"
             fi
+
+            # Fix OpenClaw workspace permissions for app container (runs as UID 1001)
+            mkdir -p /root/.openclaw/workspace/users
+            chown -R 1001:1001 /root/.openclaw/workspace/users
+            chmod -R 755 /root/.openclaw/workspace/users
+            # Settings file also needs to be writable by app
+            touch /root/.openclaw/jarvis-settings.json
+            chown 1001:1001 /root/.openclaw/jarvis-settings.json
 
             # Backup DB before deploy
             mkdir -p /root/backups
