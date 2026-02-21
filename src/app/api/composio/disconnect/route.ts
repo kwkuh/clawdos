@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { deleteConnection } from "@/lib/composio";
+import { deleteConnection, listConnectedAccounts, composioUserId } from "@/lib/composio";
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,13 +10,30 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { connectionId } = await req.json();
-    if (!connectionId) {
-      return NextResponse.json({ error: "connectionId is required" }, { status: 400 });
+    const { connectionId, toolkit } = await req.json();
+
+    // If connectionId provided directly, use it
+    if (connectionId) {
+      await deleteConnection(connectionId);
+      return NextResponse.json({ success: true });
     }
 
-    await deleteConnection(connectionId);
-    return NextResponse.json({ success: true });
+    // If toolkit slug provided, look up the connection first
+    if (toolkit) {
+      const entityId = composioUserId(session.user.id);
+      const accounts = await listConnectedAccounts(entityId);
+      const match = accounts.find((acc: any) => {
+        const slug = (acc.toolkit?.slug || acc.appName || acc.appUniqueId || "").toLowerCase();
+        return slug === toolkit.toLowerCase() && (acc.status || "").toUpperCase() === "ACTIVE";
+      });
+      if (match) {
+        await deleteConnection(match.id || match.nano_id);
+        return NextResponse.json({ success: true });
+      }
+      return NextResponse.json({ error: "Connection not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ error: "connectionId or toolkit is required" }, { status: 400 });
   } catch (error: any) {
     console.error("[composio/disconnect]", error?.message);
     return NextResponse.json({ error: "Failed to disconnect", detail: error?.message }, { status: 500 });

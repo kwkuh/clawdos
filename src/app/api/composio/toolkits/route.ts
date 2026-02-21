@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { listApps, listConnectedAccounts, composioUserId } from "@/lib/composio";
+import { listToolkits, listConnectedAccounts, composioUserId } from "@/lib/composio";
 
 export async function GET(req: NextRequest) {
   try {
@@ -14,9 +14,9 @@ export async function GET(req: NextRequest) {
 
     let apps: any[] = [];
     try {
-      apps = await listApps(search);
+      apps = await listToolkits(search);
     } catch (e: any) {
-      console.error("[composio/toolkits] listApps failed:", e.message);
+      console.error("[composio/toolkits] listToolkits failed:", e.message);
     }
 
     let connectedSlugs = new Set<string>();
@@ -24,18 +24,20 @@ export async function GET(req: NextRequest) {
       const entityId = composioUserId(session.user.id);
       const accounts = await listConnectedAccounts(entityId);
       for (const acc of accounts) {
-        if (acc.status === "ACTIVE" && (acc.appName || acc.appUniqueId)) {
-          connectedSlugs.add((acc.appName || acc.appUniqueId).toLowerCase());
+        const status = acc.status || "";
+        const slug = (acc.toolkit?.slug || acc.appName || acc.appUniqueId || "").toLowerCase();
+        if (status.toUpperCase() === "ACTIVE" && slug) {
+          connectedSlugs.add(slug);
         }
       }
     } catch {}
 
     const mapped = apps.map((app: any) => ({
-      name: app.name || app.key || "",
-      slug: (app.key || app.name || "").toLowerCase(),
+      name: app.name || app.slug || "",
+      slug: (app.slug || app.key || app.name || "").toLowerCase(),
       description: app.description || "",
-      logo: app.logo || app.logoUrl || null,
-      isConnected: connectedSlugs.has((app.key || app.name || "").toLowerCase()),
+      logo: app.logo || app.meta?.logo || null,
+      isConnected: connectedSlugs.has((app.slug || app.key || app.name || "").toLowerCase()),
       categories: app.categories || [],
     }));
 
