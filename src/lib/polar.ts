@@ -1,9 +1,8 @@
 // src/lib/polar.ts
-// Polar.sh REST API wrapper \u2014 no SDK, direct REST calls
+// Polar.sh REST API wrapper — no SDK, direct REST calls
 
 const POLAR_API = "https://api.polar.sh";
 const ACCESS_TOKEN = process.env.POLAR_ACCESS_TOKEN || "";
-const ORGANIZATION_ID = process.env.POLAR_ORGANIZATION_ID || "";
 
 export const PLAN_CREDIT_MAP: Record<string, { credits: number; bonus: number; seats: number }> = {
   claw:      { credits: 19.00, bonus: 0,    seats: 1 },
@@ -28,7 +27,7 @@ async function polarFetch(path: string, opts: RequestInit = {}) {
   });
   if (!res.ok) {
     const err = await res.text().catch(() => res.statusText);
-    throw new Error(`Polar API ${path} \u2192 ${res.status}: ${err}`);
+    throw new Error(`Polar API ${path} → ${res.status}: ${err}`);
   }
   return res.json();
 }
@@ -55,13 +54,15 @@ export async function getCustomerPortal(customerId: string) {
 }
 
 export async function getOrCreateCustomer(email: string, name?: string) {
+  // Note: organization_id must NOT be sent when using an org-scoped token
+  // — Polar infers it from the token automatically
   try {
-    const res = await polarFetch(`/v1/customers/?email=${encodeURIComponent(email)}&organization_id=${ORGANIZATION_ID}`);
+    const res = await polarFetch(`/v1/customers/?email=${encodeURIComponent(email)}`);
     if (res.items?.length > 0) return res.items[0];
   } catch {}
   return polarFetch("/v1/customers/", {
     method: "POST",
-    body: JSON.stringify({ email, name: name || email.split("@")[0], organization_id: ORGANIZATION_ID }),
+    body: JSON.stringify({ email, name: name || email.split("@")[0] }),
   });
 }
 
