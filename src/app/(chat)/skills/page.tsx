@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 const CATEGORY_COLORS: Record<string, string> = {
   Research: "#0EA5E9", Developer: "#8B5CF6", Productivity: "#10B981",
   "AI Tools": "#F59E0B", Intelligence: "#EC4899", Automation: "#EF4444",
-  Channels: "#6366F1",
+  Channels: "#6366F1", Development: "#F97316",
 };
 
 const TIER_ORDER: Record<string, number> = { all: 0, claw: 1, claw_pro: 2 };
@@ -177,7 +177,12 @@ export default function SkillsPage() {
                         {skill.icon}
                       </div>
                       <div>
-                        <p className="text-body-sm font-semibold text-jarvis-text-primary">{skill.name}</p>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <p className="text-body-sm font-semibold text-jarvis-text-primary">{skill.name}</p>
+                          {skill.superpowers && (
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "rgba(249,115,22,0.15)", color: "#F97316", border: "1px solid rgba(249,115,22,0.25)" }}>SUPERPOWERS</span>
+                          )}
+                        </div>
                         <span className="text-xs" style={{ color: catColor }}>{skill.category}</span>
                       </div>
                     </div>
