@@ -1,4 +1,4 @@
-import { Queue, QueueOptions } from "bullmq";
+import { Queue } from "bullmq";
 import IORedis from "ioredis";
 
 export const QUEUE_NAME = "scheduled-tasks";
@@ -17,7 +17,7 @@ let _queue: Queue | null = null;
 export function getQueue(): Queue {
   if (!_queue) {
     _queue = new Queue(QUEUE_NAME, {
-      connection: createRedisConnection(),
+      connection: createRedisConnection() as any,
       defaultJobOptions: {
         attempts: 3,
         backoff: { type: "exponential", delay: 5000 },
