@@ -1,4 +1,4 @@
-name: Fix 502 – Diagnose & Restart
+name: Fix – Wire Polar Price IDs
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ jobs:
   fix:
     runs-on: ubuntu-latest
     steps:
-      - name: SSH – Diagnose & Fix
+      - name: SSH – Fetch Polar Prices & Wire to .env
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -17,60 +17,82 @@ jobs:
             set -e
             cd /root/jarvis-md
 
-            echo "=============================="
-            echo "=== CONTAINER STATUS ==="
-            echo "=============================="
-            docker compose ps
-
-            echo ""
-            echo "=============================="
-            echo "=== APP LOGS (last 60 lines) ==="
-            echo "=============================="
-            docker compose logs app --tail=60 || true
-
-            echo ""
-            echo "=============================="
-            echo "=== WORKER LOGS (last 20 lines) ==="
-            echo "=============================="
-            docker compose logs worker --tail=20 || true
-
-            echo ""
-            echo "=============================="
-            echo "=== NGINX STATUS ==="
-            echo "=============================="
-            systemctl status nginx --no-pager -l | tail -20 || true
-
-            echo ""
-            echo "=============================="
-            echo "=== FIXING ==="
-            echo "=============================="
-
-            # If app is not running, restart it (no rebuild — quick fix first)
-            if docker compose ps app | grep -qE "Exit|exited|restarting|Restarting"; then
-              echo "App is down — restarting..."
-              docker compose up -d app
-              sleep 20
+            # Read POLAR_ACCESS_TOKEN from .env
+            POLAR_TOKEN=$(grep ^POLAR_ACCESS_TOKEN .env | cut -d= -f2-)
+            if [ -z "$POLAR_TOKEN" ]; then
+              echo "ERROR: POLAR_ACCESS_TOKEN not found in .env"
+              exit 1
             fi
+            echo "Token found ✅"
 
-            # Health check
-            HTTP_CODE=$(curl -so /dev/null -w "%{http_code}" http://localhost:3000 || echo "000")
-            echo "App health check: HTTP $HTTP_CODE"
+            # Fetch all products from Polar
+            echo "Fetching products from Polar API..."
+            ALL_PRODUCTS=$(curl -sf \
+              -H "Authorization: Bearer $POLAR_TOKEN" \
+              -H "Accept: application/json" \
+              "https://api.polar.sh/v1/products?organization_id=55ab9ecb-900c-470b-a057-9d62fee148ec&limit=20")
 
-            if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "307" ] || [ "$HTTP_CODE" = "302" ]; then
-              echo "✅ App is UP — 502 should be resolved"
-            else
-              echo "⚠️ App still not responding (HTTP $HTTP_CODE)"
-              echo "Trying full rebuild..."
-              git fetch origin main
-              git reset --hard origin/main
-              mkdir -p worker/prisma
-              cp prisma/schema.prisma worker/prisma/schema.prisma
-              docker compose up -d --build app
-              sleep 30
-              HTTP_CODE2=$(curl -so /dev/null -w "%{http_code}" http://localhost:3000 || echo "000")
-              echo "After rebuild: HTTP $HTTP_CODE2"
-            fi
+            echo "All products:"
+            echo "$ALL_PRODUCTS" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+for p in data.get('items', []):
+    print(f\"  Product: {p['id']} | {p['name']}\")
+    for price in p.get('prices', []):
+        amt = price.get('price_amount', 0)
+        print(f\"    Price: {price['id']} | ${amt/100:.0f}/mo | type={price.get('type','?')}\")
+" 2>&1 || echo "$ALL_PRODUCTS"
+
+            # Extract price IDs
+            PRO_PRICE_ID=$(echo "$ALL_PRODUCTS" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+for p in data.get('items', []):
+    name = p.get('name','').lower()
+    if 'pro' in name:
+        for price in p.get('prices', []):
+            if price.get('type') in ('recurring', 'one_time'):
+                print(price['id']); break
+" 2>/dev/null)
+
+            TEAM_PRICE_ID=$(echo "$ALL_PRODUCTS" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+for p in data.get('items', []):
+    name = p.get('name','').lower()
+    if 'team' in name:
+        for price in p.get('prices', []):
+            if price.get('type') in ('recurring', 'one_time'):
+                print(price['id']); break
+" 2>/dev/null)
 
             echo ""
-            echo "=== FINAL CONTAINER STATUS ==="
-            docker compose ps
+            echo "=== EXTRACTED ==="
+            echo "POLAR_PRICE_ID_CLAW_PRO  = $PRO_PRICE_ID"
+            echo "POLAR_PRICE_ID_CLAW_TEAM = $TEAM_PRICE_ID"
+
+            # Upsert helper
+            upsert_env() {
+              local key="$1" val="$2"
+              if [ -z "$val" ]; then echo "WARN: $key empty, skipping"; return; fi
+              if grep -q "^${key}=" .env 2>/dev/null; then
+                sed -i "s|^${key}=.*|${key}=${val}|" .env
+                echo "Updated: $key"
+              else
+                echo "${key}=${val}" >> .env
+                echo "Added: $key"
+              fi
+            }
+
+            upsert_env POLAR_PRICE_ID_CLAW_PRO  "$PRO_PRICE_ID"
+            upsert_env POLAR_PRICE_ID_CLAW_TEAM "$TEAM_PRICE_ID"
+
+            echo ""
+            echo "=== CURRENT POLAR PRICE IDs IN .env ==="
+            grep POLAR_PRICE_ID .env || echo "(none found)"
+
+            # Restart worker to pick up new env
+            docker compose up -d worker
+            sleep 5
+            docker compose ps worker
+            echo "Worker restarted ✅"
