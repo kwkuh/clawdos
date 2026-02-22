@@ -1,0 +1,96 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { db } from "@/lib/db";
+
+// GET — return user's installed skills + plan
+export async function GET() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const user = await db.user.findUnique({
+    where: { email: session.user.email },
+    select: { plan: true, memories: true },
+  });
+
+  if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
+
+  // Store installed skills as memories with title "skill:installed"
+  const skillMemories = (user.memories || []).filter((m: any) => m.title?.startsWith("skill:"));
+  const installed: Record<string, boolean> = {};
+  skillMemories.forEach((m: any) => {
+    const skillId = m.title.replace("skill:", "");
+    installed[skillId] = m.content === "installed";
+  });
+
+  // Default: memory and web_search are installed by default for all
+  if (!("memory" in installed)) installed["memory"] = true;
+  if (!("web_search" in installed)) installed["web_search"] = true;
+
+  return NextResponse.json({ installed, plan: user.plan });
+}
+
+// POST — install or uninstall a skill
+export async function POST(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const body = await req.json();
+  const { skillId, action } = body;
+
+  if (!skillId || !["install", "uninstall"].includes(action)) {
+    return NextResponse.json({ error: "skillId and action (install|uninstall) required" }, { status: 400 });
+  }
+
+  const user = await db.user.findUnique({
+    where: { email: session.user.email },
+    select: { id: true, plan: true },
+  });
+
+  if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
+
+  // Check tier requirements
+  const TIER_ORDER: Record<string, number> = { all: 0, claw: 1, claw_pro: 2 };
+  const PLAN_TIER: Record<string, number> = { trial: 0, claw: 1, claw_pro: 2, claw_team: 2 };
+
+  // Fetch skill catalog from admin API inline
+  const SKILL_TIERS: Record<string, string> = {
+    web_search: "all", code_exec: "all", email_mgmt: "all", calendar: "all",
+    file_analysis: "all", image_gen: "claw", memory: "all", data_analysis: "claw",
+    notion: "claw", github: "claw", slack: "claw", google_sheets: "all",
+    browser_use: "claw_pro", telegram: "all", youtube: "claw",
+  };
+
+  const skillTier = SKILL_TIERS[skillId] || "all";
+  const userTierLevel = PLAN_TIER[user.plan] ?? 0;
+  const requiredLevel = TIER_ORDER[skillTier] ?? 0;
+
+  if (action === "install" && requiredLevel > userTierLevel) {
+    return NextResponse.json({ error: "Upgrade required to install this skill", tier: skillTier }, { status: 403 });
+  }
+
+  // Upsert skill memory record
+  const title = `skill:${skillId}`;
+  const existing = await (db as any).agentMemory.findFirst({
+    where: { userId: user.id, title },
+  });
+
+  if (existing) {
+    await (db as any).agentMemory.update({
+      where: { id: existing.id },
+      data: { content: action === "install" ? "installed" : "uninstalled", updatedAt: new Date() },
+    });
+  } else {
+    await (db as any).agentMemory.create({
+      data: {
+        userId: user.id,
+        title,
+        content: action === "install" ? "installed" : "uninstalled",
+        tags: ["skill"],
+        pinned: false,
+      },
+    });
+  }
+
+  return NextResponse.json({ success: true, action, skillId });
+}

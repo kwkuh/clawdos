@@ -1,4 +1,5 @@
 'use client';
+import { useSiteContent } from '@/hooks/use-site-content';
 
 import { motion, useInView } from 'framer-motion';
 import Link from 'next/link';
@@ -179,6 +180,7 @@ const faqs = [
 
 /* ═══════════════════════════════════════════════════════════════ */
 export default function LandingPage() {
+  const site = useSiteContent();
   const [mobileMenu, setMobileMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -203,7 +205,7 @@ export default function LandingPage() {
           </div>
           <div className="hidden md:flex items-center gap-3">
             <Link href="/login" className="text-[0.875rem] text-white/50 hover:text-white/80 transition-colors duration-500 px-4 py-2">Sign in</Link>
-            <Link href="/get-started" className="text-[0.875rem] font-medium text-white bg-jarvis-accent hover:bg-jarvis-accent-hover rounded-full px-5 py-2.5 transition-all duration-500">Get Started</Link>
+            <Link href="/get-started" className="text-[0.875rem] font-medium text-white bg-jarvis-accent hover:bg-jarvis-accent-hover rounded-full px-5 py-2.5 transition-all duration-500">{site.ctaText || 'Get Started'}</Link>
           </div>
           <button onClick={() => setMobileMenu(!mobileMenu)} className="md:hidden text-white/60 hover:text-white/90 transition-colors">
             {mobileMenu ? <X size={24} /> : <Menu size={24} />}
@@ -216,7 +218,7 @@ export default function LandingPage() {
             ))}
             <div className="flex gap-3 pt-4">
               <Link href="/login" className="text-white/50 border border-white/10 rounded-full px-5 py-2.5 text-sm">Sign in</Link>
-              <Link href="/get-started" className="text-white bg-jarvis-accent rounded-full px-5 py-2.5 text-sm font-medium">Get Started</Link>
+              <Link href="/get-started" className="text-white bg-jarvis-accent rounded-full px-5 py-2.5 text-sm font-medium">{site.ctaText || 'Get Started'}</Link>
             </div>
           </div>
         )}
@@ -233,18 +235,14 @@ export default function LandingPage() {
           <span className="text-[0.8125rem] text-white/50">Powered by OpenClaw</span>
         </motion.div>
         <motion.h1 {...fadeUp(0.1)} className="font-serif text-hero-mobile lg:text-hero max-w-[900px] text-white/95 tracking-tight">
-          Run OpenClaw Bot{' '}
-          <br className="hidden sm:block" />
-          in <em className="text-jarvis-accent">One Click.</em>
+          {site.heroTitle || 'Run OpenClaw Bot in One Click.'}
         </motion.h1>
         <motion.p {...fadeUp(0.2)} className="mt-6 sm:mt-8 text-body-lg sm:text-body-xl text-white/45 max-w-[600px] leading-relaxed">
-          Full OpenClaw power — delivered through a beautiful native interface.
-          <br className="hidden sm:block" />
-          Same capabilities as classic Clawdbot. No terminal. No config files. Just start.
+          {site.heroSubtitle || 'Full OpenClaw power — delivered through a beautiful native interface. No terminal. No config files. Just start.'}
         </motion.p>
         <motion.div {...fadeUp(0.3)} className="flex flex-col sm:flex-row gap-3 mt-10">
           <Link href="/get-started" className="inline-flex items-center gap-2 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-medium rounded-full px-8 py-4 text-lg transition-all duration-500 hover:translate-y-[-2px]">
-            Get Started — 50 Free Messages <ArrowRight size={18} />
+            {site.ctaText || 'Get Started'} <ArrowRight size={18} />
           </Link>
           <a href="#how-it-works" className="inline-flex items-center gap-2 border border-white/10 hover:border-white/20 text-white/60 hover:text-white/80 rounded-full px-8 py-4 text-lg transition-all duration-500">
             See How It Works

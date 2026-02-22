@@ -7,7 +7,8 @@ import {
   ArrowLeft, MessageSquare, CreditCard, Bot, Server, Activity,
   Bell, Database, Globe, Palette, Zap,
   Send, ChevronDown, ChevronRight, HardDrive, Terminal, TrendingUp, DollarSign, UserCog,
-  Webhook, Radio, Cable, Code, Wand2, Shield, Lock
+  Webhook, Radio, Cable, Code, Wand2, Shield, Lock,
+  Megaphone, Mail, ListOrdered, Search, Download
 } from "lucide-react";
 import { LobsterIcon } from "@/components/icons/lobster-icons";
 
@@ -52,6 +53,14 @@ const navSections: NavSection[] = [
     ],
   },
   {
+    title: "CRM & Growth",
+    items: [
+      { href: "/admin/emails", label: "Email Broadcast", icon: Mail },
+      { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
+      { href: "/admin/waitlist", label: "Waitlist", icon: ListOrdered },
+    ],
+  },
+  {
     title: "Channels",
     items: [
       { href: "/admin/channels/web", label: "Web Chat", icon: Globe },
@@ -62,135 +71,109 @@ const navSections: NavSection[] = [
   {
     title: "Infrastructure",
     items: [
-      { href: "/admin/system", label: "System Health", icon: Cpu },
-      { href: "/admin/containers", label: "Containers", icon: Server },
+      { href: "/admin/system", label: "System Health", icon: Server },
+      { href: "/admin/containers", label: "Containers", icon: HardDrive },
       { href: "/admin/database", label: "Database", icon: Database },
       { href: "/admin/logs", label: "System Logs", icon: Terminal },
       { href: "/admin/backups", label: "Backups", icon: HardDrive },
     ],
   },
   {
-    title: "Settings",
+    title: "Platform",
     items: [
-      { href: "/admin/settings", label: "Platform", icon: Settings },
+      { href: "/admin/settings", label: "General", icon: Settings },
+      { href: "/admin/seo", label: "SEO & Branding", icon: Search },
+      { href: "/admin/appearance", label: "Appearance", icon: Palette },
       { href: "/admin/security", label: "Security", icon: Lock },
-      { href: "/admin/appearance", label: "Branding", icon: Palette },
       { href: "/admin/integrations", label: "Integrations", icon: Zap },
-    ],
-  },
-  {
-    title: "Team",
-    items: [
-      { href: "/admin/admins", label: "Admin Management", icon: UserCog, badge: "Super", badgeType: "red" },
+      { href: "/admin/export", label: "Export / Import", icon: Download },
+      { href: "/admin/admins", label: "Admin Access", icon: UserCog },
     ],
   },
 ];
 
-const badgeStyles: Record<string, string> = {
-  green: "admin-badge-green",
-  red: "admin-badge-red",
-  amber: "admin-badge-amber",
-  blue: "admin-badge-blue",
-  gray: "admin-badge-gray",
-};
-
-export default function AdminSidebar({ adminRole }: { adminRole?: string }) {
+export function AdminSidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-  const [stats, setStats] = useState({ users: 0, agents: 0, today: 0 });
 
-  useEffect(() => {
-    fetch("/api/admin/stats").then(r => r.ok ? r.json() : null).then(d => {
-      if (d) setStats({ users: d.totalUsers || 0, agents: d.totalUsers || 0, today: d.todayMessages || 0 });
-    }).catch(() => {});
-  }, []);
+  const toggleSection = (title: string) => {
+    setCollapsed(prev => ({ ...prev, [title]: !prev[title] }));
+  };
 
-  const toggle = (t: string) => setCollapsed(p => ({ ...p, [t]: !p[t] }));
+  const isActive = (href: string) => href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
 
   return (
-    <aside className="admin-sidebar w-[260px] flex-shrink-0 flex flex-col h-full overflow-hidden">
-      {/* Header — LobsterIcon brand mark (same as landing page nav) */}
-      <div className="px-5 pt-5 pb-3">
-        <div className="flex items-center gap-2.5">
-          <LobsterIcon size={26} className="flex-shrink-0" style={{ color: "var(--admin-accent)" }} />
-          <div>
-            <h1 className="text-[15px] font-bold tracking-tight" style={{ color: "var(--admin-text)" }}>Jarvis.md</h1>
-            <p className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}>Admin Console</p>
-          </div>
+    <aside className="w-[220px] flex-shrink-0 flex flex-col h-full border-r overflow-hidden"
+      style={{ background: "var(--admin-sidebar-bg)", borderColor: "var(--admin-border)" }}>
+      {/* Logo */}
+      <div className="flex items-center gap-2.5 px-4 py-4 flex-shrink-0" style={{ borderBottom: "1px solid var(--admin-border)" }}>
+        <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "var(--admin-accent)" }}>
+          <LobsterIcon size={14} color="white" />
+        </div>
+        <div>
+          <p className="text-xs font-bold tracking-wide" style={{ color: "var(--admin-text)" }}>JARVIS.MD</p>
+          <p className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>Admin</p>
         </div>
       </div>
 
-      {/* Quick stats */}
-      <div className="mx-4 mb-3 px-3 py-2 rounded-xl flex items-center justify-between" style={{ background: "var(--admin-bg-secondary)" }}>
-        <div className="text-center flex-1">
-          <div className="text-[15px] font-bold" style={{ color: "var(--admin-text)" }}>{stats.users}</div>
-          <div className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>Users</div>
-        </div>
-        <div className="w-px h-6" style={{ background: "var(--admin-border)" }} />
-        <div className="text-center flex-1">
-          <div className="text-[15px] font-bold" style={{ color: "var(--admin-text)" }}>{stats.agents}</div>
-          <div className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>Agents</div>
-        </div>
-        <div className="w-px h-6" style={{ background: "var(--admin-border)" }} />
-        <div className="text-center flex-1">
-          <div className="text-[15px] font-bold" style={{ color: "var(--admin-text)" }}>{stats.today}</div>
-          <div className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>Today</div>
-        </div>
-      </div>
+      {/* Nav */}
+      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
+        {navSections.map((section) => {
+          const isOpen = !collapsed[section.title];
+          const hasActive = section.items.some(i => isActive(i.href));
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 pb-4">
-        {navSections.filter(s => s.title !== "Team" || adminRole === "super_admin").map(section => {
-          const isCollapsed = collapsed[section.title];
           return (
             <div key={section.title} className="mb-1">
-              <button
-                onClick={() => toggle(section.title)}
-                className="admin-sidebar-section w-full flex items-center justify-between hover:opacity-70 transition-opacity"
-              >
-                <span>{section.title}</span>
-                {isCollapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              <button onClick={() => toggleSection(section.title)}
+                className="w-full flex items-center justify-between px-2 py-1.5 rounded-md mb-0.5 group"
+                style={{ color: "var(--admin-text-muted)" }}>
+                <span className="text-[10px] font-semibold uppercase tracking-widest">{section.title}</span>
+                {isOpen ? <ChevronDown className="w-3 h-3 opacity-50" /> : <ChevronRight className="w-3 h-3 opacity-50" />}
               </button>
-              {!isCollapsed && (
-                <div className="space-y-0.5 mt-0.5">
-                  {section.items.map(item => {
-                    const active = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href));
-                    const Icon = item.icon;
-                    return (
-                      <Link key={item.href} href={item.href}>
-                        <div className={`admin-sidebar-item ${active ? "active" : ""}`}>
-                          <Icon className="w-4 h-4 flex-shrink-0" />
-                          <span className="flex-1 truncate">{item.label}</span>
-                          {item.badge && (
-                            <span className={`admin-badge ${badgeStyles[item.badgeType || "gray"]}`}>
-                              {item.badgeType === "green" && <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />}
-                              {item.badge}
-                            </span>
-                          )}
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
+
+              {isOpen && section.items.map((item) => {
+                const active = isActive(item.href);
+                return (
+                  <Link key={item.href} href={item.href}
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all group mb-0.5"
+                    style={{
+                      background: active ? "var(--admin-accent)" : "transparent",
+                      color: active ? "white" : "var(--admin-text-secondary)",
+                    }}
+                    onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.background = "var(--admin-hover)"; }}
+                    onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.background = "transparent"; }}>
+                    <item.icon className="w-3.5 h-3.5 flex-shrink-0" />
+                    <span className="flex-1 truncate">{item.label}</span>
+                    {item.badge && (
+                      <span className="text-[9px] font-bold px-1 py-0.5 rounded"
+                        style={{
+                          background: item.badgeType === "red" ? "#E23D2820" : item.badgeType === "green" ? "#10B98120" : item.badgeType === "amber" ? "#F59E0B20" : "#6B728020",
+                          color: item.badgeType === "red" ? "#E23D28" : item.badgeType === "green" ? "#10B981" : item.badgeType === "amber" ? "#F59E0B" : "#6B7280",
+                        }}>
+                        {item.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
             </div>
           );
         })}
       </nav>
 
-      {/* Footer */}
-      <div className="px-4 py-3" style={{ borderTop: "1px solid var(--admin-border)" }}>
-        <Link href="/chat">
-          <div className="admin-sidebar-item">
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Chat</span>
-          </div>
+      {/* Back to app */}
+      <div className="px-2 pb-3 flex-shrink-0" style={{ borderTop: "1px solid var(--admin-border)" }}>
+        <Link href="/chat"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs mt-3 transition-all"
+          style={{ color: "var(--admin-text-muted)" }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "var(--admin-hover)"; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}>
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to Jarvis
         </Link>
-        <div className="flex items-center gap-2 px-3 mt-2">
-          <div className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--admin-green)" }} />
-          <span className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}>All systems operational</span>
-        </div>
       </div>
     </aside>
   );
 }
+
+// Backward compat default export
+export default AdminSidebar;
