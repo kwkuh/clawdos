@@ -1,35 +1,28 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, FormEvent, Suspense } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Shell, ArrowRight, Loader2 } from "lucide-react";
 
-export default function LoginPage() {
-  const [isLogin, setIsLogin] = useState(true);
+function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnTo = searchParams.get("returnTo") || "/chat";
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
     try {
-      if (isLogin) {
-        const res = await signIn("credentials", { redirect: false, email, password, action: "login" });
-        if (res?.error) setError("Invalid credentials");
-        else router.push("/chat");
-      } else {
-        const res = await signIn("credentials", { redirect: false, email, password, name, action: "register" });
-        if (res?.error) setError(res.error === "CredentialsSignin" ? "Email already exists" : res.error);
-        // After registration → go to /get-started for plan selection + checkout
-        else router.push("/get-started");
-      }
+      const res = await signIn("credentials", { redirect: false, email, password, action: "login" });
+      if (res?.error) setError("Invalid email or password");
+      else router.push(returnTo);
     } catch { setError("Something went wrong"); }
     finally { setLoading(false); }
   };
@@ -48,44 +41,42 @@ export default function LoginPage() {
         </Link>
 
         <div className="text-center mb-8">
-          <h1 className="text-display-sm text-gradient-subtle mb-2">
-            {isLogin ? "Welcome back" : "Create account"}
-          </h1>
-          <p className="text-body-sm text-jarvis-text-secondary">
-            {isLogin ? "Sign in to your AI agent" : "Choose your plan after signing up"}
-          </p>
+          <h1 className="text-display-sm text-gradient-subtle mb-2">Welcome back</h1>
+          <p className="text-body-sm text-jarvis-text-secondary">Sign in to your AI agent</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {!isLogin && (
-            <div>
-              <label className="text-micro text-jarvis-text-muted block mb-1.5">Name</label>
-              <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Your name" className="input-glass" required />
-            </div>
-          )}
           <div>
             <label className="text-micro text-jarvis-text-muted block mb-1.5">Email</label>
-            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" className="input-glass" required />
+            <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" className="input-glass" required autoFocus />
           </div>
           <div>
             <label className="text-micro text-jarvis-text-muted block mb-1.5">Password</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" className="input-glass" required minLength={8} />
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022" className="input-glass" required />
           </div>
 
           {error && <p className="text-micro text-red-400 bg-red-500/10 border border-red-500/15 rounded-xl px-4 py-2.5">{error}</p>}
 
           <button type="submit" disabled={loading} className="btn-primary w-full flex items-center justify-center gap-2 py-3 mt-2">
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>{isLogin ? "Sign In" : "Continue"} <ArrowRight className="w-4 h-4" /></>}
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>Sign In <ArrowRight className="w-4 h-4" /></>}
           </button>
         </form>
 
         <p className="text-center text-body-sm text-jarvis-text-muted mt-6">
-          {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
-          <button onClick={() => { setIsLogin(!isLogin); setError(""); }} className="text-jarvis-accent hover:text-jarvis-accent-hover transition-colors font-medium">
-            {isLogin ? "Sign up" : "Sign in"}
-          </button>
+          Don&apos;t have an account?{" "}
+          <Link href="/get-started" className="text-jarvis-accent hover:text-jarvis-accent-hover transition-colors font-medium">
+            Get started &rarr;
+          </Link>
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
   );
 }
