@@ -89,7 +89,7 @@ async function processTopup(user: any) {
     return;
   }
 
-  const data = await res.json();
+  const data: any = await res.json();
   console.log(`[auto-topup] ✅ Checkout created for ${user.email}, plan: ${plan}, url: ${data.url}`);
 
   // Log intent in CreditTransaction (actual credit add happens via webhook)
