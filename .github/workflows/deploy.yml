@@ -55,6 +55,50 @@ jobs:
             upsert_env POLAR_PRICE_ID_CLAW '${{ secrets.POLAR_PRICE_ID_CLAW }}'
             upsert_env POLAR_PRICE_ID_PRO '${{ secrets.POLAR_PRICE_ID_PRO }}'
             upsert_env POLAR_PRICE_ID_TEAM '${{ secrets.POLAR_PRICE_ID_TEAM }}'
+            # Auto-fetch Polar price IDs if missing
+            POLAR_TOKEN_VAL=$(grep ^POLAR_ACCESS_TOKEN .env | cut -d= -f2-)
+            if [ -n "$POLAR_TOKEN_VAL" ]; then
+              echo "Fetching Polar price IDs..."
+              ALL_PRODUCTS=$(curl -sf \
+                -H "Authorization: Bearer $POLAR_TOKEN_VAL" \
+                -H "Accept: application/json" \
+                "https://api.polar.sh/v1/products?organization_id=55ab9ecb-900c-470b-a057-9d62fee148ec&limit=20" 2>/dev/null || echo "{}")
+              PRO_PRICE=$(echo "$ALL_PRODUCTS" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+for p in data.get('items', []):
+    if 'pro' in p.get('name','').lower():
+        for pr in p.get('prices', []):
+            if pr.get('type') in ('recurring','one_time'):
+                print(pr['id']); break
+" 2>/dev/null)
+              TEAM_PRICE=$(echo "$ALL_PRODUCTS" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+for p in data.get('items', []):
+    if 'team' in p.get('name','').lower():
+        for pr in p.get('prices', []):
+            if pr.get('type') in ('recurring','one_time'):
+                print(pr['id']); break
+" 2>/dev/null)
+              CLAW_PRICE=$(echo "$ALL_PRODUCTS" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+for p in data.get('items', []):
+    n = p.get('name','').lower()
+    if 'claw' in n and 'pro' not in n and 'team' not in n:
+        for pr in p.get('prices', []):
+            if pr.get('type') in ('recurring','one_time'):
+                print(pr['id']); break
+" 2>/dev/null)
+              [ -n "$PRO_PRICE" ]  && upsert_env POLAR_PRICE_ID_CLAW_PRO  "$PRO_PRICE"
+              [ -n "$PRO_PRICE" ]  && upsert_env POLAR_PRICE_ID_PRO        "$PRO_PRICE"
+              [ -n "$TEAM_PRICE" ] && upsert_env POLAR_PRICE_ID_CLAW_TEAM  "$TEAM_PRICE"
+              [ -n "$TEAM_PRICE" ] && upsert_env POLAR_PRICE_ID_TEAM       "$TEAM_PRICE"
+              [ -n "$CLAW_PRICE" ] && upsert_env POLAR_PRICE_ID_CLAW       "$CLAW_PRICE"
+              echo "Polar price IDs: PRO=$PRO_PRICE TEAM=$TEAM_PRICE CLAW=$CLAW_PRICE"
+            fi
+
             upsert_env OPENCLAW_DIR '/var/openclaw'
             # OpenClaw gateway: socat bridge port from app container
             upsert_env OPENCLAW_GATEWAY_URL 'ws://host.docker.internal:18790'
