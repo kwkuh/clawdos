@@ -36,7 +36,7 @@ const useCases = [
 const channels = [
   { id: "web", name: "Web Chat", desc: "Chat directly in your browser", icon: Globe, tag: "Default" },
   { id: "telegram-managed", name: "Telegram (Instant)", desc: "Use our shared bot \u2014 zero setup", icon: Send, tag: "Easy" },
-  { id: "telegram-own", name: "Telegram (Own Bot)", desc: "Create your own bot via @BotFather", icon: Bot, tag: "Advanced" },
+  { id: "telegram-own", name: "Telegram (Your Own Bot)", desc: "Your personal bot via @BotFather \u2014 full control", icon: Bot, tag: "Custom" },
 ];
 
 const aiModes = [
@@ -322,7 +322,11 @@ export default function GetStartedPage() {
                 </div>
 
                 {channel === "telegram-own" && (
-                  <div className="mt-4">
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    className="mt-4"
+                  >
                     <label className="text-micro text-jarvis-text-muted block mb-1.5">Bot Token from @BotFather</label>
                     <input
                       type="password"
@@ -335,7 +339,7 @@ export default function GetStartedPage() {
                     <p className="text-xs text-jarvis-text-muted mt-1.5">
                       Open Telegram → <span className="text-jarvis-text-secondary">@BotFather</span> → /newbot → paste the token here.
                     </p>
-                  </div>
+                  </motion.div>
                 )}
               </div>
             )}
