@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS "AdminUser" (
 -- CreateIndex
 CREATE UNIQUE INDEX IF NOT EXISTS "AdminUser_userId_key" ON "AdminUser"("userId");
 
--- AddForeignKey (soft – no cascading delete so admin records outlive user deletion)
+-- AddForeignKey
 ALTER TABLE "AdminUser" ADD CONSTRAINT "AdminUser_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
