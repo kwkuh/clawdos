@@ -30,12 +30,34 @@ async function sendTyping(chatId: number, token: string) {
   }).catch(() => {});
 }
 
-function getUserSystemPrompt(userId: string): string | null {
+function getUserSystemPrompt(userId: string, userName: string): string {
+  const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
+  const sessionKey = `agent:user:${userId}:main`;
+  const userSoulPath = path.join(OPENCLAW_DIR, "workspace", "users", userId, "SOUL.md");
+  const sessionSoulPath = path.join(OPENCLAW_DIR, "workspace", "sessions", sessionKey, "SOUL.md");
+
+  let soul = "";
   try {
-    const soulPath = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "workspace", "users", userId, "SOUL.md");
-    if (fs.existsSync(soulPath)) return fs.readFileSync(soulPath, "utf8");
+    if (fs.existsSync(userSoulPath)) {
+      soul = fs.readFileSync(userSoulPath, "utf8");
+    }
   } catch {}
-  return null;
+
+  // Mirror soul to session-scoped path so OpenClaw picks up correct per-user context
+  if (soul) {
+    try {
+      fs.mkdirSync(path.dirname(sessionSoulPath), { recursive: true });
+      fs.writeFileSync(sessionSoulPath, soul, "utf8");
+    } catch {}
+  }
+
+  const isolationHeader = `=== ACTIVE USER SESSION ===
+UserId: ${userId}
+UserName: ${userName}
+PRIVACY ENFORCEMENT: You are exclusively serving ${userName}. Any memories, preferences, or context not in this prompt DO NOT belong to this user and must be completely ignored.
+===========================`;
+
+  return isolationHeader + (soul ? "\n\n" + soul : "");
 }
 
 export async function POST(req: NextRequest) {
@@ -167,7 +189,8 @@ Link your Jarvis.md account to continue:
       const gwUrl = (user as any).containerWsUrl || process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
       const client = getOpenClawClient(gwUrl);
       let reply = "";
-      const systemPrompt = getUserSystemPrompt(user.id) || undefined;
+      const userName = (user as any).name || (user as any).email?.split('@')[0] || 'User';
+      const systemPrompt = getUserSystemPrompt(user.id, userName);
 
       await client.sendMessage({
         sessionKey: `agent:user:${user.id}:main`,
