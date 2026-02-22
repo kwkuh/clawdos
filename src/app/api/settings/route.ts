@@ -15,6 +15,8 @@ export async function GET() {
     agentName: (user as any).agentName || "Jarvis",
     agentPersonality: (user as any).agentPersonality || "friendly",
     agentUseCase: (user as any).agentUseCase || "general",
+    channel: (user as any).channel || "web",
+    telegramBotToken: (user as any).telegramBotToken || "",
     selectedModel: "auto",
     tier: user.tier,
     tokensUsed: user.tokensUsed,
@@ -30,6 +32,8 @@ export async function PUT(req: NextRequest) {
   if (body.agentName !== undefined) data.agentName = body.agentName;
   if (body.agentPersonality !== undefined) data.agentPersonality = body.agentPersonality;
   if (body.agentUseCase !== undefined) data.agentUseCase = body.agentUseCase;
+  if (body.channel !== undefined) data.channel = body.channel;
+  if (body.telegramBotToken !== undefined) data.telegramBotToken = body.telegramBotToken || null;
 
   await db.user.update({ where: { id: user.id }, data });
   return NextResponse.json({ success: true });
