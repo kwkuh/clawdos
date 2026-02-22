@@ -57,6 +57,18 @@ jobs:
             upsert_env POLAR_PRICE_ID_TEAM '${{ secrets.POLAR_PRICE_ID_TEAM }}'
             upsert_env OPENCLAW_DIR '/var/openclaw'
 
+            # Fix OpenClaw workspace permissions (app runs as UID 1001)
+            # /var/openclaw is the live OPENCLAW_DIR
+            mkdir -p /var/openclaw/workspace/users
+            chown -R 1001:1001 /var/openclaw
+            chmod -R 755 /var/openclaw/workspace/users
+            # Also keep legacy /root/.openclaw in sync (openclaw.json bind-mount)
+            mkdir -p /root/.openclaw/workspace/users
+            chown -R 1001:1001 /root/.openclaw/workspace/users
+            chmod -R 755 /root/.openclaw/workspace/users
+            touch /root/.openclaw/jarvis-settings.json
+            chown 1001:1001 /root/.openclaw/jarvis-settings.json
+
             # Install + configure fail2ban if not present
             if ! command -v fail2ban-client &>/dev/null; then
               apt-get update -qq && apt-get install -y -qq fail2ban
@@ -65,14 +77,6 @@ jobs:
               systemctl start fail2ban
               echo "Fail2ban installed and configured"
             fi
-
-            # Fix OpenClaw workspace permissions for app container (runs as UID 1001)
-            mkdir -p /root/.openclaw/workspace/users
-            chown -R 1001:1001 /root/.openclaw/workspace/users
-            chmod -R 755 /root/.openclaw/workspace/users
-            # Settings file also needs to be writable by app
-            touch /root/.openclaw/jarvis-settings.json
-            chown 1001:1001 /root/.openclaw/jarvis-settings.json
 
             # Backup DB before deploy
             mkdir -p /root/backups
