@@ -101,6 +101,9 @@ jobs:
             mkdir -p worker/prisma
             cp prisma/schema.prisma worker/prisma/schema.prisma
 
+            # Ensure Docker network exists (needed for migration + app containers)
+            docker network create jarvis-net 2>/dev/null || true
+
             # ── Apply pending DB migrations (with timeout + rollback guard) ──
             # Uses a temporary container to run migration; times out after 60s.
             # If migration fails, deploy aborts here (app still running on old version).
