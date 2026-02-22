@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { useSession, signOut } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { User, Bot, Key, Download, AlertTriangle, Check, Loader2, Trash2, Plus, ChevronDown } from "lucide-react";
+import { User, Bot, Key, Download, AlertTriangle, Check, Loader2, Trash2, Plus, ChevronDown, Globe, Send } from "lucide-react";
 
 // Models loaded dynamically from /api/models
 
@@ -175,6 +175,9 @@ export default function SettingsPage() {
   const [exportType, setExportType] = useState("full");
   const [models, setModels] = useState<{ id: string; name: string; desc?: string; cost?: string }[]>([]);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
+  const [channel, setChannel] = useState("web");
+  const [botToken, setBotToken] = useState("");
+  const [savingChannel, setSavingChannel] = useState(false);
 
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(""), 3000); };
 
@@ -182,6 +185,8 @@ export default function SettingsPage() {
     fetch("/api/settings").then(r => r.json()).then(d => {
       if (d.agentName) setAgentName(d.agentName);
       if (d.agentPersonality) setPersonality(d.agentPersonality);
+      if (d.channel) setChannel(d.channel);
+      if (d.telegramBotToken) setBotToken(d.telegramBotToken);
     }).catch(() => {});
     fetch("/api/keys").then(r => r.json()).then(d => { if (Array.isArray(d)) setApiKeys(d); }).catch(() => {});
     fetch("/api/models").then(r => r.json()).then(d => {
@@ -214,6 +219,17 @@ export default function SettingsPage() {
     await fetch(`/api/keys?id=${id}`, { method: "DELETE" });
     setApiKeys(k => k.filter(x => x.id !== id));
     showToast("Key deleted");
+  };
+
+  const saveChannel = async () => {
+    setSavingChannel(true);
+    const res = await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ channel, telegramBotToken: channel === "telegram-own" ? botToken : "" }),
+    });
+    if (res.ok) showToast("Channel saved!"); else showToast("Failed to save");
+    setSavingChannel(false);
   };
 
   const handleExport = async () => {
@@ -332,6 +348,61 @@ export default function SettingsPage() {
             </div>
             <p className="text-micro text-jarvis-text-muted">Keys are encrypted with AES-256 at rest.</p>
           </div>
+        </div>
+
+        {/* Channel */}
+        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6 space-y-4">
+          <div className="flex items-center gap-2">
+            <Send className="w-5 h-5 text-jarvis-text-secondary" />
+            <h2 className="text-caption text-jarvis-text-muted uppercase tracking-wider">Channel</h2>
+          </div>
+          <p className="text-micro text-jarvis-text-muted -mt-2">Switch how you chat with your agent</p>
+          <div className="space-y-2">
+            {[
+              { id: "web", label: "Web Chat", desc: "Chat in the browser", Icon: Globe, tag: "Default" },
+              { id: "telegram-managed", label: "Telegram (Instant)", desc: "Shared bot — zero setup", Icon: Send, tag: "Easy" },
+              { id: "telegram-own", label: "Telegram (Your Own Bot)", desc: "Personal bot via @BotFather", Icon: Bot, tag: "Custom" },
+            ].map(({ id, label, desc, Icon, tag }) => (
+              <button
+                key={id}
+                onClick={() => setChannel(id)}
+                className={`w-full p-3.5 rounded-xl border text-left flex items-center gap-3 transition-all ${
+                  channel === id
+                    ? "bg-jarvis-accent/10 border-jarvis-accent/40"
+                    : "bg-white/[0.02] border-white/[0.06] hover:border-white/15"
+                }`}
+              >
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${channel === id ? "bg-jarvis-accent/20" : "bg-white/5"}`}>
+                  <Icon className={`w-4 h-4 ${channel === id ? "text-jarvis-accent" : "text-jarvis-text-secondary"}`} />
+                </div>
+                <div className="flex-1">
+                  <div className="text-body-sm font-medium text-jarvis-text-primary">{label}</div>
+                  <div className="text-micro text-jarvis-text-muted">{desc}</div>
+                </div>
+                <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${channel === id ? "bg-jarvis-accent/20 text-jarvis-accent" : "bg-white/5 text-jarvis-text-muted"}`}>{tag}</span>
+              </button>
+            ))}
+          </div>
+          {channel === "telegram-own" && (
+            <div>
+              <label className="text-micro text-jarvis-text-muted uppercase tracking-wider block mb-2">Bot Token from @BotFather</label>
+              <input
+                type="password"
+                value={botToken}
+                onChange={e => setBotToken(e.target.value)}
+                className="input-glass w-full mb-1"
+                placeholder="1234567890:ABCdefGHI..."
+              />
+              <p className="text-micro text-jarvis-text-muted">Open Telegram → @BotFather → /newbot → paste token here.</p>
+            </div>
+          )}
+          <button
+            onClick={saveChannel}
+            disabled={savingChannel || (channel === "telegram-own" && botToken.trim().length < 10)}
+            className="px-4 py-2 bg-white text-black rounded-xl text-body-sm font-medium hover:bg-white/90 transition-all flex items-center gap-1 disabled:opacity-40"
+          >
+            {savingChannel ? <Loader2 className="w-3 h-3 animate-spin" /> : <Check className="w-3 h-3" />} Save Channel
+          </button>
         </div>
 
         {/* Export */}
