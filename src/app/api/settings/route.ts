@@ -17,7 +17,7 @@ export async function GET() {
     agentUseCase: (user as any).agentUseCase || "general",
     channel: (user as any).channel || "web",
     telegramBotToken: (user as any).telegramBotToken || "",
-    selectedModel: "auto",
+    selectedModel: (user as any).selectedModel || "auto",
     tier: user.tier,
     tokensUsed: user.tokensUsed,
     tokensLimit: user.tokensLimit,
@@ -34,6 +34,7 @@ export async function PUT(req: NextRequest) {
   if (body.agentUseCase !== undefined) data.agentUseCase = body.agentUseCase;
   if (body.channel !== undefined) data.channel = body.channel;
   if (body.telegramBotToken !== undefined) data.telegramBotToken = body.telegramBotToken || null;
+  if (body.selectedModel !== undefined) data.selectedModel = body.selectedModel;
 
   await db.user.update({ where: { id: user.id }, data });
   return NextResponse.json({ success: true });

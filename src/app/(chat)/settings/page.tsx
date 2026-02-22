@@ -187,6 +187,7 @@ export default function SettingsPage() {
       if (d.agentPersonality) setPersonality(d.agentPersonality);
       if (d.channel) setChannel(d.channel);
       if (d.telegramBotToken) setBotToken(d.telegramBotToken);
+      if (d.selectedModel) setSelectedModel(d.selectedModel);
     }).catch(() => {});
     fetch("/api/keys").then(r => r.json()).then(d => { if (Array.isArray(d)) setApiKeys(d); }).catch(() => {});
     fetch("/api/models").then(r => r.json()).then(d => {
@@ -307,7 +308,7 @@ export default function SettingsPage() {
             <label className="text-micro text-jarvis-text-muted uppercase tracking-wider block mb-3">Model</label>
             <div className="space-y-2">
               {models.map(m => (
-                <button key={m.id} onClick={() => setSelectedModel(m.id)}
+                <button key={m.id} onClick={() => { setSelectedModel(m.id); save("selectedModel", m.id); }}
                   className={`w-full flex items-center gap-3 p-3 rounded-xl border transition-all text-left ${selectedModel === m.id ? "border-jarvis-accent/30 bg-jarvis-accent/[0.05]" : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.1]"}`}>
                   <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedModel === m.id ? "border-jarvis-accent" : "border-white/[0.15]"}`}>
                     {selectedModel === m.id && <div className="w-2.5 h-2.5 rounded-full bg-jarvis-accent" />}

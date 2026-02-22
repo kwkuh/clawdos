@@ -1,9 +1,9 @@
 'use client';
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
-  LayoutDashboard, Users, Cpu, BarChart3, Settings, Boxes,
+  LayoutDashboard, Users, BarChart3, Settings, Boxes,
   ArrowLeft, MessageSquare, CreditCard, Bot, Server, Activity,
   Bell, Database, Globe, Palette, Zap,
   Send, ChevronDown, ChevronRight, HardDrive, Terminal, TrendingUp, DollarSign, UserCog,
@@ -14,6 +14,10 @@ import { LobsterIcon } from "@/components/icons/lobster-icons";
 
 type NavSection = { title: string; items: NavItem[]; };
 type NavItem = { href: string; label: string; icon: any; badge?: string; badgeType?: string; };
+
+interface AdminSidebarProps {
+  adminRole?: "super_admin" | "admin" | null;
+}
 
 const navSections: NavSection[] = [
   {
@@ -92,7 +96,7 @@ const navSections: NavSection[] = [
   },
 ];
 
-export function AdminSidebar() {
+export function AdminSidebar({ adminRole }: AdminSidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
@@ -112,7 +116,7 @@ export function AdminSidebar() {
         </div>
         <div>
           <p className="text-xs font-bold tracking-wide" style={{ color: "var(--admin-text)" }}>JARVIS.MD</p>
-          <p className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>Admin</p>
+          <p className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>{adminRole === "super_admin" ? "Super Admin" : "Admin"}</p>
         </div>
       </div>
 
@@ -120,12 +124,10 @@ export function AdminSidebar() {
       <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5">
         {navSections.map((section) => {
           const isOpen = !collapsed[section.title];
-          const hasActive = section.items.some(i => isActive(i.href));
-
           return (
             <div key={section.title} className="mb-1">
               <button onClick={() => toggleSection(section.title)}
-                className="w-full flex items-center justify-between px-2 py-1.5 rounded-md mb-0.5 group"
+                className="w-full flex items-center justify-between px-2 py-1.5 rounded-md mb-0.5"
                 style={{ color: "var(--admin-text-muted)" }}>
                 <span className="text-[10px] font-semibold uppercase tracking-widest">{section.title}</span>
                 {isOpen ? <ChevronDown className="w-3 h-3 opacity-50" /> : <ChevronRight className="w-3 h-3 opacity-50" />}
@@ -135,7 +137,7 @@ export function AdminSidebar() {
                 const active = isActive(item.href);
                 return (
                   <Link key={item.href} href={item.href}
-                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all group mb-0.5"
+                    className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all mb-0.5"
                     style={{
                       background: active ? "var(--admin-accent)" : "transparent",
                       color: active ? "white" : "var(--admin-text-secondary)",
@@ -175,5 +177,4 @@ export function AdminSidebar() {
   );
 }
 
-// Backward compat default export
 export default AdminSidebar;

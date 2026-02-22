@@ -24,6 +24,7 @@ model User {
   agentPersonality    String?
   agentUseCase        String?
   channel             String    @default("web")
+  selectedModel       String    @default("auto")
   telegramBotToken    String?   @db.Text
   telegramChatId      String?   @unique
   telegramUsername    String?

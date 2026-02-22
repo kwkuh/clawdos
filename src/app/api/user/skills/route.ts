@@ -10,24 +10,33 @@ export async function GET() {
 
   const user = await db.user.findUnique({
     where: { email: session.user.email },
-    select: { plan: true, memories: true },
+    select: { id: true, plan: true },
   });
-
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
-  // Store installed skills as memories with title "skill:installed"
-  const skillMemories = (user.memories || []).filter((m: any) => m.title?.startsWith("skill:"));
-  const installed: Record<string, boolean> = {};
-  skillMemories.forEach((m: any) => {
-    const skillId = m.title.replace("skill:", "");
-    installed[skillId] = m.content === "installed";
+  // Skills stored as AgentMemory with title "skill:{id}"
+  const skillMemories = await db.agentMemory.findMany({
+    where: { userId: user.id, title: { startsWith: "skill:" } },
+    select: { title: true, content: true },
   });
 
-  // Default: memory and web_search are installed by default for all
+  const installed: Record<string, boolean> = {};
+  for (const m of skillMemories) {
+    const skillId = m.title.replace("skill:", "");
+    installed[skillId] = m.content === "installed";
+  }
+
+  // Default installed for all plans
   if (!("memory" in installed)) installed["memory"] = true;
   if (!("web_search" in installed)) installed["web_search"] = true;
 
-  return NextResponse.json({ installed, plan: user.plan });
+  // Claw+ plans get more defaults pre-installed
+  const plan = user.plan || "trial";
+  if (plan !== "trial" && !("email_mgmt" in installed)) installed["email_mgmt"] = true;
+  if (plan !== "trial" && !("calendar" in installed)) installed["calendar"] = true;
+  if (plan !== "trial" && !("file_analysis" in installed)) installed["file_analysis"] = true;
+
+  return NextResponse.json({ installed, plan });
 }
 
 // POST — install or uninstall a skill
@@ -35,25 +44,21 @@ export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const body = await req.json();
-  const { skillId, action } = body;
-
-  if (!skillId || !["install", "uninstall"].includes(action)) {
-    return NextResponse.json({ error: "skillId and action (install|uninstall) required" }, { status: 400 });
-  }
-
   const user = await db.user.findUnique({
     where: { email: session.user.email },
     select: { id: true, plan: true },
   });
-
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
+
+  const body = await req.json();
+  const { skillId, action } = body;
+  if (!skillId || !["install", "uninstall"].includes(action)) {
+    return NextResponse.json({ error: "skillId and action (install|uninstall) required" }, { status: 400 });
+  }
 
   // Check tier requirements
   const TIER_ORDER: Record<string, number> = { all: 0, claw: 1, claw_pro: 2 };
   const PLAN_TIER: Record<string, number> = { trial: 0, claw: 1, claw_pro: 2, claw_team: 2 };
-
-  // Fetch skill catalog from admin API inline
   const SKILL_TIERS: Record<string, string> = {
     web_search: "all", code_exec: "all", email_mgmt: "all", calendar: "all",
     file_analysis: "all", image_gen: "claw", memory: "all", data_analysis: "claw",
@@ -66,22 +71,25 @@ export async function POST(req: NextRequest) {
   const requiredLevel = TIER_ORDER[skillTier] ?? 0;
 
   if (action === "install" && requiredLevel > userTierLevel) {
-    return NextResponse.json({ error: "Upgrade required to install this skill", tier: skillTier }, { status: 403 });
+    return NextResponse.json(
+      { error: "Upgrade required to install this skill", tier: skillTier },
+      { status: 403 }
+    );
   }
 
   // Upsert skill memory record
   const title = `skill:${skillId}`;
-  const existing = await (db as any).agentMemory.findFirst({
+  const existing = await db.agentMemory.findFirst({
     where: { userId: user.id, title },
   });
 
   if (existing) {
-    await (db as any).agentMemory.update({
+    await db.agentMemory.update({
       where: { id: existing.id },
       data: { content: action === "install" ? "installed" : "uninstalled", updatedAt: new Date() },
     });
   } else {
-    await (db as any).agentMemory.create({
+    await db.agentMemory.create({
       data: {
         userId: user.id,
         title,

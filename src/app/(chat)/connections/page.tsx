@@ -275,7 +275,12 @@ function AppsGrid() {
   useEffect(() => { const t = setTimeout(() => fetchToolkits(search), 400); return () => clearTimeout(t); }, [search, fetchToolkits]);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
-    if (p.get("connected")) { fetchToolkits(search); window.history.replaceState({}, "", window.location.pathname); }
+    const connected = p.get("connected");
+    if (connected) {
+      fetchToolkits(search);
+      setToast(`✅ ${connected} connected successfully!`);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
   }, []);
 
   const connect = async (slug: string) => {
