@@ -12,17 +12,19 @@ jobs:
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
+          password: ${{ secrets.VPS_PASSWORD }}
           script: |
-            cd /opt/jarvis-md
+            cd /root/jarvis-md
             echo "=== CONTAINERS ==="
             docker compose ps
             echo ""
-            echo "=== APP LOGS (last 50) ==="
-            docker compose logs --tail=50 jarvis-app 2>&1 | tail -50
+            echo "=== APP LOGS (last 40) ==="
+            docker compose logs --tail=40 jarvis-app 2>&1
             echo ""
-            echo "=== WORKER LOGS (last 30) ==="
-            docker compose logs --tail=30 jarvis-worker 2>&1 | tail -30
+            echo "=== WORKER LOGS (last 20) ==="
+            docker compose logs --tail=20 jarvis-worker 2>&1
             echo ""
-            echo "=== NGINX TEST ==="
-            curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/api/session || echo "port 3000 unreachable"
+            echo "=== NGINX STATUS ==="
+            systemctl is-active nginx
+            echo "=== HTTP CHECK ==="
+            curl -s -o /dev/null -w "%{http_code}" http://localhost:3000 || echo "3000 unreachable"
