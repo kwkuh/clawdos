@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from "@/lib/utils";
-import { MessageSquare, Puzzle, Link2, BarChart3, History, Settings as SettingsIcon, Plus, PanelLeftClose, PanelLeft, Trash2, Edit3, Check, X, LogOut, Shield, ChevronRight, Zap } from "lucide-react";
+import { MessageSquare, Puzzle, Link2, BarChart3, History, Settings as SettingsIcon, Plus, PanelLeftClose, PanelLeft, Trash2, Edit3, Check, X, LogOut, Shield, ChevronRight, Zap, Brain, Clock, Gift } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
@@ -60,6 +60,9 @@ const navItems = [
   { id: "connections", href: "/connections", icon: Link2, label: "Connections" },
   { id: "usage", href: "/usage", icon: BarChart3, label: "Usage" },
   { id: "history", href: "/history", icon: History, label: "History" },
+  { id: "memory", href: "/memory", icon: Brain, label: "Memory" },
+  { id: "schedules", href: "/schedules", icon: Clock, label: "Schedules" },
+  { id: "referral", href: "/referral", icon: Gift, label: "Referral" },
   { id: "settings", href: "/settings", icon: SettingsIcon, label: "Settings" },
 ];
 
