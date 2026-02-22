@@ -136,7 +136,7 @@ export default function BillingPage() {
         <div className="text-center mb-12">
           <h1 className="text-display-sm text-gradient-subtle mb-3">Choose your plan</h1>
           <p className="text-body-sm text-jarvis-text-secondary">
-            50 free messages included. Upgrade anytime.
+            Enter a referral code to start a trial, or choose a plan below.
           </p>
         </div>
 
