@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Zap, Users, Tag, Loader2, X, CheckCircle } from "lucide-react";
+import { Check, Zap, Users, Tag, Loader2, X, CheckCircle, RefreshCw, ToggleLeft, ToggleRight } from "lucide-react";
 
 const plans = [
   {
@@ -49,6 +49,36 @@ export default function BillingPage() {
   const [loading, setLoading] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState("");
   const [coupon, setCoupon] = useState<CouponState>({ status: "idle" });
+
+  // Auto top-up state
+  const [autoEnabled, setAutoEnabled] = useState(false);
+  const [autoThreshold, setAutoThreshold] = useState(2);
+  const [autoAmount, setAutoAmount] = useState("claw");
+  const [autoLoading, setAutoLoading] = useState(false);
+  const [autoSaved, setAutoSaved] = useState(false);
+  const [isPaidPlan, setIsPaidPlan] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/usage").then(r => r.json()).then(d => {
+      setAutoEnabled(d.autoTopupEnabled || false);
+      setAutoThreshold(d.autoTopupThreshold || 2);
+      setAutoAmount(d.autoTopupAmount || "claw");
+      setIsPaidPlan(d.plan !== "trial");
+    }).catch(() => {});
+  }, []);
+
+  const saveAutoTopup = async () => {
+    setAutoLoading(true);
+    try {
+      await fetch("/api/billing/auto-topup", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: autoEnabled, threshold: autoThreshold, amount: autoAmount }),
+      });
+      setAutoSaved(true);
+      setTimeout(() => setAutoSaved(false), 2000);
+    } catch {} finally { setAutoLoading(false); }
+  };
 
   const validateCoupon = async () => {
     if (!couponCode.trim()) return;
@@ -214,6 +244,85 @@ export default function BillingPage() {
             );
           })}
         </div>
+
+
+        {/* Auto Top-up Section */}
+        {isPaidPlan && (
+          <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.02] p-7 max-w-xl mx-auto">
+            <div className="flex items-center gap-3 mb-5">
+              <div className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center">
+                <RefreshCw className="w-4 h-4 text-jarvis-text-secondary" />
+              </div>
+              <div>
+                <h2 className="text-body font-semibold text-jarvis-text-primary">Auto Top-up</h2>
+                <p className="text-micro text-jarvis-text-muted">Automatically refill credits when balance runs low</p>
+              </div>
+              <button
+                onClick={() => setAutoEnabled(!autoEnabled)}
+                className="ml-auto text-jarvis-accent hover:opacity-80 transition-opacity"
+              >
+                {autoEnabled
+                  ? <ToggleRight className="w-8 h-8" />
+                  : <ToggleLeft className="w-8 h-8 text-jarvis-text-muted" />}
+              </button>
+            </div>
+
+            {autoEnabled && (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-micro text-jarvis-text-muted uppercase tracking-wider mb-2 block">
+                    Trigger when balance below
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <span className="text-jarvis-text-muted text-sm">$</span>
+                    <input
+                      type="number"
+                      min={0.5}
+                      max={50}
+                      step={0.5}
+                      value={autoThreshold}
+                      onChange={e => setAutoThreshold(Number(e.target.value))}
+                      className="input-glass w-28 text-center"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="text-micro text-jarvis-text-muted uppercase tracking-wider mb-2 block">
+                    Refill with plan
+                  </label>
+                  <div className="flex gap-2">
+                    {[
+                      { id: "claw", label: "Claw $19" },
+                      { id: "claw_pro", label: "Pro $49" },
+                      { id: "claw_team", label: "Team $99" },
+                    ].map(p => (
+                      <button
+                        key={p.id}
+                        onClick={() => setAutoAmount(p.id)}
+                        className={`px-3 py-1.5 rounded-xl border text-xs font-medium transition-all ${
+                          autoAmount === p.id
+                            ? "bg-jarvis-accent/10 border-jarvis-accent/40 text-jarvis-accent"
+                            : "border-white/10 text-jarvis-text-secondary hover:border-white/20"
+                        }`}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <button
+              onClick={saveAutoTopup}
+              disabled={autoLoading}
+              className="mt-5 btn-secondary text-sm px-5 py-2 flex items-center gap-1.5 disabled:opacity-50"
+            >
+              {autoLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+              {autoSaved ? <><Check className="w-3.5 h-3.5 text-emerald-400" /> Saved</> : "Save settings"}
+            </button>
+          </div>
+        )}
 
         {/* Footer note */}
         <p className="text-center text-xs text-jarvis-text-muted mt-8">
