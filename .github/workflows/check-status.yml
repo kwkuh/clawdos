@@ -18,13 +18,12 @@ jobs:
             echo "=== CONTAINERS ==="
             docker compose ps
             echo ""
-            echo "=== APP LOGS (last 40) ==="
-            docker compose logs --tail=40 jarvis-app 2>&1
+            echo "=== WORKER CRASH LOGS ==="
+            docker compose logs --tail=50 worker 2>&1
             echo ""
-            echo "=== WORKER LOGS (last 20) ==="
-            docker compose logs --tail=20 jarvis-worker 2>&1
+            echo "=== APP LOGS ==="
+            docker compose logs --tail=20 app 2>&1
             echo ""
-            echo "=== NGINX STATUS ==="
-            systemctl is-active nginx
-            echo "=== HTTP CHECK ==="
-            curl -s -o /dev/null -w "%{http_code}" http://localhost:3000 || echo "3000 unreachable"
+            echo "=== HTTP ==="
+            curl -s -o /dev/null -w "%{http_code}" https://jarvis.md/ 2>&1 || echo 'curl failed'
+            curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/ || echo '3000 unreachable'
