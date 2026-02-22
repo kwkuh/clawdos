@@ -94,7 +94,7 @@ export default function GetStartedPage() {
       if (res?.error) {
         setError(res.error === "CredentialsSignin" ? "Email already exists" : "Something went wrong");
       } else {
-        router.push("/chat");
+        router.push("/creating-agent");
       }
     } catch {
       setError("Something went wrong");
