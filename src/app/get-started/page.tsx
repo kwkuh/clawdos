@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Shell, ArrowRight, ArrowLeft, Heart, Briefcase, Palette, Code,
   GraduationCap, ShieldCheck, MessageSquare, Brain, Zap, Coffee,
-  Globe, Send, Bot, Key, Sparkles, Loader2, Check, CreditCard
+  Globe, Send, Bot, Key, Sparkles, Loader2, Check, CreditCard, Star
 } from "lucide-react";
 
 const presetNames = ["Jarvis", "Atlas", "Nova", "Sage", "Echo"];
@@ -35,13 +35,13 @@ const useCases = [
 
 const channels = [
   { id: "web", name: "Web Chat", desc: "Chat directly in your browser", icon: Globe, tag: "Default" },
-  { id: "telegram-managed", name: "Telegram (Instant)", desc: "Use our shared bot — zero setup", icon: Send, tag: "Easy" },
+  { id: "telegram-managed", name: "Telegram (Instant)", desc: "Use our shared bot \u2014 zero setup", icon: Send, tag: "Easy" },
   { id: "telegram-own", name: "Telegram (Own Bot)", desc: "Create your own bot via @BotFather", icon: Bot, tag: "Advanced" },
 ];
 
 const aiModes = [
-  { id: "managed", name: "Jarvis AI", desc: "50 free messages, then credit-based \u2014 from $19/mo", icon: Sparkles, tag: "Recommended" },
-  { id: "byok", name: "Bring Your Own Key", desc: "Use your API key \u2014 platform access from $19/mo", icon: Key, tag: "BYOK" },
+  { id: "managed", name: "Jarvis AI", desc: "Powered by best-in-class models \u2014 no key needed", icon: Sparkles, tag: "Recommended" },
+  { id: "byok", name: "Bring Your Own Key", desc: "Use your own API key", icon: Key, tag: "BYOK" },
 ];
 
 const plans = [
@@ -49,22 +49,28 @@ const plans = [
     slug: "claw",
     name: "Claw",
     price: 19,
-    desc: "$19 in AI credits",
+    tagline: "Get started",
+    features: ["$19 in AI credits/mo", "All integrations", "Scheduled tasks", "Web + Telegram"],
     highlight: false,
+    badge: null,
   },
   {
     slug: "claw_pro",
     name: "Pro",
     price: 49,
-    desc: "$49 + 10% bonus credits",
+    tagline: "Most popular",
+    features: ["$49 in AI credits/mo", "+10% bonus credits", "Priority processing", "All Claw features"],
     highlight: true,
+    badge: "Most popular",
   },
   {
     slug: "claw_team",
     name: "Team",
     price: 99,
-    desc: "$99 + 20% bonus credits",
+    tagline: "Scale up",
+    features: ["$99 in AI credits/mo", "+20% bonus credits", "5 agent seats", "All Pro features"],
     highlight: false,
+    badge: null,
   },
 ];
 
@@ -80,14 +86,12 @@ export default function GetStartedPage() {
   const [aiMode, setAiMode] = useState("managed");
   const [apiKey, setApiKey] = useState("");
 
-  // Account fields
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Plan step
   const [planLoading, setPlanLoading] = useState<string | null>(null);
 
   const canNext = () => {
@@ -121,7 +125,6 @@ export default function GetStartedPage() {
       if (res?.error) {
         setError(res.error === "CredentialsSignin" ? "Email already exists" : "Something went wrong");
       } else {
-        // Move to plan selection step
         setStep(6);
       }
     } catch {
@@ -170,7 +173,7 @@ export default function GetStartedPage() {
           </span>
         </Link>
 
-        {/* Progress \u2014 only show for steps 0\u20135 */}
+        {/* Progress dots — steps 0–5 only */}
         {step < 6 && (
           <div className="flex items-center gap-1.5 mb-8 justify-center">
             {steps.slice(0, 6).map((s, i) => (
@@ -308,9 +311,7 @@ export default function GetStartedPage() {
                         </div>
                         {c.tag && (
                           <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
-                            channel === c.id
-                              ? "bg-jarvis-accent/20 text-jarvis-accent"
-                              : "bg-white/5 text-jarvis-text-muted"
+                            channel === c.id ? "bg-jarvis-accent/20 text-jarvis-accent" : "bg-white/5 text-jarvis-text-muted"
                           }`}>{c.tag}</span>
                         )}
                       </button>
@@ -348,9 +349,7 @@ export default function GetStartedPage() {
                           <div className="text-xs text-jarvis-text-muted mt-0.5">{m.desc}</div>
                         </div>
                         <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
-                          aiMode === m.id
-                            ? "bg-jarvis-accent/20 text-jarvis-accent"
-                            : "bg-white/5 text-jarvis-text-muted"
+                          aiMode === m.id ? "bg-jarvis-accent/20 text-jarvis-accent" : "bg-white/5 text-jarvis-text-muted"
                         }`}>{m.tag}</span>
                       </button>
                     );
@@ -391,13 +390,9 @@ export default function GetStartedPage() {
                     <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="input-glass w-full" placeholder="Minimum 6 characters" minLength={6} required />
                   </div>
                   {error && <div className="badge bg-red-500/10 text-red-400 border-red-500/20 w-full text-center py-2">{error}</div>}
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="btn-primary w-full flex items-center justify-center gap-2"
-                  >
-                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                    Continue
+                  <button type="submit" disabled={loading} className="btn-primary w-full flex items-center justify-center gap-2">
+                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
+                    Continue to checkout
                   </button>
                 </form>
                 <p className="text-center text-xs text-jarvis-text-muted mt-4">
@@ -407,36 +402,23 @@ export default function GetStartedPage() {
               </div>
             )}
 
-            {/* Step 6: Choose Plan */}
+            {/* Step 6: Choose Plan — conversion-first layout */}
             {step === 6 && (
               <div>
-                <div className="text-center mb-7">
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-jarvis-accent/15 border border-jarvis-accent/25 mb-4">
-                    <Check className="w-6 h-6 text-jarvis-accent" />
+                {/* Header */}
+                <div className="text-center mb-6">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-jarvis-accent/10 border border-jarvis-accent/20 mb-4">
+                    <Check className="w-3.5 h-3.5 text-jarvis-accent" />
+                    <span className="text-xs text-jarvis-accent font-medium">Account created</span>
                   </div>
-                  <h2 className="text-display-sm text-gradient-subtle mb-1">Account created!</h2>
+                  <h2 className="text-display-sm text-gradient-subtle mb-1">Activate {agentName}</h2>
                   <p className="text-body-sm text-jarvis-text-secondary">
-                    {agentName} is ready. Pick a plan or start your free trial.
+                    Choose a plan to unlock full access. Cancel anytime.
                   </p>
                 </div>
 
-                {/* Trial CTA */}
-                <button
-                  onClick={handleStartTrial}
-                  className="w-full mb-4 py-3 rounded-xl border border-white/10 bg-white/[0.02] text-jarvis-text-primary text-sm font-medium hover:border-white/20 hover:bg-white/5 transition-all flex items-center justify-center gap-2"
-                >
-                  <Sparkles className="w-4 h-4 text-jarvis-accent" />
-                  Start with 50 free messages
-                </button>
-
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="h-px flex-1 bg-white/8" />
-                  <span className="text-xs text-jarvis-text-muted">or choose a plan</span>
-                  <div className="h-px flex-1 bg-white/8" />
-                </div>
-
-                {/* Plan cards */}
-                <div className="space-y-3">
+                {/* Plan cards — full width, stacked, conversion-first */}
+                <div className="space-y-2.5">
                   {plans.map((plan) => {
                     const isLoading = planLoading === plan.slug;
                     return (
@@ -444,56 +426,86 @@ export default function GetStartedPage() {
                         key={plan.slug}
                         onClick={() => handleSelectPlan(plan.slug)}
                         disabled={planLoading !== null}
-                        className={`w-full p-4 rounded-xl border text-left flex items-center gap-4 transition-all ${
+                        className={`w-full p-4 rounded-xl border text-left flex items-center gap-4 transition-all group ${
                           plan.highlight
-                            ? "border-jarvis-accent/40 bg-jarvis-accent/[0.06] hover:bg-jarvis-accent/[0.09]"
-                            : "border-white/10 bg-white/[0.02] hover:border-white/20 hover:bg-white/5"
-                        } disabled:opacity-60`}
+                            ? "border-jarvis-accent/50 bg-jarvis-accent/[0.07] hover:bg-jarvis-accent/[0.11] shadow-[0_0_24px_rgba(var(--color-jarvis-accent-rgb),0.08)]"
+                            : "border-white/10 bg-white/[0.025] hover:border-white/20 hover:bg-white/[0.04]"
+                        } disabled:opacity-50`}
                       >
+                        {/* Left: icon */}
                         <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
                           plan.highlight ? "bg-jarvis-accent/20" : "bg-white/5"
                         }`}>
                           {isLoading ? (
                             <Loader2 className="w-4 h-4 animate-spin text-jarvis-accent" />
+                          ) : plan.highlight ? (
+                            <Star className="w-4 h-4 text-jarvis-accent" />
                           ) : (
-                            <CreditCard className={`w-4 h-4 ${plan.highlight ? "text-jarvis-accent" : "text-jarvis-text-secondary"}`} />
+                            <CreditCard className="w-4 h-4 text-jarvis-text-secondary" />
                           )}
                         </div>
-                        <div className="flex-1 text-left">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-jarvis-text-primary">{plan.name}</span>
-                            {plan.highlight && (
-                              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-jarvis-accent/20 text-jarvis-accent uppercase tracking-wide">Popular</span>
+
+                        {/* Middle: name + features */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className={`text-sm font-semibold ${
+                              plan.highlight ? "text-jarvis-text-primary" : "text-jarvis-text-primary"
+                            }`}>{plan.name}</span>
+                            {plan.badge && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-jarvis-accent/20 text-jarvis-accent uppercase tracking-widest">{plan.badge}</span>
                             )}
                           </div>
-                          <div className="text-xs text-jarvis-text-muted mt-0.5">{plan.desc}</div>
+                          <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+                            {plan.features.slice(0, 2).map((f) => (
+                              <span key={f} className="text-[11px] text-jarvis-text-muted">{f}</span>
+                            ))}
+                          </div>
                         </div>
-                        <div className="text-right shrink-0">
-                          <span className="text-base font-bold text-jarvis-text-primary">${plan.price}</span>
-                          <span className="text-xs text-jarvis-text-muted">/mo</span>
+
+                        {/* Right: price + arrow */}
+                        <div className="text-right shrink-0 flex flex-col items-end gap-1">
+                          <div>
+                            <span className="text-lg font-bold text-jarvis-text-primary">${plan.price}</span>
+                            <span className="text-xs text-jarvis-text-muted">/mo</span>
+                          </div>
+                          <ArrowRight className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
+                            plan.highlight ? "text-jarvis-accent" : "text-jarvis-text-muted"
+                          }`} />
                         </div>
                       </button>
                     );
                   })}
                 </div>
 
-                <p className="text-center text-xs text-jarvis-text-muted mt-5">
-                  Payments via Polar.sh \u00b7 Cancel anytime \u00b7{" "}
-                  <button onClick={handleStartTrial} className="text-jarvis-accent hover:underline">
-                    skip for now
+                {/* Trust signals */}
+                <div className="flex items-center justify-center gap-4 mt-4 text-[11px] text-jarvis-text-muted">
+                  <span>\u2022 Cancel anytime</span>
+                  <span>\u2022 Polar.sh secure checkout</span>
+                  <span>\u2022 Instant access</span>
+                </div>
+
+                {/* Trial escape hatch — subtle, bottom */}
+                <div className="mt-5 pt-4 border-t border-white/[0.06] text-center">
+                  <button
+                    onClick={handleStartTrial}
+                    className="text-xs text-jarvis-text-muted hover:text-jarvis-text-secondary transition-colors"
+                  >
+                    Try 50 free messages first \u2192
                   </button>
-                </p>
+                </div>
               </div>
             )}
           </motion.div>
         </AnimatePresence>
 
-        {/* Navigation \u2014 only steps 0\u20134 */}
+        {/* Nav — steps 0–4 */}
         {step < 5 && (
           <div className="flex justify-between mt-8">
             <button
               onClick={() => setStep(Math.max(0, step - 1))}
-              className={`flex items-center gap-1.5 text-sm text-jarvis-text-secondary hover:text-jarvis-text-primary transition ${step === 0 ? "opacity-0 pointer-events-none" : ""}`}
+              className={`flex items-center gap-1.5 text-sm text-jarvis-text-secondary hover:text-jarvis-text-primary transition ${
+                step === 0 ? "opacity-0 pointer-events-none" : ""
+              }`}
             >
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
@@ -507,7 +519,6 @@ export default function GetStartedPage() {
           </div>
         )}
 
-        {/* Summary bar */}
         {step > 0 && step < 5 && (
           <div className="flex items-center justify-center gap-3 mt-6 text-xs text-jarvis-text-muted">
             {agentName && <span className="px-2 py-0.5 rounded bg-white/5">{agentName}</span>}
