@@ -80,6 +80,31 @@ services:
     networks:
       - jarvis-net
 
+  worker:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile
+    container_name: jarvis-worker
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - REDIS_URL=redis://jarvis-redis:6379
+      - OPENCLAW_WS_URL=ws://host.docker.internal:18790
+      - POLAR_ACCESS_TOKEN=${POLAR_ACCESS_TOKEN}
+      - POLAR_PRICE_ID_CLAW=${POLAR_PRICE_ID_CLAW}
+      - POLAR_PRICE_ID_CLAW_PRO=${POLAR_PRICE_ID_CLAW_PRO}
+      - POLAR_PRICE_ID_CLAW_TEAM=${POLAR_PRICE_ID_CLAW_TEAM}
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - jarvis-net
+
   nginx:
     image: nginx:alpine
     container_name: jarvis-nginx
