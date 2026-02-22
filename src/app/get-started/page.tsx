@@ -85,6 +85,7 @@ export default function GetStartedPage() {
   const [channel, setChannel] = useState("web");
   const [aiMode, setAiMode] = useState("managed");
   const [apiKey, setApiKey] = useState("");
+  const [botToken, setBotToken] = useState("");
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -98,7 +99,7 @@ export default function GetStartedPage() {
     if (step === 0) return agentName.trim().length > 0;
     if (step === 1) return personality !== "";
     if (step === 2) return useCase !== "";
-    if (step === 3) return channel !== "";
+    if (step === 3) return channel !== "" && (channel !== "telegram-own" || botToken.trim().length > 10);
     if (step === 4) return aiMode !== "" && (aiMode !== "byok" || apiKey.trim().length > 5);
     if (step === 5) return email && password && name;
     return true;
@@ -121,6 +122,7 @@ export default function GetStartedPage() {
         channel,
         aiMode,
         apiKey: aiMode === "byok" ? apiKey : "",
+        botToken: channel === "telegram-own" ? botToken : "",
       });
       if (res?.error) {
         setError(res.error === "CredentialsSignin" ? "Email already exists" : "Something went wrong");
@@ -318,6 +320,23 @@ export default function GetStartedPage() {
                     );
                   })}
                 </div>
+
+                {channel === "telegram-own" && (
+                  <div className="mt-4">
+                    <label className="text-micro text-jarvis-text-muted block mb-1.5">Bot Token from @BotFather</label>
+                    <input
+                      type="password"
+                      value={botToken}
+                      onChange={(e) => setBotToken(e.target.value)}
+                      className="input-glass w-full"
+                      placeholder="1234567890:ABCdefGHI..."
+                      autoFocus
+                    />
+                    <p className="text-xs text-jarvis-text-muted mt-1.5">
+                      Open Telegram → <span className="text-jarvis-text-secondary">@BotFather</span> → /newbot → paste the token here.
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 
