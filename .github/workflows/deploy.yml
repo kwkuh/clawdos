@@ -33,11 +33,29 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
 
+            # Helper: upsert env var (add if missing, update if exists)
+            upsert_env() {
+              local key="$1"
+              local val="$2"
+              if grep -q "^${key}=" .env 2>/dev/null; then
+                sed -i "s|^${key}=.*|${key}=${val}|" .env
+              else
+                echo "${key}=${val}" >> .env
+              fi
+            }
+
             # Ensure env vars are in .env
-            grep -q 'COMPOSIO_API_KEY' .env || echo 'COMPOSIO_API_KEY=${{ secrets.COMPOSIO_API_KEY }}' >> .env
-            grep -q 'POLAR_WEBHOOK_SECRET' .env || echo 'POLAR_WEBHOOK_SECRET=${{ secrets.POLAR_WEBHOOK_SECRET }}' >> .env
-            grep -q 'POLAR_ACCESS_TOKEN' .env || echo 'POLAR_ACCESS_TOKEN=${{ secrets.POLAR_ACCESS_TOKEN }}' >> .env
-            grep -q 'OPENCLAW_DIR' .env || echo 'OPENCLAW_DIR=/var/openclaw' >> .env
+            upsert_env COMPOSIO_API_KEY '${{ secrets.COMPOSIO_API_KEY }}'
+            upsert_env POLAR_ACCESS_TOKEN '${{ secrets.POLAR_ACCESS_TOKEN }}'
+            upsert_env POLAR_WEBHOOK_SECRET '${{ secrets.POLAR_WEBHOOK_SECRET }}'
+            upsert_env POLAR_ORGANIZATION_ID '${{ secrets.POLAR_ORGANIZATION_ID }}'
+            upsert_env POLAR_PRODUCT_ID_CLAW '${{ secrets.POLAR_PRODUCT_ID_CLAW }}'
+            upsert_env POLAR_PRODUCT_ID_PRO '${{ secrets.POLAR_PRODUCT_ID_PRO }}'
+            upsert_env POLAR_PRODUCT_ID_TEAM '${{ secrets.POLAR_PRODUCT_ID_TEAM }}'
+            upsert_env POLAR_PRICE_ID_CLAW '${{ secrets.POLAR_PRICE_ID_CLAW }}'
+            upsert_env POLAR_PRICE_ID_PRO '${{ secrets.POLAR_PRICE_ID_PRO }}'
+            upsert_env POLAR_PRICE_ID_TEAM '${{ secrets.POLAR_PRICE_ID_TEAM }}'
+            upsert_env OPENCLAW_DIR '/var/openclaw'
 
             # Install + configure fail2ban if not present
             if ! command -v fail2ban-client &>/dev/null; then
