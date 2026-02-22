@@ -163,7 +163,7 @@ Link your Jarvis.md account to continue:
     }
 
     // ── Rate limit: 20 Telegram messages per minute per user ──
-    const rl = checkRateLimit(`tg:user:${user.id}`, { limit: 20, window: 60 });
+    const rl = await checkRateLimit(`tg:user:${user.id}`, { limit: 20, window: 60 });
     if (!rl.ok) {
       await sendTelegramMessage(chatId, `⏱ Too many messages. Please wait ${rl.retryAfter}s.`, botToken);
       return NextResponse.json({ ok: true });
