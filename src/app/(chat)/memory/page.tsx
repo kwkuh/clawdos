@@ -112,13 +112,22 @@ export default function MemoryPage() {
             </div>
             <div>
               <h1 className="text-display-sm text-jarvis-text-primary">Memory</h1>
-              <p className="text-micro text-jarvis-text-muted">{memories.length} entries · injected into every conversation</p>
+              <p className="text-micro text-jarvis-text-muted">{memories.length} {memories.length === 1 ? "entry" : "entries"} · auto-loaded in every chat</p>
             </div>
           </div>
           <button onClick={() => setShowAdd(!showAdd)} className="btn-primary text-sm flex items-center gap-1.5 px-4 py-2">
             <Plus className="w-3.5 h-3.5" /> Add
           </button>
         </div>
+        {/* Integration notice */}
+        <div className="rounded-xl bg-emerald-500/[0.06] border border-emerald-500/15 px-4 py-3 flex items-start gap-3">
+          <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0 animate-pulse" />
+          <p className="text-body-sm text-jarvis-text-secondary">
+            <span className="font-medium text-emerald-400">Automatically active.</span>{" "}
+            Every memory here is injected into your agent&apos;s context at the start of each conversation.
+          </p>
+        </div>
+
 
         {/* Search */}
         {memories.length > 3 && (
@@ -157,7 +166,7 @@ export default function MemoryPage() {
           <div className="text-center py-16">
             <Brain className="w-10 h-10 text-jarvis-text-muted mx-auto mb-4 opacity-40" />
             <p className="text-body-sm text-jarvis-text-muted">
-              {search ? "No memories match your search" : "No memories yet. Add context your agent should always know."}
+              {search ? "No memories match your search" : "No memories yet. Add anything your agent should always know — it'll be available in every conversation."}
             </p>
           </div>
         )}
