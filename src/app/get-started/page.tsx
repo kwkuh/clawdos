@@ -50,7 +50,7 @@ const plans = [
     name: "Claw",
     price: 19,
     tagline: "Get started",
-    features: ["$19 in AI credits/mo", "All integrations", "Scheduled tasks", "Web + Telegram"],
+    features: ["$19 in AI credits/mo", "All features included"],
     highlight: false,
     badge: null,
   },
@@ -59,7 +59,7 @@ const plans = [
     name: "Pro",
     price: 49,
     tagline: "Most popular",
-    features: ["$49 in AI credits/mo", "+10% bonus credits", "Priority processing", "All Claw features"],
+    features: ["$49 in AI credits/mo", "+10% bonus credits", "All features included"],
     highlight: true,
     badge: "Most popular",
   },
@@ -68,13 +68,13 @@ const plans = [
     name: "Team",
     price: 99,
     tagline: "Scale up",
-    features: ["$99 in AI credits/mo", "+20% bonus credits", "5 agent seats", "All Pro features"],
+    features: ["$99 in AI credits/mo", "+20% bonus credits", "5 agent seats included"],
     highlight: false,
     badge: null,
   },
 ];
 
-const steps = ["Name", "Personality", "Use Case", "Channel", "AI Brain", "Create Account", "Choose Plan"];
+const steps = ["Name", "Personality", "Use Case", "Channel", "Create Account", "Choose Plan"];
 
 export default function GetStartedPage() {
   const router = useRouter();
@@ -94,10 +94,7 @@ export default function GetStartedPage() {
   const [loading, setLoading] = useState(false);
 
   const [planLoading, setPlanLoading] = useState<string | null>(null);
-  const [trialCode, setTrialCode] = useState("");
-  const [trialCodeLoading, setTrialCodeLoading] = useState(false);
-  const [trialCodeError, setTrialCodeError] = useState("");
-  const [trialCodeValid, setTrialCodeValid] = useState(false);
+  // Trial code removed — direct plan selection only
 
   const canNext = () => {
     if (step === 0) return agentName.trim().length > 0;
@@ -159,29 +156,7 @@ export default function GetStartedPage() {
     }
   };
 
-  const redeemTrialCode = async () => {
-    if (!trialCode.trim()) return;
-    setTrialCodeLoading(true);
-    setTrialCodeError("");
-    setTrialCodeValid(false);
-    try {
-      const res = await fetch("/api/billing/redeem-trial", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: trialCode.trim().toUpperCase() }),
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setTrialCodeValid(true);
-        setTimeout(() => router.push("/creating-agent"), 800);
-      } else {
-        setTrialCodeError(data.error || "Invalid or expired code.");
-      }
-    } catch {
-      setTrialCodeError("Could not validate code. Try again.");
-    }
-    setTrialCodeLoading(false);
-  };
+
 
   return (
     <div className="min-h-screen bg-jarvis-bg flex flex-col items-center justify-center relative overflow-hidden noise">
@@ -531,29 +506,9 @@ export default function GetStartedPage() {
                   <span>\u2022 Instant access</span>
                 </div>
 
-                {/* Trial via code */}
-                <div className="mt-5 pt-4 border-t border-white/[0.06]">
-                  <p className="text-xs text-jarvis-text-muted text-center mb-3">Have a referral or trial code?</p>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={trialCode}
-                      onChange={e => { setTrialCode(e.target.value.toUpperCase()); setTrialCodeError(""); setTrialCodeValid(false); }}
-                      onKeyDown={e => e.key === "Enter" && redeemTrialCode()}
-                      placeholder="ENTER CODE"
-                      maxLength={32}
-                      className="flex-1 bg-white/[0.03] border border-white/[0.08] rounded-xl px-4 py-2.5 text-sm text-jarvis-text-primary placeholder-white/20 font-mono tracking-widest uppercase focus:outline-none focus:border-jarvis-accent/40 transition-colors"
-                    />
-                    <button
-                      onClick={redeemTrialCode}
-                      disabled={trialCodeLoading || trialCode.trim().length < 3}
-                      className="px-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-sm text-jarvis-text-secondary hover:bg-white/[0.10] disabled:opacity-40 transition-all flex items-center gap-1.5"
-                    >
-                      {trialCodeLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : trialCodeValid ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : "Apply"}
-                    </button>
-                  </div>
-                  {trialCodeError && <p className="mt-1.5 text-xs text-red-400">{trialCodeError}</p>}
-                  {trialCodeValid && <p className="mt-1.5 text-xs text-emerald-400 text-center">Code applied — activating your trial…</p>}
+                
+              </div>
+            )}">Code applied — activating your trial…</p>}
                 </div>
               </div>
             )}
