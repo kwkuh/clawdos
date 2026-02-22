@@ -1,0 +1,124 @@
+name: Fix Polar Env Vars
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fix-env:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch Polar price IDs and patch server .env
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          envs: POLAR_ACCESS_TOKEN
+          script: |
+            set -e
+            cd /root/jarvis-md
+
+            POLAR_TOKEN="$POLAR_ACCESS_TOKEN"
+
+            echo "=== Fetching Polar products ==="
+
+            # Fetch Pro product price ID
+            PRO_RESP=$(curl -sf -H "Authorization: Bearer $POLAR_TOKEN" \
+              "https://api.polar.sh/v1/products/5912daeb-bb59-4e19-8f78-86ba6e5b86ff" 2>/dev/null || \
+              curl -sf -H "Authorization: Bearer $POLAR_TOKEN" \
+              "https://api.polar.sh/v1/products/?organization_id=55ab9ecb-900c-470b-a057-9d62fee148ec&limit=20" 2>/dev/null)
+
+            echo "Polar API response received"
+
+            # Extract price IDs using python3
+            python3 << 'PYEOF'
+import subprocess, json, os, sys
+
+token = os.environ.get('POLAR_ACCESS_TOKEN', '')
+
+import urllib.request
+
+def polar_get(path):
+    req = urllib.request.Request(
+        f'https://api.polar.sh/v1{path}',
+        headers={'Authorization': f'Bearer {token}', 'Accept': 'application/json'}
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return json.loads(r.read())
+    except Exception as e:
+        print(f'ERROR: {e}', file=sys.stderr)
+        return None
+
+# List all products
+data = polar_get('/products/?organization_id=55ab9ecb-900c-470b-a057-9d62fee148ec&limit=20')
+if not data:
+    print('Failed to fetch products')
+    sys.exit(1)
+
+products = data.get('items', [])
+print(f'Found {len(products)} products')
+
+price_map = {}
+for p in products:
+    name = p.get('name', '').lower()
+    pid = p.get('id', '')
+    prices = p.get('prices', [])
+    for pr in prices:
+        pr_id = pr.get('id', '')
+        pr_type = pr.get('type', '')
+        print(f'  Product: {p["name"]} | price_id: {pr_id} | type: {pr_type}')
+        if 'claw' in name and 'pro' not in name and 'team' not in name:
+            price_map['POLAR_PRICE_ID_CLAW'] = pr_id
+        elif 'pro' in name:
+            price_map['POLAR_PRICE_ID_PRO'] = pr_id
+            price_map['POLAR_PRICE_ID_CLAW_PRO'] = pr_id
+        elif 'team' in name:
+            price_map['POLAR_PRICE_ID_TEAM'] = pr_id
+            price_map['POLAR_PRICE_ID_CLAW_TEAM'] = pr_id
+
+print('\nPrice map:')
+for k, v in price_map.items():
+    print(f'  {k}={v}')
+
+# Write to a temp file for bash to read
+with open('/tmp/polar_prices.env', 'w') as f:
+    for k, v in price_map.items():
+        f.write(f'{k}={v}\n')
+
+print('\nWritten to /tmp/polar_prices.env')
+PYEOF
+
+            echo ""
+            echo "=== Patching .env ==="
+            cat /tmp/polar_prices.env
+
+            # Helper: upsert env var
+            upsert_env() {
+              local key="$1"
+              local val="$2"
+              if grep -q "^${key}=" .env 2>/dev/null; then
+                sed -i "s|^${key}=.*|${key}=${val}|" .env
+                echo "Updated: ${key}"
+              else
+                echo "${key}=${val}" >> .env
+                echo "Added: ${key}"
+              fi
+            }
+
+            while IFS='=' read -r key val; do
+              [ -z "$key" ] && continue
+              upsert_env "$key" "$val"
+            done < /tmp/polar_prices.env
+
+            echo ""
+            echo "=== Restarting worker to pick up new env ==="
+            docker compose up -d worker
+
+            echo ""
+            echo "=== Verifying .env (POLAR_PRICE lines) ==="
+            grep POLAR_PRICE .env || echo "(none found)"
+
+            echo "Done!"
+        env:
+          POLAR_ACCESS_TOKEN: ${{ secrets.POLAR_ACCESS_TOKEN }}
