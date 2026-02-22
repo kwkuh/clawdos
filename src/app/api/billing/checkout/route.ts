@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
     const session = await getSession();
     if (!session?.user?.email) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
-    const { planSlug, couponCode } = await req.json();
+    const { planSlug, couponCode, returnTo } = await req.json();
     const productId = PLAN_PRODUCTS[planSlug];
     if (!productId) return Response.json({ error: "Invalid plan" }, { status: 400 });
 
@@ -26,10 +26,18 @@ export async function POST(req: NextRequest) {
       // Silently ignore invalid coupons — checkout proceeds without discount
     }
 
+    // Determine success redirect:
+    // - "onboarding" → /creating-agent (new user just signed up)
+    // - default → /billing?success=1 (existing user upgrading)
+    const successUrl =
+      returnTo === "onboarding"
+        ? `${process.env.NEXTAUTH_URL}/creating-agent?paid=1`
+        : `${process.env.NEXTAUTH_URL}/billing?success=1`;
+
     const checkout = await createCheckout(
       productId,
       user.email!,
-      `${process.env.NEXTAUTH_URL}/billing?success=1`,
+      successUrl,
       { userId: user.id, planSlug, polarCustomerId: customer.id },
       discountId,
     );
