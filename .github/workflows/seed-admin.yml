@@ -1,0 +1,52 @@
+name: Seed Admin User
+
+on:
+  workflow_dispatch:
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Seed super_admin via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          script: |
+            set -e
+            cd /root/jarvis-md
+            DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
+            echo "=== Checking AdminUser table ==="
+            docker run --rm --network jarvis-net postgres:15-alpine \
+              psql "$DB_URL" -c "SELECT COUNT(*) FROM \"AdminUser\";" 2>&1 || echo "Table may not exist"
+
+            echo "=== Ensuring AdminUser table exists ==="
+            docker run --rm --network jarvis-net postgres:15-alpine \
+              psql "$DB_URL" -c "
+                CREATE TABLE IF NOT EXISTS \"AdminUser\" (
+                  \"id\"          TEXT NOT NULL,
+                  \"userId\"      TEXT NOT NULL,
+                  \"role\"        TEXT NOT NULL DEFAULT 'admin',
+                  \"permissions\" JSONB NOT NULL DEFAULT '[]',
+                  \"addedBy\"     TEXT,
+                  \"createdAt\"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  \"updatedAt\"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  CONSTRAINT \"AdminUser_pkey\" PRIMARY KEY (\"id\")
+                );
+                CREATE UNIQUE INDEX IF NOT EXISTS \"AdminUser_userId_key\" ON \"AdminUser\"(\"userId\");
+              " 2>&1
+
+            echo "=== Seeding super_admin ==="
+            docker run --rm --network jarvis-net postgres:15-alpine \
+              psql "$DB_URL" -c "
+                INSERT INTO \"AdminUser\" (\"id\", \"userId\", \"role\", \"permissions\", \"addedBy\")
+                SELECT gen_random_uuid()::text, u.\"id\", 'super_admin', '[]'::jsonb, NULL
+                FROM \"User\" u
+                WHERE u.\"email\" = 'kuhlaksana@gmail.com'
+                ON CONFLICT (\"userId\") DO UPDATE SET \"role\" = 'super_admin';
+              " 2>&1
+
+            echo "=== Result ==="
+            docker run --rm --network jarvis-net postgres:15-alpine \
+              psql "$DB_URL" -c "SELECT \"userId\", \"role\", \"createdAt\" FROM \"AdminUser\";" 2>&1
