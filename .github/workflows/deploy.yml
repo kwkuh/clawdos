@@ -109,7 +109,7 @@ jobs:
             # If migration fails, deploy aborts here (app still running on old version).
             echo "Running DB migrations..."
             DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
-            timeout 60 docker run --rm               --network jarvis-net               -e DATABASE_URL="$DB_URL"               -v "$(pwd)/prisma:/app/prisma"               node:22-alpine sh -c "
+            timeout 60 docker run --rm               --network jarvis-net               -e DATABASE_URL="$DB_URL"               -v "$(pwd)/prisma:/app/prisma"               node:22 sh -c "
                 cd /app &&
                 npm install prisma@^5.11.0 --no-save --quiet 2>/dev/null &&
                 node_modules/.bin/prisma migrate deploy --schema /app/prisma/schema.prisma
