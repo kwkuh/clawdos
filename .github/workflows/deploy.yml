@@ -56,13 +56,13 @@ jobs:
             upsert_env POLAR_PRICE_ID_PRO '${{ secrets.POLAR_PRICE_ID_PRO }}'
             upsert_env POLAR_PRICE_ID_TEAM '${{ secrets.POLAR_PRICE_ID_TEAM }}'
             upsert_env OPENCLAW_DIR '/var/openclaw'
+            # OpenClaw gateway: socat bridge port from app container
+            upsert_env OPENCLAW_GATEWAY_URL 'ws://host.docker.internal:18790'
 
             # Fix OpenClaw workspace permissions (app runs as UID 1001)
-            # /var/openclaw is the live OPENCLAW_DIR
             mkdir -p /var/openclaw/workspace/users
             chown -R 1001:1001 /var/openclaw
             chmod -R 755 /var/openclaw/workspace/users
-            # Also keep legacy /root/.openclaw in sync (openclaw.json bind-mount)
             mkdir -p /root/.openclaw/workspace/users
             chown -R 1001:1001 /root/.openclaw/workspace/users
             chmod -R 755 /root/.openclaw/workspace/users
