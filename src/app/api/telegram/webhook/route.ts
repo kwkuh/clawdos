@@ -118,7 +118,7 @@ Say hi to *${agentName}* — your private AI agent is ready.`, botToken);
       await sendTelegramMessage(chatId, `*${agentName}* · ${user.name}
 *Plan:* ${(user as any).plan || "trial"}
 *Balance:* $${Number((user as any).creditBalance || 0).toFixed(2)}
-*Messages:* ${(user as any).trialMessagesUsed || 0}/${(user as any).trialMessagesLimit || 50}`, botToken);
+*Messages:* ${(user as any).trialMessagesUsed || 0}/${(user as any).trialMessagesLimit || 0}`, botToken);
       return NextResponse.json({ ok: true });
     }
 
@@ -151,9 +151,10 @@ Link your Jarvis.md account to continue:
 
     const plan = (user as any).plan || "trial";
     const trialUsed = (user as any).trialMessagesUsed || 0;
-    const trialLimit = (user as any).trialMessagesLimit || 50;
+    const trialLimit = (user as any).trialMessagesLimit || 0;
     const balance = Number((user as any).creditBalance) || 0;
-    if (plan === "trial" && trialUsed >= trialLimit) { await sendTelegramMessage(chatId, "Your 50 trial messages are used up. Upgrade at jarvis.md/billing", botToken); return NextResponse.json({ ok: true }); }
+    if (plan === "trial" && trialLimit === 0) { await sendTelegramMessage(chatId, "No trial active. Visit jarvis.md/billing to redeem a code or choose a plan.", botToken); return NextResponse.json({ ok: true }); }
+    if (plan === "trial" && trialUsed >= trialLimit) { await sendTelegramMessage(chatId, "Your trial messages are used up. Upgrade at jarvis.md/billing", botToken); return NextResponse.json({ ok: true }); }
     if (plan !== "trial" && balance < 0.001) { await sendTelegramMessage(chatId, "Insufficient credits. Top up at jarvis.md/billing", botToken); return NextResponse.json({ ok: true }); }
 
     let conv = await db.conversation.findFirst({ where: { userId: user.id }, orderBy: { updatedAt: "desc" } });
