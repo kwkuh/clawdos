@@ -55,7 +55,7 @@ jobs:
             upsert_env POLAR_PRICE_ID_CLAW '${{ secrets.POLAR_PRICE_ID_CLAW }}'
             upsert_env POLAR_PRICE_ID_PRO '${{ secrets.POLAR_PRICE_ID_PRO }}'
             upsert_env POLAR_PRICE_ID_TEAM '${{ secrets.POLAR_PRICE_ID_TEAM }}'
-            upsert_env OPENCLAWDIR '/var/openclaw'
+            upsert_env OPENCLAW_DIR '/var/openclaw'
             # OpenClaw gateway: socat bridge port from app container
             upsert_env OPENCLAW_GATEWAY_URL 'ws://host.docker.internal:18790'
 
@@ -108,6 +108,19 @@ jobs:
               -v "$(pwd)/prisma:/app/prisma" \
               node:22-alpine sh -c "cd /app && npx prisma migrate deploy --schema /app/prisma/schema.prisma" \
               || echo "Migration note: ensure prisma CLI is available or run manually"
+
+            # Seed super_admin if not already present
+            DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
+            docker run --rm \
+              --network jarvis-net \
+              -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" \
+              postgres:15-alpine psql "$DB_URL" -c "
+                INSERT INTO \"AdminUser\" (\"id\", \"userId\", \"role\", \"permissions\", \"addedBy\")
+                SELECT gen_random_uuid()::text, u.\"id\", 'super_admin', '[]'::jsonb, NULL
+                FROM \"User\" u
+                WHERE u.\"email\" = 'kuhlaksana@gmail.com'
+                ON CONFLICT (\"userId\") DO NOTHING;
+              " && echo "super_admin seed: done" || echo "super_admin seed: skipped (table may not exist yet)"
 
             # Rebuild app + worker images
             docker compose build --no-cache app worker
