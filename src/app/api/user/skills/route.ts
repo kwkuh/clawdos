@@ -30,11 +30,17 @@ export async function GET() {
   if (!("memory" in installed)) installed["memory"] = true;
   if (!("web_search" in installed)) installed["web_search"] = true;
 
+  // Superpowers core skills — enabled by default for all users
+  const spCoreDefaults = ["sp_brainstorming", "sp_systematic_debugging", "sp_test_driven_development", "sp_writing_plans", "sp_verification_before_completion"];
+  for (const sid of spCoreDefaults) {
+    if (!(sid in installed)) installed[sid] = true;
+  }
+
   // Claw+ plans get more defaults pre-installed
-  const plan = user.plan || "trial";
-  if (plan !== "trial" && !("email_mgmt" in installed)) installed["email_mgmt"] = true;
-  if (plan !== "trial" && !("calendar" in installed)) installed["calendar"] = true;
-  if (plan !== "trial" && !("file_analysis" in installed)) installed["file_analysis"] = true;
+  const plan = user.plan || "free";
+  if (!("email_mgmt" in installed)) installed["email_mgmt"] = true;
+  if (!("calendar" in installed)) installed["calendar"] = true;
+  if (!("file_analysis" in installed)) installed["file_analysis"] = true;
 
   return NextResponse.json({ installed, plan });
 }
