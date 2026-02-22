@@ -32,7 +32,7 @@ export async function ensurePolarWebhook(): Promise<void> {
       return;
     }
 
-    const { items } = await listRes.json();
+    const { items } = await listRes.json() as any;
     const existing = (items || []).find((w: any) => w.url === WEBHOOK_URL);
 
     if (existing) {
@@ -60,7 +60,7 @@ export async function ensurePolarWebhook(): Promise<void> {
     });
 
     if (createRes.ok) {
-      const webhook = await createRes.json();
+      const webhook: any = await createRes.json();
       console.log("[polar-webhook] ✅ Registered:", WEBHOOK_URL, "id:", webhook.id);
     } else {
       const err = await createRes.text();
