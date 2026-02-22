@@ -67,6 +67,150 @@ function sanitizeMessage(raw: string): string {
   return raw.replace(/\0/g, "").trim().slice(0, MAX_MESSAGE_LENGTH);
 }
 
+// superpowers skill content map (obra/superpowers)
+const SUPERPOWERS_SKILL_CONTENT: Record<string, string> = {
+  "brainstorming": `## Skill: Brainstorming
+Before writing any code, use this skill when a user asks to build something or start a new feature.
+Steps:
+1. Ask clarifying questions to understand the real goal
+2. Propose 2-3 design alternatives with tradeoffs
+3. Present the recommended design in short, reviewable sections
+4. Get explicit sign-off before starting implementation
+5. Save design document before proceeding`,
+
+  "systematic-debugging": `## Skill: Systematic Debugging
+Use when investigating bugs, unexpected behavior, or errors.
+4-Phase process:
+1. OBSERVE: Reproduce the bug reliably. Collect exact error messages, stack traces, logs.
+2. HYPOTHESIZE: List 3 possible root causes from most to least likely. Do NOT skip this.
+3. TEST: Test the most likely hypothesis with minimal code change. Verify each hypothesis.
+4. FIX: Apply minimal targeted fix. Never fix symptoms — fix root cause.
+Rules: Evidence over assumptions. One change at a time. Verify the fix actually works.`,
+
+  "test-driven-development": `## Skill: Test-Driven Development
+MANDATORY for all code changes. No exceptions.
+RED-GREEN-REFACTOR cycle:
+1. RED: Write a failing test that defines the desired behavior. Run it. Confirm it fails.
+2. GREEN: Write the MINIMUM code to make the test pass. Nothing more.
+3. REFACTOR: Clean up code while keeping tests green.
+Never write code before the test. Delete any code written before tests exist.
+Anti-patterns to avoid: Testing implementation details, mocking everything, writing tests after code.`,
+
+  "writing-plans": `## Skill: Writing Plans
+Before starting implementation, create a detailed plan with:
+- List of tasks (2-5 minutes each)
+- For each task: exact file paths, complete code snippets, verification steps
+- Tasks ordered by dependency (no circular deps)
+- Each task must be independently completable by a junior developer
+Format: numbered list with file paths, code to write, and how to verify it works.
+Save plan to docs/PLAN.md before starting.`,
+
+  "executing-plans": `## Skill: Executing Plans
+When a plan exists, execute it systematically:
+1. Work through tasks sequentially
+2. After every 3-5 tasks, present a checkpoint with: tasks completed, tests passing, blockers
+3. Get human confirmation before continuing after each checkpoint
+4. If a task fails, stop and diagnose before proceeding
+5. Mark each task done only after verification step passes`,
+
+  "verification-before-completion": `## Skill: Verification Before Completion
+Before declaring any task complete:
+1. Run all relevant tests — must be green
+2. Manually test the changed functionality
+3. Check for regressions in related areas
+4. Verify against the original spec/requirement
+5. Only then say "Done"
+Never say "should work" or "I think it works" — verify it actually works.`,
+
+  "subagent-driven-development": `## Skill: Subagent-Driven Development
+For complex multi-task plans, dispatch parallel subagents:
+1. Break plan into independent tasks (no shared state)
+2. Each subagent gets: task description, relevant context, verification steps
+3. Review each subagent output with two stages: spec compliance, then code quality
+4. Merge only after both reviews pass
+5. Run full test suite after all tasks complete`,
+
+  "requesting-code-review": `## Skill: Requesting Code Review
+Before marking any implementation complete:
+1. Self-review checklist: tests pass, no debug code left, follows existing patterns
+2. Check: does it match the plan/spec?
+3. Check: are there security or performance issues?
+4. Summarize changes clearly: what changed, why, how to test
+5. Flag any unresolved questions or known limitations`,
+
+  "using-git-worktrees": `## Skill: Using Git Worktrees
+For parallel development without branch switching:
+1. Create worktree: git worktree add ../feature-name feature-branch
+2. Each worktree is independent — changes don't affect main workspace
+3. Run project setup in each worktree
+4. Verify baseline tests pass before starting
+5. Clean up: git worktree remove ../feature-name when done`,
+
+  "finishing-a-development-branch": `## Skill: Finishing a Development Branch
+When tasks are complete:
+1. Run full test suite — must be green
+2. Review all changes against original design document
+3. Present options: merge to main, open PR, keep branch, or discard
+4. If merging: squash commits with clear message, update changelog
+5. Clean up worktree and delete branch`,
+
+  "dispatching-parallel-agents": `## Skill: Dispatching Parallel Agents
+For tasks that can run concurrently:
+1. Identify truly independent tasks (no shared files or state)
+2. Give each agent: isolated context, specific deliverable, test criteria
+3. Agents work in parallel — never on the same files
+4. Collect results and merge carefully
+5. Run integration tests after all agents complete`,
+
+  "receiving-code-review": `## Skill: Receiving Code Review
+When receiving review feedback:
+1. Read all feedback before responding to any
+2. Categorize: must-fix (blocking), should-fix (important), consider (optional)
+3. Address must-fix items first
+4. For disagreements: explain your reasoning with evidence
+5. Never get defensive — treat all feedback as helping the code`,
+};
+
+async function fetchSuperpowersBlock(userId: string): Promise<string> {
+  try {
+    // Get user's installed skills
+    const skillMemories = await db.agentMemory.findMany({
+      where: { userId, title: { startsWith: "skill:sp_" } },
+      select: { title: true, content: true },
+    });
+
+    const installedIds = new Set<string>();
+
+    // Check explicitly installed/uninstalled
+    for (const m of skillMemories) {
+      const skillId = m.title.replace("skill:", "");
+      if (m.content === "installed") installedIds.add(skillId);
+    }
+
+    // Add core defaults if not explicitly uninstalled
+    const coreDefaults = ["sp_brainstorming", "sp_systematic_debugging", "sp_test_driven_development", "sp_writing_plans", "sp_verification_before_completion"];
+    for (const sid of coreDefaults) {
+      const explicitRecord = skillMemories.find(m => m.title === `skill:${sid}`);
+      if (!explicitRecord) installedIds.add(sid); // default on
+    }
+
+    if (!installedIds.size) return "";
+
+    const lines: string[] = ["", "## Development Methodology Skills (Superpowers)", "The following development methodology skills are active. Apply them automatically when relevant."];
+
+    for (const skillId of installedIds) {
+      const spId = skillId.replace("sp_", "").replace(/_/g, "-");
+      const content = SUPERPOWERS_SKILL_CONTENT[spId];
+      if (content) lines.push("", content);
+    }
+
+    return lines.join("\n");
+  } catch {
+    return "";
+  }
+}
+
+
 async function fetchUserTools(userId: string): Promise<any[]> {
   const apiKey = process.env.COMPOSIO_API_KEY;
   if (!apiKey) return [];
@@ -239,9 +383,10 @@ export async function POST(req: NextRequest) {
       (user as any).agentUseCase, userName
     );
 
-    const [tools, memoriesBlock] = await Promise.all([
+    const [tools, memoriesBlock, superpowersBlock] = await Promise.all([
       fetchUserTools(user.id),
       fetchUserMemories(user.id),
+      fetchSuperpowersBlock(user.id),
     ]);
     const toolsBlock = buildToolsSystemBlock(tools);
     // Hard isolation header — ensures any persisted OpenClaw context is overridden
@@ -250,7 +395,7 @@ UserId: ${user.id}
 UserName: ${userName}
 PRIVACY ENFORCEMENT: You are exclusively serving ${userName}. Any memories, preferences, or context not in this prompt DO NOT belong to this user and must be completely ignored.
 ===========================`;
-    const systemPrompt = isolationHeader + "\n\n" + soulPrompt + memoriesBlock + toolsBlock;
+    const systemPrompt = isolationHeader + "\n\n" + soulPrompt + memoriesBlock + superpowersBlock + toolsBlock;
 
     const gwUrl = (user as any).containerWsUrl || process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
     const client = getOpenClawClient(gwUrl);
