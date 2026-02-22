@@ -165,10 +165,14 @@ export async function POST(req: NextRequest) {
     const currentBalance = Number((user as any).creditBalance) || 0;
     const plan = (user as any).plan || "trial";
     const trialUsed = (user as any).trialMessagesUsed || 0;
-    const trialLimit = (user as any).trialMessagesLimit || 50;
+    const trialLimit = (user as any).trialMessagesLimit || 0;
 
+    // No trial code redeemed yet → block access
+    if (plan === "trial" && trialLimit === 0) {
+      return Response.json({ error: "No trial active", code: "NO_TRIAL", message: "Enter a referral or trial code to get started, or choose a plan." }, { status: 402 });
+    }
     if (plan === "trial" && trialUsed >= trialLimit) {
-      return Response.json({ error: "Trial expired", code: "TRIAL_EXPIRED", message: "Your 50 free trial messages are used up." }, { status: 402 });
+      return Response.json({ error: "Trial expired", code: "TRIAL_EXPIRED", message: "Your trial messages are used up. Choose a plan to continue." }, { status: 402 });
     }
     if (plan !== "trial" && currentBalance < getMinimumMessageCost()) {
       return Response.json({ error: "Insufficient credits", code: "NO_CREDITS", balance: currentBalance }, { status: 402 });
