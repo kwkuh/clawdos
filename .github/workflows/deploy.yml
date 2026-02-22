@@ -82,8 +82,22 @@ jobs:
             mkdir -p /root/backups
             docker exec jarvis-db pg_dump -U jarvis -d jarvismd --clean --if-exists | gzip > /root/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.gz
 
-            # Rebuild app image
-            docker compose build --no-cache app
+
+            # Copy prisma schema into worker for its own Prisma client
+            mkdir -p worker/prisma
+            cp prisma/schema.prisma worker/prisma/schema.prisma
+
+            # Apply pending DB migrations
+            echo "Running DB migrations..."
+            docker run --rm \
+              --network jarvis-net \
+              -e DATABASE_URL="$(grep ^DATABASE_URL .env | cut -d= -f2-)" \
+              -v "$(pwd)/prisma:/app/prisma" \
+              node:22-alpine sh -c "cd /app && npx prisma migrate deploy --schema /app/prisma/schema.prisma" \
+              || echo "Migration note: ensure prisma CLI is available or run manually"
+
+            # Rebuild app + worker images
+            docker compose build --no-cache app worker
 
             # Bring up ALL services (recreate app, keep others running)
             docker compose up -d
