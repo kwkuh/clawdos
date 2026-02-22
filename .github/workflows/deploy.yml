@@ -55,53 +55,22 @@ jobs:
             upsert_env POLAR_PRICE_ID_CLAW '${{ secrets.POLAR_PRICE_ID_CLAW }}'
             upsert_env POLAR_PRICE_ID_PRO '${{ secrets.POLAR_PRICE_ID_PRO }}'
             upsert_env POLAR_PRICE_ID_TEAM '${{ secrets.POLAR_PRICE_ID_TEAM }}'
-            # Auto-fetch Polar price IDs if missing
-            POLAR_TOKEN_VAL=$(grep ^POLAR_ACCESS_TOKEN .env | cut -d= -f2-)
-            if [ -n "$POLAR_TOKEN_VAL" ]; then
-              echo "Fetching Polar price IDs..."
-              ALL_PRODUCTS=$(curl -sf \
-                -H "Authorization: Bearer $POLAR_TOKEN_VAL" \
-                -H "Accept: application/json" \
-                "https://api.polar.sh/v1/products?organization_id=55ab9ecb-900c-470b-a057-9d62fee148ec&limit=20" 2>/dev/null || echo "{}")
-              PRO_PRICE=$(echo "$ALL_PRODUCTS" | python3 -c "
-import sys, json
-data = json.load(sys.stdin)
-for p in data.get('items', []):
-    if 'pro' in p.get('name','').lower():
-        for pr in p.get('prices', []):
-            if pr.get('type') in ('recurring','one_time'):
-                print(pr['id']); break
-" 2>/dev/null)
-              TEAM_PRICE=$(echo "$ALL_PRODUCTS" | python3 -c "
-import sys, json
-data = json.load(sys.stdin)
-for p in data.get('items', []):
-    if 'team' in p.get('name','').lower():
-        for pr in p.get('prices', []):
-            if pr.get('type') in ('recurring','one_time'):
-                print(pr['id']); break
-" 2>/dev/null)
-              CLAW_PRICE=$(echo "$ALL_PRODUCTS" | python3 -c "
-import sys, json
-data = json.load(sys.stdin)
-for p in data.get('items', []):
-    n = p.get('name','').lower()
-    if 'claw' in n and 'pro' not in n and 'team' not in n:
-        for pr in p.get('prices', []):
-            if pr.get('type') in ('recurring','one_time'):
-                print(pr['id']); break
-" 2>/dev/null)
-              [ -n "$PRO_PRICE" ]  && upsert_env POLAR_PRICE_ID_CLAW_PRO  "$PRO_PRICE"
-              [ -n "$PRO_PRICE" ]  && upsert_env POLAR_PRICE_ID_PRO        "$PRO_PRICE"
-              [ -n "$TEAM_PRICE" ] && upsert_env POLAR_PRICE_ID_CLAW_TEAM  "$TEAM_PRICE"
-              [ -n "$TEAM_PRICE" ] && upsert_env POLAR_PRICE_ID_TEAM       "$TEAM_PRICE"
-              [ -n "$CLAW_PRICE" ] && upsert_env POLAR_PRICE_ID_CLAW       "$CLAW_PRICE"
-              echo "Polar price IDs: PRO=$PRO_PRICE TEAM=$TEAM_PRICE CLAW=$CLAW_PRICE"
-            fi
-
-            upsert_env OPENCLAW_DIR '/var/openclaw'
+            upsert_env OPENCLAWDIR '/var/openclaw'
             # OpenClaw gateway: socat bridge port from app container
             upsert_env OPENCLAW_GATEWAY_URL 'ws://host.docker.internal:18790'
+
+            # Auto-fetch missing Polar price IDs from Polar API
+            POLAR_TOKEN_VAL=$(grep ^POLAR_ACCESS_TOKEN .env | cut -d= -f2-)
+            if [ -n "$POLAR_TOKEN_VAL" ] && command -v jq &>/dev/null; then
+              POLAR_JSON=$(curl -sf -H "Authorization: Bearer $POLAR_TOKEN_VAL" -H "Accept: application/json" "https://api.polar.sh/v1/products?organization_id=55ab9ecb-900c-470b-a057-9d62fee148ec&limit=20" 2>/dev/null || echo '{}')
+              PRO_PRICE=$(echo "$POLAR_JSON" | jq -r '.items[]? | select(.name | ascii_downcase | test("pro")) | .prices[0].id // empty' 2>/dev/null | head -1)
+              TEAM_PRICE=$(echo "$POLAR_JSON" | jq -r '.items[]? | select(.name | ascii_downcase | test("team")) | .prices[0].id // empty' 2>/dev/null | head -1)
+              CLAW_PRICE=$(echo "$POLAR_JSON" | jq -r '.items[]? | select((.name | ascii_downcase | test("claw")) and (.name | ascii_downcase | test("pro|team") | not)) | .prices[0].id // empty' 2>/dev/null | head -1)
+              [ -n "$PRO_PRICE" ]  && upsert_env POLAR_PRICE_ID_CLAW_PRO  "$PRO_PRICE"  && upsert_env POLAR_PRICE_ID_PRO "$PRO_PRICE"
+              [ -n "$TEAM_PRICE" ] && upsert_env POLAR_PRICE_ID_CLAW_TEAM "$TEAM_PRICE" && upsert_env POLAR_PRICE_ID_TEAM "$TEAM_PRICE"
+              [ -n "$CLAW_PRICE" ] && upsert_env POLAR_PRICE_ID_CLAW      "$CLAW_PRICE"
+              echo "Polar prices: CLAW=$CLAW_PRICE PRO=$PRO_PRICE TEAM=$TEAM_PRICE"
+            fi
 
             # Fix OpenClaw workspace permissions (app runs as UID 1001)
             mkdir -p /var/openclaw/workspace/users
@@ -116,7 +85,7 @@ for p in data.get('items', []):
             # Install + configure fail2ban if not present
             if ! command -v fail2ban-client &>/dev/null; then
               apt-get update -qq && apt-get install -y -qq fail2ban
-              printf '[DEFAULT]\nbantime  = 1h\nfindtime = 10m\nmaxretry = 5\nbackend  = systemd\n\n[sshd]\nenabled  = true\nport     = ssh\nlogpath  = %%(sshd_log)s\nmaxretry = 3\nbantime  = 24h\n\n[nginx-http-auth]\nenabled  = true\n' > /etc/fail2ban/jail.local
+              printf '[DEFAULT]\nbantim  = 1h\nfindtime = 10m\nmaxretry = 5\nbackend  = systemd\n\n[sshd]\nenabled  = true\nport     = ssh\nlogpath  = %%(sshd_log)s\nmaxretry = 3\nbantim  = 24h\n\n[nginx-http-auth]\nenabled  = true\n' > /etc/fail2ban/jail.local
               systemctl enable fail2ban
               systemctl start fail2ban
               echo "Fail2ban installed and configured"
