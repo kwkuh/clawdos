@@ -180,6 +180,20 @@ function ChatContent() {
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({ error: "Unknown error" }));
+        // Handle billing-related errors specially
+        if (err.code === "NO_TRIAL" || err.code === "TRIAL_EXPIRED" || err.code === "NO_CREDITS") {
+          setMessages((prev) => prev.map((m) => m.id === assistantId ? {
+            ...m,
+            content: err.code === "NO_TRIAL"
+              ? "⚠️ No trial active. Enter a referral code or [choose a plan](/billing) to get started."
+              : err.code === "TRIAL_EXPIRED"
+              ? "⚠️ Trial messages used up. [Choose a plan](/billing) to continue."
+              : "⚠️ Insufficient credits. [Top up your balance](/billing) to continue.",
+            isStreaming: false
+          } : m));
+          setIsLoading(false);
+          return;
+        }
         throw new Error(err.error || `HTTP ${res.status}`);
       }
       if (!res.body) throw new Error("No response stream");
