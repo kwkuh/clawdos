@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
 import { Providers } from "@/components/providers";
+import { readSettings } from "@/app/api/admin/settings/route";
 
 export const viewport: Viewport = {
   themeColor: "#0A0A0F",
@@ -8,17 +9,45 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export const metadata: Metadata = {
-  title: "Jarvis.md — Your AI Agent, Always On",
-  description: "Deploy your personal AI agent in seconds. It handles email, calendar, research — while you focus on what matters.",
-  openGraph: {
-    title: "Jarvis.md — Your AI Agent, Always On",
-    description: "Deploy your personal AI agent in seconds. Multi-model, persistent memory, agent orchestration.",
-    url: "https://jarvis.md",
-    siteName: "Jarvis.md",
-    type: "website",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  let seo: any = {};
+  let platform: any = {};
+  try {
+    const settings = readSettings();
+    seo = settings.seo || {};
+    platform = settings.platform || {};
+  } catch {}
+
+  const title = seo.title || "Jarvis.md — Your AI Agent, Always On";
+  const description = seo.description || "Deploy your personal AI agent in seconds. It handles email, calendar, research — while you focus on what matters.";
+  const url = seo.canonicalUrl || platform.domain ? `https://${platform.domain}` : "https://jarvis.md";
+  const siteName = platform.name || "Jarvis.md";
+  const ogImage = seo.ogImage || seo.ogImageUrl || "";
+
+  return {
+    title,
+    description,
+    keywords: seo.keywords,
+    robots: seo.robots || "index, follow",
+    alternates: { canonical: url },
+    verification: seo.googleSiteVerification ? { google: seo.googleSiteVerification } : undefined,
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName,
+      type: "website",
+      ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630 }] } : {}),
+    },
+    twitter: {
+      card: (seo.twitterCard as any) || "summary_large_image",
+      title,
+      description,
+      site: seo.twitterSite || undefined,
+      ...(ogImage ? { images: [ogImage] } : {}),
+    },
+  };
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
