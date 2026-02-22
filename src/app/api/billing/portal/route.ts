@@ -8,9 +8,14 @@ export async function GET() {
     if (!session?.user?.email) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
     const user = await db.user.findUnique({ where: { email: session.user.email } });
-    if (!user?.stripeCustomerId) return Response.json({ error: "No billing account" }, { status: 404 });
+    // stripeCustomerId field stores the Polar customer ID
+    if (!(user as any)?.stripeCustomerId)
+      return Response.json(
+        { error: "No billing account found. Subscribe to a plan first." },
+        { status: 404 }
+      );
 
-    const portal = await getCustomerPortal(user.stripeCustomerId);
+    const portal = await getCustomerPortal((user as any).stripeCustomerId);
     return Response.json({ url: portal.url });
   } catch (e: any) {
     console.error("[Billing Portal]", e);
