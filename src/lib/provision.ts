@@ -10,6 +10,7 @@ interface ProvisionOpts {
   useCase: string;
   aiMode: string;
   apiKey?: string;
+  displayName?: string; // email prefix or user name for container naming
 }
 
 function generateSoulMd(name: string, personality: string, useCase: string): string {
@@ -142,6 +143,7 @@ export async function provisionAgent(
       body: JSON.stringify({
         agentId: userId,
         agentName: opts.agentName,
+        displayName: opts.displayName,
         personality: opts.personality,
         useCase: opts.useCase,
         soulMd,

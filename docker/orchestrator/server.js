@@ -24,8 +24,12 @@ function safeExec(cmd, timeout = 15000) {
   try { return execSync(cmd, { encoding: "utf-8", timeout }).trim(); } catch { return ""; }
 }
 
-function cname(agentId) {
-  return `jarvis-agent-${agentId.replace(/[^a-zA-Z0-9]/g, "").slice(0, 12)}`;
+function cname(agentId, displayName) {
+  // Prefer displayName (email prefix or user name) for human-readable container names
+  const base = displayName
+    ? displayName.replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 12)
+    : agentId.replace(/[^a-zA-Z0-9]/g, "").slice(0, 12);
+  return `jarvis-agent-${base}`;
 }
 
 // ============================================================
@@ -33,10 +37,10 @@ function cname(agentId) {
 // ============================================================
 
 app.post("/agents", async (req, res) => {
-  const { agentId, agentName, personality, useCase, soulMd, modelsJson, openclawJson } = req.body;
+  const { agentId, agentName, displayName, personality, useCase, soulMd, modelsJson, openclawJson } = req.body;
   if (!agentId) return res.status(400).json({ error: "agentId required" });
 
-  const name = cname(agentId);
+  const name = cname(agentId, displayName);
   const agentDir = path.join(AGENTS_BASE, agentId);
 
   try {

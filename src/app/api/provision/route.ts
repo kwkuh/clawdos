@@ -23,11 +23,18 @@ export async function POST(req: NextRequest) {
     });
 
     // Start provisioning (async but respond immediately)
+    // Build a human-readable displayName for container naming: name > email prefix > fallback
+    const emailPrefix = user.email?.split("@")[0] || "";
+    const displayName = ((user as any).name || emailPrefix || "user")
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .toLowerCase()
+      .slice(0, 12);
     const result = await provisionAgent(user.id, {
       agentName: (user as any).agentName || "Jarvis",
       personality: (user as any).agentPersonality || "friendly",
       useCase: (user as any).agentUseCase || "general",
       aiMode: (user as any).aiMode || "managed",
+      displayName,
     });
 
     if (result.success) {
