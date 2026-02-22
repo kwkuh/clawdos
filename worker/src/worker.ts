@@ -59,7 +59,7 @@ export function startWorker() {
         const duration = ((Date.now() - startTime) / 1000).toFixed(1);
         await updateTaskResult(taskId, output, true);
 
-        console.log(`[worker] ✅ Task "${title}" completed in ${duration}s — ${output.length} chars`);
+        console.log(`[worker] ✅ Task "${title}" completed in ${duration}s ‑ ${output.length} chars`);
 
       } catch (err: any) {
         console.error(`[worker] Task ${taskId} error:`, err.message);
@@ -68,7 +68,7 @@ export function startWorker() {
       }
     },
     {
-      connection: createRedisConnection(),
+      connection: createRedisConnection() as any,
       concurrency: 3,  // Process up to 3 tasks simultaneously
       limiter: {
         max: 10,       // Max 10 jobs per interval
