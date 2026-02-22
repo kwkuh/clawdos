@@ -4,6 +4,7 @@ import { getOpenClawClient } from "@/lib/openclaw/client";
 import { db } from "@/lib/db";
 import { calculateMessageCost, deductCredits, getMinimumMessageCost } from "@/lib/credits";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { listConnectedAccounts, composioUserId } from "@/lib/composio";
 import path from "path";
 import fs from "fs";
 
@@ -11,11 +12,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
-
-// ── Limits ──────────────────────────────────────────────────────
-const MAX_MESSAGE_LENGTH = 32_000; // ~8k tokens, generous but bounded
-const RATE_LIMIT_MESSAGES = 30;    // 30 messages per minute per user
-const RATE_LIMIT_WINDOW   = 60;    // seconds
+const COMPOSIO_V3 = "https://backend.composio.dev/api/v3";
+const MAX_MESSAGE_LENGTH = 32_000;
+const RATE_LIMIT_MESSAGES = 30;
+const RATE_LIMIT_WINDOW   = 60;
+const MAX_TOOL_ITERATIONS = 5;
 
 function generateTitle(message: string): string {
   const clean = message.replace(/\n/g, " ").trim();
@@ -26,18 +27,6 @@ function generateTitle(message: string): string {
   return title + "...";
 }
 
-// Read user SOUL.md and build system prompt for OpenClaw injection
-function getUserSystemPrompt(userId: string): string | null {
-  try {
-    const soulPath = path.join(OPENCLAW_DIR, "workspace", "users", userId, "SOUL.md");
-    if (fs.existsSync(soulPath)) {
-      return fs.readFileSync(soulPath, "utf8");
-    }
-  } catch {}
-  return null;
-}
-
-// Ensure SOUL.md exists — write minimal fallback if onboarding was skipped
 function ensureUserSoul(
   userId: string, agentName: string | null, personality: string | null,
   useCase: string | null, userName: string
@@ -45,7 +34,7 @@ function ensureUserSoul(
   const soulPath = path.join(OPENCLAW_DIR, "workspace", "users", userId, "SOUL.md");
   if (!fs.existsSync(soulPath)) {
     const minimal = [
-      `# ${agentName || "Jarvis"} — Private Agent for ${userName}`,
+      `# ${agentName || "Jarvis"} \u2013 Private Agent for ${userName}`,
       "",
       `You are **${agentName || "Jarvis"}**, a private AI agent created exclusively for **${userName}**.`,
       "This session is completely private. Your memory, conversations, and context belong only to this user.",
@@ -58,9 +47,86 @@ function ensureUserSoul(
   return fs.readFileSync(soulPath, "utf8");
 }
 
-// Sanitize input — strip null bytes, limit length
 function sanitizeMessage(raw: string): string {
   return raw.replace(/\0/g, "").trim().slice(0, MAX_MESSAGE_LENGTH);
+}
+
+async function fetchUserTools(userId: string): Promise<any[]> {
+  const apiKey = process.env.COMPOSIO_API_KEY;
+  if (!apiKey) return [];
+  try {
+    const cId = composioUserId(userId);
+    const accounts = await listConnectedAccounts(cId);
+    if (!accounts.length) return [];
+
+    const slugs = [...new Set(accounts.map((a: any) => a.toolkit?.slug || a.appName || "").filter(Boolean))] as string[];
+
+    const results = await Promise.allSettled(
+      slugs.slice(0, 3).map(async (slug: string) => {
+        const params = new URLSearchParams({ toolkit_slug: slug, limit: "20" });
+        const res = await fetch(`${COMPOSIO_V3}/tools?${params}`, {
+          headers: { "x-api-key": apiKey, "Content-Type": "application/json" },
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        return (data?.items || []).map((t: any) => ({
+          name: t.slug || t.name || "",
+          description: t.description || t.display_name || "",
+        }));
+      })
+    );
+
+    return results.flatMap((r) => r.status === "fulfilled" ? r.value : []);
+  } catch (e) {
+    console.error("[chat] fetchUserTools error:", e);
+    return [];
+  }
+}
+
+function buildToolsSystemBlock(tools: any[]): string {
+  if (!tools.length) return "";
+  return [
+    "",
+    "## Connected App Tools",
+    "You have access to the following tools via the user's connected apps.",
+    "To call a tool, respond with ONLY this JSON block (no other text):",
+    "```tool_call",
+    JSON.stringify({ tool: "<TOOL_NAME>", params: { "<param>": "<value>" } }, null, 2),
+    "```",
+    "After a tool executes, you will receive the result and can continue.",
+    "",
+    "Available tools:",
+    ...tools.map((t) => `- **${t.name}**: ${t.description}`),
+  ].join("\n");
+}
+
+function parseToolCall(response: string): { tool: string; params: Record<string, any> } | null {
+  const match = response.match(/```tool_call\s*([\s\S]*?)```/);
+  if (!match) return null;
+  try {
+    const parsed = JSON.parse(match[1].trim());
+    if (parsed?.tool) return parsed;
+  } catch {}
+  return null;
+}
+
+async function executeTool(userId: string, toolName: string, params: Record<string, any>): Promise<string> {
+  const apiKey = process.env.COMPOSIO_API_KEY;
+  if (!apiKey) return "Error: COMPOSIO_API_KEY not set";
+  try {
+    const cId = composioUserId(userId);
+    const res = await fetch(`${COMPOSIO_V3}/tools/execute/${encodeURIComponent(toolName)}`, {
+      method: "POST",
+      headers: { "x-api-key": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ user_id: cId, input: params || {} }),
+    });
+    const text = await res.text();
+    if (!res.ok) return `Tool error ${res.status}: ${text.slice(0, 300)}`;
+    const data = JSON.parse(text);
+    return JSON.stringify(data?.data ?? data, null, 2).slice(0, 4000);
+  } catch (e: any) {
+    return `Tool execution failed: ${e.message}`;
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -72,7 +138,6 @@ export async function POST(req: NextRequest) {
     if (!user) return Response.json({ error: "User not found" }, { status: 401 });
     if ((user as any).suspended) return Response.json({ error: "Account suspended" }, { status: 403 });
 
-    // ── Rate limit: 30 msg/min per user ──
     const rl = checkRateLimit(`chat:user:${user.id}`, { limit: RATE_LIMIT_MESSAGES, window: RATE_LIMIT_WINDOW });
     if (!rl.ok) {
       return Response.json(
@@ -97,7 +162,6 @@ export async function POST(req: NextRequest) {
     const rawMessage = body.message;
     if (!rawMessage || typeof rawMessage !== "string") return Response.json({ error: "Message required" }, { status: 400 });
 
-    // ── Sanitize + length guard ──
     const message = sanitizeMessage(rawMessage);
     if (message.length === 0) return Response.json({ error: "Empty message" }, { status: 400 });
 
@@ -113,7 +177,6 @@ export async function POST(req: NextRequest) {
       isNew = true;
     }
 
-    // Save user message
     if (convId) {
       await db.message.create({ data: { conversationId: convId, userId: user.id, role: "user", content: message } });
       if (!isNew) {
@@ -124,15 +187,16 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // ── Private per-user session key ──
     const ocSessionKey = `agent:user:${user.id}:main`;
-
-    // ── Load + ensure SOUL.md — inject as system prompt ──
     const userName = user.name || session.user.email?.split("@")[0] || "User";
-    const systemPrompt = ensureUserSoul(
+    const soulPrompt = ensureUserSoul(
       user.id, (user as any).agentName, (user as any).agentPersonality,
       (user as any).agentUseCase, userName
     );
+
+    const tools = await fetchUserTools(user.id);
+    const toolsBlock = buildToolsSystemBlock(tools);
+    const systemPrompt = soulPrompt + toolsBlock;
 
     const gwUrl = (user as any).containerWsUrl || process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
     const client = getOpenClawClient(gwUrl);
@@ -146,75 +210,88 @@ export async function POST(req: NextRequest) {
         const safeEnqueue = (data: Uint8Array) => {
           if (!streamClosed) { try { controller.enqueue(data); } catch { streamClosed = true; } }
         };
+
         try {
           if (convId) {
-            safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "meta", conversationId: convId })}
-
-`));
+            safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "meta", conversationId: convId })}\n\n`));
           }
 
-          await client.sendMessage({
-            sessionKey: ocSessionKey,
-            message,
-            systemPrompt,  // ← injected per-user persona on every call
-            onChunk: (chunk: string) => {
-              fullResponse += chunk;
-              safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "chunk", content: chunk })}
+          let currentMessage = message;
+          let iteration = 0;
 
-`));
-            },
-            onThinking: (thought: string) => {
-              safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "thinking", content: thought })}
+          while (iteration < MAX_TOOL_ITERATIONS) {
+            iteration++;
+            let iterationResponse = "";
 
-`));
-            },
-            onDone: async () => {
-              try {
-                const inputTokens = Math.ceil(message.length / 4);
-                const outputTokens = Math.ceil(fullResponse.length / 4);
-                const cost = await calculateMessageCost(detectedModel, inputTokens, outputTokens, plan, isByok);
+            await client.sendMessage({
+              sessionKey: ocSessionKey,
+              message: currentMessage,
+              systemPrompt,
+              onChunk: (chunk: string) => {
+                iterationResponse += chunk;
+                fullResponse += chunk;
+                safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "chunk", content: chunk })}\n\n`));
+              },
+              onThinking: (thought: string) => {
+                safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "thinking", content: thought })}\n\n`));
+              },
+              onDone: async () => {},
+              onError: (error: string) => {
+                safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", content: error })}\n\n`));
+              },
+            });
 
-                let creditResult = { success: true, newBalance: currentBalance };
-                if (plan === "trial") {
-                  await db.$executeRaw`UPDATE "User" SET "trialMessagesUsed" = "trialMessagesUsed" + 1 WHERE "id" = ${user.id}`;
-                } else {
-                  creditResult = await deductCredits(user.id, cost.totalCost, `Chat: ${detectedModel}`, { model: detectedModel, inputTokens, outputTokens, margin: cost.margin });
-                }
+            const toolCall = parseToolCall(iterationResponse);
+            if (!toolCall) break;
 
-                if (convId && fullResponse) {
-                  await db.$executeRaw`
-                    INSERT INTO "Message" ("id", "conversationId", "userId", "role", "content", "modelUsed", "tokenCost", "creditCharged", "inputTokens", "outputTokens", "source", "createdAt")
-                    VALUES (gen_random_uuid()::text, ${convId}, ${user.id}, 'assistant', ${fullResponse}, ${detectedModel}, ${cost.ourCost}, ${cost.totalCost}, ${inputTokens}, ${outputTokens}, 'web', NOW())
-                  `;
-                  await db.conversation.update({ where: { id: convId }, data: { updatedAt: new Date() } });
-                  await db.$executeRaw`UPDATE "User" SET "tokensUsed" = COALESCE("tokensUsed", 0) + ${inputTokens + outputTokens} WHERE "id" = ${user.id}`;
-                }
+            safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "tool_call", tool: toolCall.tool, params: toolCall.params })}\n\n`));
 
-                controller.enqueue(encoder.encode(`data: ${JSON.stringify({
-                  type: "usage", model: detectedModel, inputTokens, outputTokens,
-                  cost: cost.totalCost, balance: creditResult.newBalance, plan,
-                  trialUsed: plan === "trial" ? trialUsed + 1 : undefined,
-                  trialLimit: plan === "trial" ? trialLimit : undefined,
-                })}
+            const toolResult = await executeTool(user.id, toolCall.tool, toolCall.params);
 
-`));
-              } catch (e) { console.error("[chat] save/credit error:", e); }
-              safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}
+            safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "tool_result", tool: toolCall.tool, result: toolResult.slice(0, 500) })}\n\n`));
 
-`));
-              if (!streamClosed) { try { controller.close(); } catch {} streamClosed = true; }
-            },
-            onError: (error: string) => {
-              safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", content: error })}
+            currentMessage = `[TOOL RESULT for ${toolCall.tool}]\n${toolResult}\n\nPlease continue based on this result.`;
+          }
 
-`));
-              if (!streamClosed) { try { controller.close(); } catch {} streamClosed = true; }
-            },
-          });
+          try {
+            const inputTokens = Math.ceil(message.length / 4);
+            const outputTokens = Math.ceil(fullResponse.length / 4);
+            const cost = await calculateMessageCost(detectedModel, inputTokens, outputTokens, plan, isByok);
+
+            let creditResult = { success: true, newBalance: currentBalance };
+            if (plan === "trial") {
+              await db.$executeRaw`UPDATE "User" SET "trialMessagesUsed" = "trialMessagesUsed" + 1 WHERE "id" = ${user.id}`;
+            } else {
+              creditResult = await deductCredits(user.id, cost.totalCost, `Chat: ${detectedModel}`, { model: detectedModel, inputTokens, outputTokens, margin: cost.margin });
+            }
+
+            if (convId && fullResponse) {
+              await db.$executeRaw`
+                INSERT INTO "Message" ("id", "conversationId", "userId", "role", "content", "modelUsed", "tokenCost", "creditCharged", "inputTokens", "outputTokens", "source", "createdAt")
+                VALUES (gen_random_uuid()::text, ${convId}, ${user.id}, 'assistant', ${fullResponse}, ${detectedModel}, ${cost.ourCost}, ${cost.totalCost}, ${inputTokens}, ${outputTokens}, 'web', NOW())
+              `;
+              await db.conversation.update({ where: { id: convId }, data: { updatedAt: new Date() } });
+              await db.$executeRaw`UPDATE "User" SET "tokensUsed" = COALESCE("tokensUsed", 0) + ${inputTokens + outputTokens} WHERE "id" = ${user.id}`;
+
+              const toolCallCount = Math.max(0, iteration - 1);
+              if (toolCallCount > 0 && plan !== "trial") {
+                await deductCredits(user.id, toolCallCount * 0.005, `Tools: ${toolCallCount}x`, {});
+              }
+            }
+
+            safeEnqueue(encoder.encode(`data: ${JSON.stringify({
+              type: "usage", model: detectedModel, inputTokens, outputTokens,
+              cost: cost.totalCost, balance: creditResult.newBalance, plan,
+              trialUsed: plan === "trial" ? trialUsed + 1 : undefined,
+              trialLimit: plan === "trial" ? trialLimit : undefined,
+            })}\n\n`));
+          } catch (e) { console.error("[chat] save/credit error:", e); }
+
+          safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
+          if (!streamClosed) { try { controller.close(); } catch {} streamClosed = true; }
+
         } catch (error: any) {
-          safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", content: error.message })}
-
-`));
+          safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", content: error.message })}\n\n`));
           if (!streamClosed) { try { controller.close(); } catch {} streamClosed = true; }
         }
       },
