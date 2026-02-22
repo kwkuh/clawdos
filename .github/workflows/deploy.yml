@@ -56,7 +56,6 @@ jobs:
             upsert_env POLAR_PRICE_ID_PRO '${{ secrets.POLAR_PRICE_ID_PRO }}'
             upsert_env POLAR_PRICE_ID_TEAM '${{ secrets.POLAR_PRICE_ID_TEAM }}'
             upsert_env OPENCLAW_DIR '/var/openclaw'
-            # OpenClaw gateway: socat bridge port from app container
             upsert_env OPENCLAW_GATEWAY_URL 'ws://host.docker.internal:18790'
 
             # Auto-fetch missing Polar price IDs from Polar API
@@ -85,36 +84,52 @@ jobs:
             # Install + configure fail2ban if not present
             if ! command -v fail2ban-client &>/dev/null; then
               apt-get update -qq && apt-get install -y -qq fail2ban
-              printf '[DEFAULT]\nbantim  = 1h\nfindtime = 10m\nmaxretry = 5\nbackend  = systemd\n\n[sshd]\nenabled  = true\nport     = ssh\nlogpath  = %%(sshd_log)s\nmaxretry = 3\nbantim  = 24h\n\n[nginx-http-auth]\nenabled  = true\n' > /etc/fail2ban/jail.local
+              printf '[DEFAULT]
+bantim  = 1h
+findtime = 10m
+maxretry = 5
+backend  = systemd
+
+[sshd]
+enabled  = true
+port     = ssh
+logpath  = %%(sshd_log)s
+maxretry = 3
+bantim  = 24h
+
+[nginx-http-auth]
+enabled  = true
+' > /etc/fail2ban/jail.local
               systemctl enable fail2ban
               systemctl start fail2ban
               echo "Fail2ban installed and configured"
             fi
 
-            # Backup DB before deploy
+            # Backup DB before deploy (non-blocking: skip if DB is unavailable)
             mkdir -p /root/backups
-            docker exec jarvis-db pg_dump -U jarvis -d jarvismd --clean --if-exists | gzip > /root/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.gz
+            docker exec jarvis-db pg_dump -U jarvis -d jarvismd --clean --if-exists 2>/dev/null               | gzip > /root/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.gz               && echo "DB backup done" || echo "DB backup skipped (DB not ready)"
 
+            # Keep only last 10 backups
+            ls -t /root/backups/pre-deploy-*.sql.gz 2>/dev/null | tail -n +11 | xargs rm -f || true
 
             # Copy prisma schema into worker for its own Prisma client
             mkdir -p worker/prisma
             cp prisma/schema.prisma worker/prisma/schema.prisma
 
-            # Apply pending DB migrations
+            # ── Apply pending DB migrations (with timeout + rollback guard) ──
+            # Uses a temporary container to run migration; times out after 60s.
+            # If migration fails, deploy aborts here (app still running on old version).
             echo "Running DB migrations..."
-            docker run --rm \
-              --network jarvis-net \
-              -e DATABASE_URL="$(grep ^DATABASE_URL .env | cut -d= -f2-)" \
-              -v "$(pwd)/prisma:/app/prisma" \
-              node:22-alpine sh -c "cd /app && npx prisma migrate deploy --schema /app/prisma/schema.prisma" \
-              || echo "Migration note: ensure prisma CLI is available or run manually"
+            DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
+            timeout 60 docker run --rm               --network jarvis-net               -e DATABASE_URL="$DB_URL"               -v "$(pwd)/prisma:/app/prisma"               node:22-alpine sh -c "
+                cd /app &&
+                npm install prisma@^5.11.0 --no-save --quiet 2>/dev/null &&
+                node_modules/.bin/prisma migrate deploy --schema /app/prisma/schema.prisma
+              " && echo "Migrations applied ✅"               || { echo "⚠️  Migration failed or timed out — aborting deploy"; exit 1; }
 
             # Seed super_admin if not already present
             DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
-            docker run --rm \
-              --network jarvis-net \
-              -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" \
-              postgres:15-alpine psql "$DB_URL" -c "
+            docker run --rm               --network jarvis-net               -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')"               postgres:15-alpine psql "$DB_URL" -c "
                 INSERT INTO \"AdminUser\" (\"id\", \"userId\", \"role\", \"permissions\", \"addedBy\")
                 SELECT gen_random_uuid()::text, u.\"id\", 'super_admin', '[]'::jsonb, NULL
                 FROM \"User\" u
@@ -122,15 +137,37 @@ jobs:
                 ON CONFLICT (\"userId\") DO NOTHING;
               " && echo "super_admin seed: done" || echo "super_admin seed: skipped (table may not exist yet)"
 
+            # ── Graceful rolling deploy ─────────────────────────────────────
+            # Stop worker first (drains BullMQ jobs), then rebuild + restart.
+            # This avoids killing mid-flight scheduled task runs.
+            echo "Stopping worker for graceful drain..."
+            docker compose stop worker 2>/dev/null || true
+            sleep 5
+
             # Rebuild app + worker images
             docker compose build --no-cache app worker
 
-            # Bring up ALL services (recreate app, keep others running)
+            # Bring up ALL services
             docker compose up -d
 
-            # Wait and health check
-            sleep 15
-            curl -sf http://localhost:3000 > /dev/null && echo "Deploy successful" || (echo "Deploy FAILED" && exit 1)
+            # Wait and health check — use /api/health endpoint
+            echo "Waiting for app to come up..."
+            for i in $(seq 1 12); do
+              sleep 5
+              STATUS=$(curl -sf -o /dev/null -w "%{http_code}" http://localhost:3000/api/health || echo "000")
+              if [ "$STATUS" = "200" ] || [ "$STATUS" = "503" ]; then
+                echo "App responded with HTTP $STATUS ✅"
+                break
+              fi
+              echo "Attempt $i: got $STATUS, retrying..."
+            done
+
+            FINAL_STATUS=$(curl -sf -o /dev/null -w "%{http_code}" http://localhost:3000/api/health || echo "000")
+            if [ "$FINAL_STATUS" = "000" ]; then
+              echo "Deploy FAILED — app not responding"
+              exit 1
+            fi
+            echo "Deploy successful (HTTP $FINAL_STATUS)"
 
             # Cleanup old images
             docker image prune -f

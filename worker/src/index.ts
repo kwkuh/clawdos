@@ -2,10 +2,11 @@ import * as dotenv from "dotenv";
 dotenv.config();
 
 import { startPoller } from "./poller";
-import { startWorker } from "./worker";
+import { startWorkerWithRef, drainAndClose } from "./worker";
 import { startAutoTopupMonitor } from "./auto-topup";
 import { startLowBalanceMonitor } from "./low-balance";
 import { ensurePolarWebhook } from "./polar-webhook";
+import { startHeartbeat } from "./heartbeat";
 
 console.log("[jarvis-worker] Starting...");
 console.log(`  REDIS_URL:          ${process.env.REDIS_URL || "redis://localhost:6379"}`);
@@ -17,21 +18,31 @@ console.log(`  RESEND_API_KEY:     ${process.env.RESEND_API_KEY ? "set ✅" : "N
 // Auto-register Polar webhook on startup
 ensurePolarWebhook().catch(console.error);
 
-// Start the BullMQ worker (processes jobs from queue)
-startWorker();
+// Start the BullMQ worker (hold ref for graceful shutdown)
+startWorkerWithRef();
 
-// Start the cron poller (enqueues due scheduled tasks)
+// Start the cron poller
 startPoller();
 
-// Start the auto top-up monitor
+// Start monitors
 startAutoTopupMonitor();
-
-// Start the low-balance email alert monitor
 startLowBalanceMonitor();
+
+// Start heartbeat (writes to Redis every 2 min for health check)
+const stopHeartbeat = startHeartbeat(process.env.REDIS_URL || "redis://localhost:6379");
 
 console.log("[jarvis-worker] All services running ✅");
 
-process.on("SIGTERM", () => { console.log("[jarvis-worker] Shutting down..."); process.exit(0); });
-process.on("SIGINT", () => { console.log("[jarvis-worker] Shutting down..."); process.exit(0); });
+// ── Graceful shutdown ───────────────────────────────────────────────────────
+async function shutdown(signal: string) {
+  console.log(`[jarvis-worker] ${signal} received — draining jobs...`);
+  stopHeartbeat();
+  await drainAndClose(30_000);
+  console.log("[jarvis-worker] Shutdown complete.");
+  process.exit(0);
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT",  () => shutdown("SIGINT"));
 
 setInterval(() => {}, 60_000);

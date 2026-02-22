@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { getOpenClawClient } from "@/lib/openclaw/client";
 import { db } from "@/lib/db";
 import { calculateMessageCost, deductCredits, getMinimumMessageCost } from "@/lib/credits";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, acquireSession, releaseSession } from "@/lib/rate-limit";
 import { listConnectedAccounts, composioUserId } from "@/lib/composio";
 import path from "path";
 import fs from "fs";
@@ -170,11 +170,20 @@ export async function POST(req: NextRequest) {
     if (!user) return Response.json({ error: "User not found" }, { status: 401 });
     if ((user as any).suspended) return Response.json({ error: "Account suspended" }, { status: 403 });
 
-    const rl = checkRateLimit(`chat:user:${user.id}`, { limit: RATE_LIMIT_MESSAGES, window: RATE_LIMIT_WINDOW });
+    const rl = await checkRateLimit(`chat:user:${user.id}`, { limit: RATE_LIMIT_MESSAGES, window: RATE_LIMIT_WINDOW });
     if (!rl.ok) {
       return Response.json(
         { error: "Too many messages. Slow down.", code: "RATE_LIMITED", retryAfter: rl.retryAfter },
         { status: 429, headers: { "Retry-After": String(rl.retryAfter) } }
+      );
+    }
+
+    // Per-user concurrent session limit (prevents resource monopoly)
+    const sessionAcquired = await acquireSession(user.id, 3);
+    if (!sessionAcquired) {
+      return Response.json(
+        { error: "You already have too many active sessions. Please wait for one to finish.", code: "TOO_MANY_SESSIONS" },
+        { status: 429 }
       );
     }
 
@@ -342,8 +351,14 @@ PRIVACY ENFORCEMENT: You are exclusively serving ${userName}. Any memories, pref
       },
     });
 
-    return new Response(stream, { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" } });
+    // Release session when stream ends (via stream close or error)
+    const tracked = new TransformStream({
+      flush() { releaseSession(user.id); },
+    });
+
+    return new Response(stream.pipeThrough(tracked), { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" } });
   } catch (error: any) {
+    await releaseSession(user.id).catch(() => {});
     return Response.json({ error: error.message || "Internal error" }, { status: 500 });
   }
 }
