@@ -102,6 +102,40 @@ export async function POST(req: NextRequest) {
         break;
       }
 
+
+      // ── Reward referrer when referee converts to paid ──────────────
+      case "subscription.created": {
+        const meta = data?.metadata || {};
+        const userId = meta.userId;
+        if (userId) {
+          // Check if this user was referred
+          try {
+            const referral = await db.$queryRaw<any[]>`
+              SELECT r.id, r."referrerId"
+              FROM "Referral" r
+              WHERE r."refereeId" = ${userId} AND r."status" = 'pending'
+              LIMIT 1
+            `;
+            if (referral.length > 0) {
+              const { id: refId, referrerId } = referral[0];
+              const REWARD = 2.0;
+              await db.$transaction([
+                db.$executeRaw`UPDATE "Referral" SET "status" = 'rewarded', "rewardAmount" = ${REWARD}, "convertedAt" = NOW(), "rewardedAt" = NOW() WHERE "id" = ${refId}`,
+                db.$executeRaw`UPDATE "User" SET "creditBalance" = "creditBalance" + ${REWARD}, "totalCreditsAdded" = "totalCreditsAdded" + ${REWARD} WHERE "id" = ${referrerId}`,
+                db.$executeRaw`
+                  INSERT INTO "CreditTransaction" ("id", "userId", "type", "amount", "balance", "description", "metadata", "createdAt")
+                  VALUES (gen_random_uuid()::text, ${referrerId}, 'referral_reward', ${REWARD}, 0, ${'Referral reward — friend upgraded'}, '{"trigger":"referral"}'::jsonb, NOW())
+                `,
+              ]);
+              console.log("[Polar webhook] Referral reward $" + REWARD + " sent to referrer:", referrerId);
+            }
+          } catch (e) {
+            console.error("[Polar webhook] Referral reward error:", e);
+          }
+        }
+        break; // fall through handled above already
+      }
+
       // ── Subscription cancelled / expired ──
       case "subscription.revoked":
       case "subscription.canceled": {
