@@ -1,5 +1,5 @@
 // src/lib/polar.ts
-// Polar.sh REST API wrapper — no SDK, direct REST calls
+// Polar.sh REST API wrapper \u2014 no SDK, direct REST calls
 
 const POLAR_API = "https://api.polar.sh";
 const ACCESS_TOKEN = process.env.POLAR_ACCESS_TOKEN || "";
@@ -12,8 +12,6 @@ export const PLAN_CREDIT_MAP: Record<string, { credits: number; bonus: number; s
 };
 
 export const PLAN_PRODUCTS: Record<string, string> = {
-  // Map plan slug → Polar product_id
-  // Env var names match GitHub Actions secrets: POLAR_PRODUCT_ID_CLAW, PLAN_PRODUCT_ID_PRO, POLAR_PRODUCT_ID_TEAM
   claw:      process.env.POLAR_PRODUCT_ID_CLAW  || "",
   claw_pro:  process.env.POLAR_PRODUCT_ID_PRO   || "",
   claw_team: process.env.POLAR_PRODUCT_ID_TEAM  || "",
@@ -30,21 +28,26 @@ async function polarFetch(path: string, opts: RequestInit = {}) {
   });
   if (!res.ok) {
     const err = await res.text().catch(() => res.statusText);
-    throw new Error(`Polar API ${path} → ${res.status}: ${err}`);
+    throw new Error(`Polar API ${path} \u2192 ${res.status}: ${err}`);
   }
   return res.json();
 }
 
-export async function createCheckout(productId: string, customerEmail: string, successUrl: string, metadata: Record<string, string> = {}) {
-  return polarFetch("/v1/checkouts/", {
-    method: "POST",
-    body: JSON.stringify({
-      product_id: productId,
-      customer_email: customerEmail,
-      success_url: successUrl,
-      metadata,
-    }),
-  });
+export async function createCheckout(
+  productId: string,
+  customerEmail: string,
+  successUrl: string,
+  metadata: Record<string, string> = {},
+  discountId?: string,
+) {
+  const body: Record<string, any> = {
+    product_id: productId,
+    customer_email: customerEmail,
+    success_url: successUrl,
+    metadata,
+  };
+  if (discountId) body.discount_id = discountId;
+  return polarFetch("/v1/checkouts/", { method: "POST", body: JSON.stringify(body) });
 }
 
 export async function getCustomerPortal(customerId: string) {
@@ -52,12 +55,10 @@ export async function getCustomerPortal(customerId: string) {
 }
 
 export async function getOrCreateCustomer(email: string, name?: string) {
-  // Search first
   try {
     const res = await polarFetch(`/v1/customers/?email=${encodeURIComponent(email)}&organization_id=${ORGANIZATION_ID}`);
     if (res.items?.length > 0) return res.items[0];
   } catch {}
-  // Create
   return polarFetch("/v1/customers/", {
     method: "POST",
     body: JSON.stringify({ email, name: name || email.split("@")[0], organization_id: ORGANIZATION_ID }),
