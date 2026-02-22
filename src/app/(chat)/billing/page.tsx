@@ -10,8 +10,8 @@ const plans = [
     name: "Claw",
     price: 19,
     credits: "$19",
-    desc: "Perfect for personal use",
-    features: ["$19 AI credits/mo", "All models", "Web + Telegram", "Composio integrations"],
+    desc: "Pay-as-you-go AI credits",
+    features: ["$19 in AI credits/mo", "All features included"],
     highlight: false,
     icon: Zap,
   },
@@ -21,7 +21,7 @@ const plans = [
     price: 49,
     credits: "$53.90",
     desc: "10% credit bonus",
-    features: ["$49 + 10% bonus = $53.90/mo", "All models", "Web + Telegram", "Priority support"],
+    features: ["$49 in AI credits + 10% bonus = $53.90/mo", "All features included"],
     highlight: true,
     icon: Zap,
   },
@@ -30,8 +30,8 @@ const plans = [
     name: "Claw Team",
     price: 99,
     credits: "$118.80",
-    desc: "5 seats, 20% credit bonus",
-    features: ["$99 + 20% bonus = $118.80/mo", "5 team seats", "Shared agent pool", "Admin dashboard"],
+    desc: "Team credits + 20% bonus",
+    features: ["$99 in AI credits + 20% bonus = $118.80/mo", "5 team seats included"],
     highlight: false,
     icon: Users,
   },
@@ -136,7 +136,7 @@ export default function BillingPage() {
         <div className="text-center mb-12">
           <h1 className="text-display-sm text-gradient-subtle mb-3">Choose your plan</h1>
           <p className="text-body-sm text-jarvis-text-secondary">
-            Enter a referral code to start a trial, or choose a plan below.
+            Have a referral or discount code? Apply it below.
           </p>
         </div>
 
