@@ -12,10 +12,11 @@ export const PLAN_CREDIT_MAP: Record<string, { credits: number; bonus: number; s
 };
 
 export const PLAN_PRODUCTS: Record<string, string> = {
-  // Map plan slug → Polar product_id (set via env vars after products are created in Polar dashboard)
-  claw:      process.env.POLAR_PRODUCT_CLAW || "",
-  claw_pro:  process.env.POLAR_PRODUCT_CLAW_PRO || "",
-  claw_team: process.env.POLAR_PRODUCT_CLAW_TEAM || "",
+  // Map plan slug → Polar product_id
+  // Env var names match GitHub Actions secrets: POLAR_PRODUCT_ID_CLAW, PLAN_PRODUCT_ID_PRO, POLAR_PRODUCT_ID_TEAM
+  claw:      process.env.POLAR_PRODUCT_ID_CLAW  || "",
+  claw_pro:  process.env.POLAR_PRODUCT_ID_PRO   || "",
+  claw_team: process.env.POLAR_PRODUCT_ID_TEAM  || "",
 };
 
 async function polarFetch(path: string, opts: RequestInit = {}) {
