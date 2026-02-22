@@ -9,60 +9,82 @@ datasource db {
 
 model User {
   id                  String    @id @default(cuid())
+  name                String?
   email               String    @unique
   emailVerified       DateTime?
-  name                String?
-  password            String?
   image               String?
-  plan                String    @default("trial")
-  balance             Decimal   @default(0) @db.Decimal(10, 4)
-  autoTopupEnabled    Boolean   @default(false)
-  autoTopupThreshold  Decimal   @default(5) @db.Decimal(10, 4)
-  autoTopupAmount     String    @default("10.00")
-  polarCustomerId     String?
-  trialMessagesUsed   Int       @default(0)
-  trialMessagesLimit  Int       @default(0)
-  apiKey              String?
-  telegramChatId      String?
-  telegramBotToken    String?
+  hashedPassword      String?
+  passwordHash        String?
+  tier                Tier      @default(FREE)
+  tokensUsed          Int       @default(0)
+  tokensLimit         Int       @default(0)
+  suspended           Boolean   @default(false)
+  onboarded           Boolean   @default(false)
+  agentName           String?
+  agentPersonality    String?
+  agentUseCase        String?
   channel             String    @default("web")
-  agentName           String    @default("Jarvis")
-  agentPersonality    String    @default("professional")
-  agentUseCase        String    @default("general")
-  containerWsUrl      String?
   selectedModel       String    @default("auto")
   referralCode        String?   @unique
   referralsMade       Referral[] @relation("ReferrerReferrals")
   referralsReceived   Referral[] @relation("RefereeReferrals")
+  telegramBotToken    String?   @db.Text
+  telegramChatId      String?   @unique
+  telegramUsername    String?
+  telegramLinkCode    String?   @unique
+  telegramLinkedAt    DateTime?
+  stripeCustomerId    String?   @unique
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
   accounts            Account[]
   sessions            Session[]
+  apiKeys             UserApiKey[]
+
+  creditBalance       Decimal   @default(2.50) @db.Decimal(10, 4)
+  totalCreditsAdded   Decimal   @default(2.50) @db.Decimal(10, 4)
+  plan                String    @default("trial")
+  planExpiresAt       DateTime?
+  trialMessagesUsed   Int       @default(0)
+  trialMessagesLimit  Int       @default(50)
   conversations       Conversation[]
-  messages            Message[]
   creditTransactions  CreditTransaction[]
-  agentMemory         AgentMemory[]
+  messages            Message[]
+  adminRecord         AdminUser?
+  memories            AgentMemory[]
   scheduledTasks      ScheduledTask[]
-  userTools           UserTool[]
+  autoTopupEnabled    Boolean   @default(false)
+  autoTopupThreshold  Decimal   @default(2.00) @db.Decimal(10, 4)
+  autoTopupAmount     String    @default("claw")
+  activityLogs        ActivityLog[]
+}
+
+model AdminUser {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  role        String   @default("admin")   // "super_admin" | "admin"
+  permissions Json     @default("[]")       // string[] — granular permissions for "admin" role
+  addedBy     String?                        // userId of super_admin who granted access
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityLogs ActivityLog[]
 }
 
 model Account {
-  id                String  @id @default(cuid())
-  userId            String
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String? @db.Text
-  session_state     String?
-
+  id                   String  @id @default(cuid())
+  userId               String
+  type                 String
+  provider             String
+  providerAccountId    String
+  refresh_token        String? @db.Text
+  access_token         String? @db.Text
+  expires_at           Int?
+  token_type           String?
+  scope                String?
+  id_token             String? @db.Text
+  session_state        String?
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
   @@unique([provider, providerAccountId])
 }
 
@@ -71,54 +93,137 @@ model Session {
   sessionToken String   @unique
   userId       String
   expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model VerificationToken {
   identifier String
   token      String   @unique
   expires    DateTime
-
   @@unique([identifier, token])
 }
 
-model Conversation {
-  id        String    @id @default(cuid())
-  userId    String
-  title     String    @default("New Chat")
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+model UserApiKey {
+  id           String   @id @default(cuid())
+  userId       String
+  provider     String
+  encryptedKey String   @db.Text
+  label        String?
+  name         String?
+  isActive     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, provider])
+}
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  messages Message[]
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String   @default("New Chat")
+  model     String   @default("auto")
+  pinned    Boolean  @default(false)
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Message[]
+  @@index([userId, updatedAt(sort: Desc)])
 }
 
 model Message {
   id             String   @id @default(cuid())
   conversationId String
   userId         String
-  role           String
+  role           Role
   content        String   @db.Text
-  tokensUsed     Int      @default(0)
-  costUsd        Decimal  @default(0) @db.Decimal(10, 4)
   model          String?
+  tokensUsed     Int      @default(0)
+  source         String   @default("web")
+  modelUsed      String?
+  tokenCost      Float    @default(0)
+  creditCharged  Float    @default(0)
+  inputTokens    Int      @default(0)
+  outputTokens   Int      @default(0)
   createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([conversationId, createdAt])
+}
 
-  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+enum Tier {
+  FREE
+  PRO
+  TEAM
+}
+
+enum Role {
+  user
+  assistant
+  system
 }
 
 model CreditTransaction {
-  id          String   @id @default(cuid())
+  id          String   @id @default(uuid())
   userId      String
   type        String
   amount      Decimal  @db.Decimal(10, 4)
   balance     Decimal  @db.Decimal(10, 4)
   description String?
+  metadata    Json     @default("{}")
   createdAt   DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+  @@index([createdAt])
 }
+
+model Provider {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  displayName String
+  baseUrl     String
+  apiKey      String
+  apiType     String   @default("openai-completions")
+  isActive    Boolean  @default(true)
+  models      Model[]
+  createdAt   DateTime @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Model {
+  id            String   @id @default(cuid())
+  providerId    String
+  provider      Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  modelId       String
+  displayName   String
+  costInput     Float    @default(0)
+  costOutput    Float    @default(0)
+  priceInput    Float    @default(0)
+  priceOutput   Float    @default(0)
+  contextWindow Int      @default(128000)
+  maxTokens     Int      @default(32000)
+  reasoning     Boolean  @default(false)
+  vision        Boolean  @default(false)
+  tools         Boolean  @default(false)
+  tier          String   @default("standard")
+  sortOrder     Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@unique([providerId, modelId])
+}
+
+model RoutingRule {
+  id         String   @id @default(cuid())
+  priority   Int
+  modelId    String
+  isPrimary  Boolean  @default(false)
+  isFallback Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
 
 model AgentMemory {
   id        String   @id @default(cuid())
@@ -129,61 +234,44 @@ model AgentMemory {
   pinned    Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
 }
 
 model ScheduledTask {
-  id          String    @id @default(cuid())
-  userId      String
-  title       String
-  prompt      String    @db.Text
-  cronExpr    String
-  timezone    String    @default("UTC")
-  enabled     Boolean   @default(true)
-  lastRunAt   DateTime?
-  nextRunAt   DateTime?
-  runCount    Int       @default(0)
-  lastResult  String?   @db.Text
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model UserTool {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   userId     String
-  skillId    String
-  installedAt DateTime @default(now())
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, skillId])
-}
-
-model AdminUser {
-  id          String   @id @default(cuid())
-  email       String   @unique
-  role        String   @default("admin")
-  permissions Json     @default("[]")
-  addedBy     String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  title      String
+  prompt     String    @db.Text
+  schedule   String                              // cron expression or "once"
+  runAt      DateTime?                           // for one-time tasks
+  enabled    Boolean   @default(true)
+  lastRunAt  DateTime?
+  lastResult String?   @db.Text
+  runCount   Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
 }
 
 model ActivityLog {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
+  actorType  String    // "admin" | "user" | "system"
   userId     String?
-  adminEmail String?
+  adminId    String?
   action     String
-  entity     String?
-  entityId   String?
-  meta       Json     @default("{}")
+  targetType String?
+  targetId   String?
+  details    String?   @db.Text
   ip         String?
-  userAgent  String?
-  createdAt  DateTime @default(now())
+  metadata   Json      @default("{}")
+  createdAt  DateTime  @default(now())
 
+  user  User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  admin AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([actorType])
   @@index([userId])
   @@index([action])
   @@index([createdAt])
