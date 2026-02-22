@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, Cpu, BarChart3, Settings, Boxes,
   ArrowLeft, MessageSquare, CreditCard, Bot, Server, Activity,
   Bell, Database, Globe, Palette, Zap,
-  Send, ChevronDown, ChevronRight, HardDrive, Terminal, TrendingUp, DollarSign,
+  Send, ChevronDown, ChevronRight, HardDrive, Terminal, TrendingUp, DollarSign, UserCog,
   Webhook, Radio, Cable, Code, Wand2, Shield, Lock
 } from "lucide-react";
 import { LobsterIcon } from "@/components/icons/lobster-icons";
@@ -78,6 +78,12 @@ const navSections: NavSection[] = [
       { href: "/admin/integrations", label: "Integrations", icon: Zap },
     ],
   },
+  {
+    title: "Team",
+    items: [
+      { href: "/admin/admins", label: "Admin Management", icon: UserCog, badge: "Super", badgeType: "red" },
+    ],
+  },
 ];
 
 const badgeStyles: Record<string, string> = {
@@ -88,7 +94,7 @@ const badgeStyles: Record<string, string> = {
   gray: "admin-badge-gray",
 };
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ adminRole }: { adminRole?: string }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [stats, setStats] = useState({ users: 0, agents: 0, today: 0 });
@@ -134,7 +140,7 @@ export default function AdminSidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 pb-4">
-        {navSections.map(section => {
+        {navSections.filter(s => s.title !== "Team" || adminRole === "super_admin").map(section => {
           const isCollapsed = collapsed[section.title];
           return (
             <div key={section.title} className="mb-1">
