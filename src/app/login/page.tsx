@@ -27,7 +27,8 @@ export default function LoginPage() {
       } else {
         const res = await signIn("credentials", { redirect: false, email, password, name, action: "register" });
         if (res?.error) setError(res.error === "CredentialsSignin" ? "Email already exists" : res.error);
-        else router.push("/chat");
+        // After registration → go to /get-started for plan selection + checkout
+        else router.push("/get-started");
       }
     } catch { setError("Something went wrong"); }
     finally { setLoading(false); }
@@ -51,7 +52,7 @@ export default function LoginPage() {
             {isLogin ? "Welcome back" : "Create account"}
           </h1>
           <p className="text-body-sm text-jarvis-text-secondary">
-            {isLogin ? "Sign in to your AI agent" : "Start using your AI agent for free"}
+            {isLogin ? "Sign in to your AI agent" : "Choose your plan after signing up"}
           </p>
         </div>
 
@@ -68,18 +69,18 @@ export default function LoginPage() {
           </div>
           <div>
             <label className="text-micro text-jarvis-text-muted block mb-1.5">Password</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022" className="input-glass" required minLength={8} />
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" className="input-glass" required minLength={8} />
           </div>
 
           {error && <p className="text-micro text-red-400 bg-red-500/10 border border-red-500/15 rounded-xl px-4 py-2.5">{error}</p>}
 
           <button type="submit" disabled={loading} className="btn-primary w-full flex items-center justify-center gap-2 py-3 mt-2">
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>{isLogin ? "Sign In" : "Create Account"} <ArrowRight className="w-4 h-4" /></>}
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <>{isLogin ? "Sign In" : "Continue"} <ArrowRight className="w-4 h-4" /></>}
           </button>
         </form>
 
         <p className="text-center text-body-sm text-jarvis-text-muted mt-6">
-          {isLogin ? "Don\u2019t have an account?" : "Already have an account?"}{" "}
+          {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
           <button onClick={() => { setIsLogin(!isLogin); setError(""); }} className="text-jarvis-accent hover:text-jarvis-accent-hover transition-colors font-medium">
             {isLogin ? "Sign up" : "Sign in"}
           </button>
