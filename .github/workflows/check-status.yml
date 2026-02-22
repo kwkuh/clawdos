@@ -7,7 +7,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - name: SSH Check
+      - name: SSH Check + Nginx Reload
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -18,12 +18,12 @@ jobs:
             echo "=== CONTAINERS ==="
             docker compose ps
             echo ""
-            echo "=== WORKER CRASH LOGS ==="
-            docker compose logs --tail=50 worker 2>&1
+            echo "=== RELOAD NGINX ==="
+            docker compose exec -T nginx nginx -s reload && echo 'nginx reloaded' || echo 'nginx reload failed'
             echo ""
-            echo "=== APP LOGS ==="
-            docker compose logs --tail=20 app 2>&1
-            echo ""
-            echo "=== HTTP ==="
-            curl -s -o /dev/null -w "%{http_code}" https://jarvis.md/ 2>&1 || echo 'curl failed'
+            echo "=== HTTP CHECK ==="
+            curl -sk -o /dev/null -w "%{http_code}" https://jarvis.md/ || echo 'https failed'
             curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/ || echo '3000 unreachable'
+            echo ""
+            echo "=== WORKER LOGS (last 30) ==="
+            docker compose logs --tail=30 worker 2>&1
