@@ -14,5 +14,5 @@ COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 
-# Generate prisma client at runtime (requires DATABASE_URL from env)
-CMD ["sh", "-c", "npx prisma generate && node dist/index.js"]
+# Generate prisma client at runtime using local prisma CLI (pinned v5, avoids npx pulling v7)
+CMD ["sh", "-c", "./node_modules/.bin/prisma generate && node dist/index.js"]
