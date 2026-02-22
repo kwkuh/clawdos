@@ -83,6 +83,22 @@ async function fetchUserTools(userId: string): Promise<any[]> {
   }
 }
 
+async function fetchUserMemories(userId: string): Promise<string> {
+  try {
+    const memories = await db.agentMemory.findMany({
+      where: { userId },
+      orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }],
+      take: 20,
+      select: { title: true, content: true, tags: true, pinned: true },
+    });
+    if (!memories.length) return "";
+    const lines = memories.map((m: any) =>
+      `### ${m.pinned ? "📌 " : ""}${m.title}\n${m.content}${m.tags.length ? `\nTags: ${m.tags.join(", ")}` : ""}`
+    );
+    return `\n\n## Personal Knowledge Base\nThe following information has been provided by the user as context:\n\n${lines.join("\n\n")}`;
+  } catch { return ""; }
+}
+
 function buildToolsSystemBlock(tools: any[]): string {
   if (!tools.length) return "";
   return [
@@ -194,9 +210,12 @@ export async function POST(req: NextRequest) {
       (user as any).agentUseCase, userName
     );
 
-    const tools = await fetchUserTools(user.id);
+    const [tools, memoriesBlock] = await Promise.all([
+      fetchUserTools(user.id),
+      fetchUserMemories(user.id),
+    ]);
     const toolsBlock = buildToolsSystemBlock(tools);
-    const systemPrompt = soulPrompt + toolsBlock;
+    const systemPrompt = soulPrompt + memoriesBlock + toolsBlock;
 
     const gwUrl = (user as any).containerWsUrl || process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
     const client = getOpenClawClient(gwUrl);
