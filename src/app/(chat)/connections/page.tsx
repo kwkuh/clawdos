@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { Send, ExternalLink, CheckCircle, Copy, Check, Link2, Unlink, Loader2, Search, Zap, ChevronDown, ChevronRight, AlertCircle, X } from "lucide-react";
+import { Send, ExternalLink, CheckCircle, Copy, Check, Link2, Unlink, Loader2, Search, Zap, ChevronDown, ChevronRight, AlertCircle, X, Bot } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Toolkit {
@@ -25,7 +25,7 @@ function Toast({ message, onClose }: { message: string; onClose: () => void }) {
   );
 }
 
-/* ─── Telegram Top Bar (collapsible) ─── */
+/* ─── Telegram Bar (collapsible, dual-mode) ─── */
 function TelegramBar() {
   const [status, setStatus] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -36,13 +36,29 @@ function TelegramBar() {
   const [copied, setCopied] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
 
+  // Own-bot mode state
+  const [mode, setMode] = useState<"managed" | "own">("managed");
+  const [botToken, setBotToken] = useState("");
+  const [savingToken, setSavingToken] = useState(false);
+  const [tokenSaved, setTokenSaved] = useState(false);
+
   const load = async () => {
-    try { const r = await fetch("/api/telegram/status"); const d = await r.json(); setStatus(d); if (d.pendingCode) setLinkCode(d.pendingCode); } catch {}
+    try {
+      const r = await fetch("/api/telegram/status");
+      const d = await r.json();
+      setStatus(d);
+      if (d.pendingCode) setLinkCode(d.pendingCode);
+      // Load saved channel preference
+      const s = await fetch("/api/settings");
+      const sd = await s.json();
+      if (sd.channel === "telegram-own") setMode("own");
+      if (sd.telegramBotToken) setBotToken(sd.telegramBotToken);
+    } catch {}
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
 
-  const botUsername = status?.botUsername || "JarvisMDbetabot";
+  const botUsername = status?.botUsername || "thisisjarvisthestbot";
   const botLink = `https://t.me/${botUsername}`;
   const isConnected = status?.connected;
 
@@ -59,6 +75,31 @@ function TelegramBar() {
   };
   const copyBot = () => { navigator.clipboard.writeText(botLink); setCopied(true); setTimeout(() => setCopied(false), 2000); };
   const copyCodeFn = () => { if (!linkCode) return; navigator.clipboard.writeText(`/link ${linkCode}`); setCopiedCode(true); setTimeout(() => setCopiedCode(false), 2000); };
+
+  const saveBotToken = async () => {
+    setSavingToken(true);
+    try {
+      await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channel: "telegram-own", telegramBotToken: botToken }),
+      });
+      setTokenSaved(true);
+      setTimeout(() => setTokenSaved(false), 3000);
+    } catch {}
+    setSavingToken(false);
+  };
+
+  const switchMode = async (newMode: "managed" | "own") => {
+    setMode(newMode);
+    if (newMode === "managed") {
+      await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ channel: "telegram-managed", telegramBotToken: "" }),
+      });
+    }
+  };
 
   if (loading) return <div className="h-12 bg-white/[0.02] border border-white/[0.04] rounded-xl animate-pulse" />;
 
@@ -88,59 +129,115 @@ function TelegramBar() {
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }}
             className="overflow-hidden">
             <div className="px-4 pb-4 border-t border-white/[0.04]">
-              {isConnected ? (
-                <div className="pt-3">
-                  <div className="bg-emerald-500/5 border border-emerald-500/15 rounded-lg p-3 mb-3 flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                    <span className="text-sm text-white/50">Linked as <span className="text-white/70 font-medium">@{status?.username}</span></span>
-                  </div>
-                  <div className="flex gap-2">
-                    <a href={botLink} target="_blank" rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-2 bg-[#229ED9] hover:bg-[#1a8fc9] text-white font-medium py-2.5 rounded-lg transition-colors text-sm">
-                      <Send className="w-4 h-4" /> Open Chat <ExternalLink className="w-3 h-3 opacity-60" />
-                    </a>
-                    <button onClick={unlinkTg} disabled={unlinking}
-                      className="px-4 flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 rounded-lg transition-colors text-sm">
-                      {unlinking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Unlink className="w-4 h-4" />}
-                      <span className="hidden sm:inline">Disconnect</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="pt-3 space-y-3">
-                  <div className="flex flex-col sm:flex-row gap-3 text-sm text-white/40">
-                    <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-[#E23D28]/15 text-[#E23D28] text-[10px] font-bold flex items-center justify-center flex-shrink-0">1</span> Open the bot</div>
-                    <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-[#E23D28]/15 text-[#E23D28] text-[10px] font-bold flex items-center justify-center flex-shrink-0">2</span> Send /start</div>
-                    <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-[#E23D28]/15 text-[#E23D28] text-[10px] font-bold flex items-center justify-center flex-shrink-0">3</span> Send link code</div>
-                  </div>
-                  <div className="flex gap-2">
-                    <a href={botLink} target="_blank" rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-2 bg-[#229ED9] hover:bg-[#1a8fc9] text-white font-medium py-2.5 rounded-lg transition-colors text-sm">
-                      <Send className="w-4 h-4" /> Open @{botUsername} <ExternalLink className="w-3 h-3 opacity-60" />
-                    </a>
-                    <button onClick={copyBot} className="px-3 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] rounded-lg transition-colors">
-                      {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-white/40" />}
-                    </button>
-                  </div>
-                  {linkCode ? (
-                    <div className="border border-dashed border-white/[0.08] rounded-lg p-3">
-                      <div className="text-xs text-white/30 mb-2">Send this to the bot:</div>
-                      <div className="flex gap-2">
-                        <div className="flex-1 bg-white/[0.04] border border-white/[0.06] rounded-md px-3 py-2 font-mono text-base tracking-widest text-center text-white/80">/link {linkCode}</div>
-                        <button onClick={copyCodeFn} className="px-3 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] rounded-md transition-colors">
-                          {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-white/40" />}
-                        </button>
-                      </div>
-                      <div className="flex items-center justify-between mt-2">
-                        <span className="text-[11px] text-white/20">Expires in 10 min</span>
-                        <button onClick={generateCode} className="text-[11px] text-[#E23D28] hover:underline">New code</button>
-                      </div>
+
+              {/* Mode toggle */}
+              <div className="flex gap-2 mt-3 mb-4">
+                <button
+                  onClick={() => switchMode("managed")}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all ${
+                    mode === "managed"
+                      ? "bg-[#229ED9]/15 border border-[#229ED9]/30 text-[#229ED9]"
+                      : "bg-white/[0.03] border border-white/[0.06] text-white/40 hover:text-white/60"
+                  }`}
+                >
+                  <Send className="w-3 h-3" /> Instant (Shared Bot)
+                </button>
+                <button
+                  onClick={() => switchMode("own")}
+                  className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-medium transition-all ${
+                    mode === "own"
+                      ? "bg-[#229ED9]/15 border border-[#229ED9]/30 text-[#229ED9]"
+                      : "bg-white/[0.03] border border-white/[0.06] text-white/40 hover:text-white/60"
+                  }`}
+                >
+                  <Bot className="w-3 h-3" /> Own Bot (@BotFather)
+                </button>
+              </div>
+
+              {mode === "managed" ? (
+                /* ── Managed / shared bot ── */
+                isConnected ? (
+                  <div>
+                    <div className="bg-emerald-500/5 border border-emerald-500/15 rounded-lg p-3 mb-3 flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                      <span className="text-sm text-white/50">Linked as <span className="text-white/70 font-medium">@{status?.username}</span></span>
                     </div>
-                  ) : (
-                    <button onClick={generateCode} disabled={generating}
-                      className="w-full flex items-center justify-center gap-2 bg-[#E23D28] hover:bg-[#F04E3A] text-white font-medium py-2.5 rounded-lg transition-colors text-sm">
-                      {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />} Generate Link Code
-                    </button>
+                    <div className="flex gap-2">
+                      <a href={botLink} target="_blank" rel="noopener noreferrer"
+                        className="flex-1 flex items-center justify-center gap-2 bg-[#229ED9] hover:bg-[#1a8fc9] text-white font-medium py-2.5 rounded-lg transition-colors text-sm">
+                        <Send className="w-4 h-4" /> Open Chat <ExternalLink className="w-3 h-3 opacity-60" />
+                      </a>
+                      <button onClick={unlinkTg} disabled={unlinking}
+                        className="px-4 flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 rounded-lg transition-colors text-sm">
+                        {unlinking ? <Loader2 className="w-4 h-4 animate-spin" /> : <Unlink className="w-4 h-4" />}
+                        <span className="hidden sm:inline">Disconnect</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="flex flex-col sm:flex-row gap-3 text-sm text-white/40">
+                      <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-[#E23D28]/15 text-[#E23D28] text-[10px] font-bold flex items-center justify-center flex-shrink-0">1</span> Open the bot</div>
+                      <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-[#E23D28]/15 text-[#E23D28] text-[10px] font-bold flex items-center justify-center flex-shrink-0">2</span> Send /start</div>
+                      <div className="flex items-center gap-2"><span className="w-5 h-5 rounded-full bg-[#E23D28]/15 text-[#E23D28] text-[10px] font-bold flex items-center justify-center flex-shrink-0">3</span> Send link code</div>
+                    </div>
+                    <div className="flex gap-2">
+                      <a href={botLink} target="_blank" rel="noopener noreferrer"
+                        className="flex-1 flex items-center justify-center gap-2 bg-[#229ED9] hover:bg-[#1a8fc9] text-white font-medium py-2.5 rounded-lg transition-colors text-sm">
+                        <Send className="w-4 h-4" /> Open @{botUsername} <ExternalLink className="w-3 h-3 opacity-60" />
+                      </a>
+                      <button onClick={copyBot} className="px-3 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] rounded-lg transition-colors">
+                        {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-white/40" />}
+                      </button>
+                    </div>
+                    {linkCode ? (
+                      <div className="border border-dashed border-white/[0.08] rounded-lg p-3">
+                        <div className="text-xs text-white/30 mb-2">Send this to the bot:</div>
+                        <div className="flex gap-2">
+                          <div className="flex-1 bg-white/[0.04] border border-white/[0.06] rounded-md px-3 py-2 font-mono text-base tracking-widest text-center text-white/80">/link {linkCode}</div>
+                          <button onClick={copyCodeFn} className="px-3 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] rounded-md transition-colors">
+                            {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-white/40" />}
+                          </button>
+                        </div>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="text-[11px] text-white/20">Expires in 10 min</span>
+                          <button onClick={generateCode} className="text-[11px] text-[#E23D28] hover:underline">New code</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button onClick={generateCode} disabled={generating}
+                        className="w-full flex items-center justify-center gap-2 bg-[#E23D28] hover:bg-[#F04E3A] text-white font-medium py-2.5 rounded-lg transition-colors text-sm">
+                        {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />} Generate Link Code
+                      </button>
+                    )}
+                  </div>
+                )
+              ) : (
+                /* ── Own bot mode ── */
+                <div className="space-y-3">
+                  <p className="text-xs text-white/30">
+                    Open Telegram → <span className="text-white/50">@BotFather</span> → /newbot → copy the token below.
+                  </p>
+                  <div>
+                    <label className="text-[10px] text-white/30 uppercase tracking-widest block mb-1.5">Bot Token</label>
+                    <input
+                      type="password"
+                      value={botToken}
+                      onChange={e => setBotToken(e.target.value)}
+                      className="w-full bg-white/[0.03] border border-white/[0.06] rounded-lg px-3 py-2 text-sm text-white/80 placeholder-white/15 focus:outline-none focus:border-white/[0.12] transition-colors font-mono"
+                      placeholder="1234567890:ABCdefGHI..."
+                    />
+                  </div>
+                  <button
+                    onClick={saveBotToken}
+                    disabled={savingToken || botToken.trim().length < 10}
+                    className="w-full flex items-center justify-center gap-2 bg-[#229ED9] hover:bg-[#1a8fc9] disabled:opacity-40 text-white font-medium py-2.5 rounded-lg transition-colors text-sm"
+                  >
+                    {savingToken ? <Loader2 className="w-4 h-4 animate-spin" /> : tokenSaved ? <Check className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+                    {tokenSaved ? "Saved!" : "Save Bot Token"}
+                  </button>
+                  {tokenSaved && (
+                    <p className="text-xs text-emerald-400/70 text-center">Token saved. Your agent will now use your personal bot.</p>
                   )}
                 </div>
               )}
@@ -190,21 +287,10 @@ function AppsGrid() {
         body: JSON.stringify({ toolkit: slug }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setToast(data.error || data.detail || `Failed to connect (${res.status})`);
-        setConnecting(null);
-        return;
-      }
-      if (data.redirectUrl) {
-        window.location.href = data.redirectUrl;
-      } else {
-        setToast("No redirect URL received. This app may not support OAuth.");
-        setConnecting(null);
-      }
-    } catch (e: any) {
-      setToast(e.message || "Network error");
-      setConnecting(null);
-    }
+      if (!res.ok) { setToast(data.error || data.detail || `Failed to connect (${res.status})`); setConnecting(null); return; }
+      if (data.redirectUrl) { window.location.href = data.redirectUrl; }
+      else { setToast("No redirect URL received. This app may not support OAuth."); setConnecting(null); }
+    } catch (e: any) { setToast(e.message || "Network error"); setConnecting(null); }
   };
 
   const disconnect = async (slug: string) => {
@@ -216,14 +302,9 @@ function AppsGrid() {
         body: JSON.stringify({ toolkit: slug }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setToast(data.error || data.detail || `Failed to disconnect (${res.status})`);
-      } else {
-        setToolkits(prev => prev.map(tk => tk.slug === slug ? { ...tk, isConnected: false } : tk));
-      }
-    } catch (e: any) {
-      setToast(e.message || "Network error");
-    } finally { setDisconnecting(null); }
+      if (!res.ok) { setToast(data.error || data.detail || `Failed to disconnect (${res.status})`); }
+      else { setToolkits(prev => prev.map(tk => tk.slug === slug ? { ...tk, isConnected: false } : tk)); }
+    } catch (e: any) { setToast(e.message || "Network error"); } finally { setDisconnecting(null); }
   };
 
   const connected = toolkits.filter(t => t.isConnected);
