@@ -84,22 +84,7 @@ jobs:
             # Install + configure fail2ban if not present
             if ! command -v fail2ban-client &>/dev/null; then
               apt-get update -qq && apt-get install -y -qq fail2ban
-              printf '[DEFAULT]
-bantim  = 1h
-findtime = 10m
-maxretry = 5
-backend  = systemd
-
-[sshd]
-enabled  = true
-port     = ssh
-logpath  = %%(sshd_log)s
-maxretry = 3
-bantim  = 24h
-
-[nginx-http-auth]
-enabled  = true
-' > /etc/fail2ban/jail.local
+              printf '[DEFAULT]\nbantim=1h\nfindtime=10m\nmaxretry=5\nbackend=systemd\n\n[sshd]\nenabled=true\nport=ssh\nlogpath=%%(sshd_log)s\nmaxretry=3\nbantim=24h\n\n[nginx-http-auth]\nenabled=true\n' > /etc/fail2ban/jail.local
               systemctl enable fail2ban
               systemctl start fail2ban
               echo "Fail2ban installed and configured"
