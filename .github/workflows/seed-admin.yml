@@ -16,37 +16,38 @@ jobs:
           script: |
             set -e
             cd /root/jarvis-md
-            DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
+
+            echo "=== Docker network status ==="
+            docker network ls | grep -i jarvis || echo "no jarvis networks found"
+
             echo "=== Checking AdminUser table ==="
-            docker run --rm --network jarvis-net postgres:15-alpine \
-              psql "$DB_URL" -c "SELECT COUNT(*) FROM \"AdminUser\";" 2>&1 || echo "Table may not exist"
+            docker exec jarvis-db psql -U jarvis -d jarvismd -c \
+              'SELECT COUNT(*) FROM "AdminUser";' 2>&1 || echo "Table may not exist yet"
 
             echo "=== Ensuring AdminUser table exists ==="
-            docker run --rm --network jarvis-net postgres:15-alpine \
-              psql "$DB_URL" -c "
-                CREATE TABLE IF NOT EXISTS \"AdminUser\" (
-                  \"id\"          TEXT NOT NULL,
-                  \"userId\"      TEXT NOT NULL,
-                  \"role\"        TEXT NOT NULL DEFAULT 'admin',
-                  \"permissions\" JSONB NOT NULL DEFAULT '[]',
-                  \"addedBy\"     TEXT,
-                  \"createdAt\"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                  \"updatedAt\"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                  CONSTRAINT \"AdminUser_pkey\" PRIMARY KEY (\"id\")
-                );
-                CREATE UNIQUE INDEX IF NOT EXISTS \"AdminUser_userId_key\" ON \"AdminUser\"(\"userId\");
-              " 2>&1
+            docker exec jarvis-db psql -U jarvis -d jarvismd -c "
+              CREATE TABLE IF NOT EXISTS \"AdminUser\" (
+                \"id\"          TEXT NOT NULL,
+                \"userId\"      TEXT NOT NULL,
+                \"role\"        TEXT NOT NULL DEFAULT 'admin',
+                \"permissions\" JSONB NOT NULL DEFAULT '[]',
+                \"addedBy\"     TEXT,
+                \"createdAt\"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                \"updatedAt\"   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                CONSTRAINT \"AdminUser_pkey\" PRIMARY KEY (\"id\")
+              );
+              CREATE UNIQUE INDEX IF NOT EXISTS \"AdminUser_userId_key\" ON \"AdminUser\"(\"userId\");
+            " 2>&1
 
-            echo "=== Seeding super_admin ==="
-            docker run --rm --network jarvis-net postgres:15-alpine \
-              psql "$DB_URL" -c "
-                INSERT INTO \"AdminUser\" (\"id\", \"userId\", \"role\", \"permissions\", \"addedBy\")
-                SELECT gen_random_uuid()::text, u.\"id\", 'super_admin', '[]'::jsonb, NULL
-                FROM \"User\" u
-                WHERE u.\"email\" = 'kuhlaksana@gmail.com'
-                ON CONFLICT (\"userId\") DO UPDATE SET \"role\" = 'super_admin';
-              " 2>&1
+            echo "=== Seeding super_admin (kuhlaksana@gmail.com) ==="
+            docker exec jarvis-db psql -U jarvis -d jarvismd -c "
+              INSERT INTO \"AdminUser\" (\"id\", \"userId\", \"role\", \"permissions\", \"addedBy\")
+              SELECT gen_random_uuid()::text, u.\"id\", 'super_admin', '[]'::jsonb, NULL
+              FROM \"User\" u
+              WHERE u.\"email\" = 'kuhlaksana@gmail.com'
+              ON CONFLICT (\"userId\") DO UPDATE SET \"role\" = 'super_admin';
+            " 2>&1
 
-            echo "=== Result ==="
-            docker run --rm --network jarvis-net postgres:15-alpine \
-              psql "$DB_URL" -c "SELECT \"userId\", \"role\", \"createdAt\" FROM \"AdminUser\";" 2>&1
+            echo "=== Final AdminUser rows ==="
+            docker exec jarvis-db psql -U jarvis -d jarvismd -c \
+              'SELECT "userId", "role", "createdAt" FROM "AdminUser";' 2>&1
