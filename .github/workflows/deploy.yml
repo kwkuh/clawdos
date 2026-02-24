@@ -24,7 +24,7 @@ jobs:
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
-          password: ${{ secrets.VPS_PASSWORD }}
+          key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             set -e
             cd /root/jarvis-md
@@ -92,7 +92,9 @@ jobs:
 
             # Backup DB before deploy (non-blocking: skip if DB is unavailable)
             mkdir -p /root/backups
-            docker exec jarvis-db pg_dump -U jarvis -d jarvismd --clean --if-exists 2>/dev/null               | gzip > /root/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.gz               && echo "DB backup done" || echo "DB backup skipped (DB not ready)"
+            docker exec jarvis-db pg_dump -U jarvis -d jarvismmd --clean --if-exists 2>/dev/null \
+              | gzip > /root/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.gz \
+              && echo "DB backup done" || echo "DB backup skipped (DB not ready)"
 
             # Keep only last 10 backups
             ls -t /root/backups/pre-deploy-*.sql.gz 2>/dev/null | tail -n +11 | xargs rm -f || true
@@ -113,7 +115,7 @@ jobs:
             for i in $(seq 1 20); do
               sleep 3
               DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
-              if docker run --rm --network jarvis-net -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" postgres:15-alpine pg_isready -h db -U jarvis -d jarvismd 2>/dev/null; then
+              if docker run --rm --network jarvis-net -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" postgres:15-alpine pg_isready -h db -U jarvis -d jarvismmd 2>/dev/null; then
                 echo "DB ready ✅"
                 break
               fi
@@ -122,23 +124,31 @@ jobs:
 
             echo "Running DB migrations..."
             DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
-            timeout 60 docker run --rm               --network jarvis-net               -e DATABASE_URL="$DB_URL"               -v "$(pwd)/prisma:/app/prisma"               node:22 sh -c "
-                cd /app &&
-                npm install prisma@^5.11.0 --no-save --quiet 2>/dev/null &&
-                node_modules/.bin/prisma migrate deploy --schema /app/prisma/schema.prisma
-              " && echo "Migrations applied ✅"               || { echo "⚠️  Migration failed or timed out — aborting deploy"; exit 1; }
+            timeout 60 docker run --rm \
+              --network jarvis-net \
+              -e DATABASE_URL="$DB_URL" \
+              -v "$(pwd)/prisma:/app/prisma" \
+              node:22 sh -c "
+              cd /app &&
+              npm install prisma@^5.11.0 --no-save --quiet 2>/dev/null &&
+              node_modules/.bin/prisma migrate deploy --schema /app/prisma/schema.prisma
+            " && echo "Migrations applied ✅" \
+              || { echo "⚠️  Migration failed or timed out — aborting deploy"; exit 1; }
 
             # Seed super_admin if not already present
             DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
-            docker run --rm               --network jarvis-net               -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')"               postgres:15-alpine psql "$DB_URL" -c "
-                INSERT INTO \"AdminUser\" (\"id\", \"userId\", \"role\", \"permissions\", \"addedBy\")
-                SELECT gen_random_uuid()::text, u.\"id\", 'super_admin', '[]'::jsonb, NULL
-                FROM \"User\" u
-                WHERE u.\"email\" = 'kuhlaksana@gmail.com'
-                ON CONFLICT (\"userId\") DO NOTHING;
-              " && echo "super_admin seed: done" || echo "super_admin seed: skipped (table may not exist yet)"
+            docker run --rm \
+              --network jarvis-net \
+              -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" \
+              postgres:15-alpine psql "$DB_URL" -c "
+              INSERT INTO \"AdminUser\" (\"id\", \"userId\", \"role\", \"permissions\", \"addedBy\")
+              SELECT gen_random_uuid()::text, u.\"id\", 'super_admin', '[]'::jsonb, NULL
+              FROM \"User\" u
+              WHERE u.\"email\" = 'kuhlaksana@gmail.com'
+              ON CONFLICT (\"userId\") DO NOTHING;
+            " && echo "super_admin seed: done" || echo "super_admin seed: skipped (table may not exist yet)"
 
-            # ── Graceful rolling deploy ─────────────────────────────────────
+            # ── Graceful rolling deploy ─────────────────────────────────────────
             # Stop worker first (drains BullMQ jobs), then rebuild + restart.
             # This avoids killing mid-flight scheduled task runs.
             echo "Stopping worker for graceful drain..."
