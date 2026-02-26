@@ -25,7 +25,7 @@ export async function syncUserByokKeys(userId: string) {
     providers = await db.$queryRaw`
       SELECT "name", "baseUrl", "apiType" FROM "Provider" WHERE "isActive" = true
     ` as any[];
-  } catch {
+  } catch (_e) {
     // If Provider table doesn't exist, use defaults
     providers = [
       { name: "openai", baseUrl: "https://api.openai.com/v1", apiType: "openai-completions" },
@@ -44,7 +44,7 @@ export async function syncUserByokKeys(userId: string) {
       const existing = JSON.parse(require("fs").readFileSync(defaultPath, "utf-8"));
       modelsJson.providers = { ...existing.providers };
     }
-  } catch {}
+  } catch (_e) {}
 
   // Overlay user's BYOK keys
   for (const key of keys) {

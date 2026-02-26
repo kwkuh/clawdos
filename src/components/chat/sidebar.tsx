@@ -23,7 +23,7 @@ interface SidebarProps {
 function CreditPill() {
   const [credit, setCredit] = useState<{ balance: number; plan: string; trialUsed: number; trialLimit: number } | null>(null);
   useEffect(() => {
-    const f = async () => { try { const r = await fetch("/api/credits"); if (r.ok) setCredit(await r.json()); } catch {} };
+    const f = async () => { try { const r = await fetch("/api/credits"); if (r.ok) setCredit(await r.json()); } catch (_e) {} };
     f(); const i = setInterval(f, 30000); return () => clearInterval(i);
   }, []);
   if (!credit) return null;

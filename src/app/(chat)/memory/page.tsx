@@ -31,7 +31,7 @@ export default function MemoryPage() {
       const res = await fetch("/api/memory");
       const data = await res.json();
       setMemories(data.memories || []);
-    } catch {} finally { setLoading(false); }
+    } catch (_e) {} finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchMemories(); }, [fetchMemories]);

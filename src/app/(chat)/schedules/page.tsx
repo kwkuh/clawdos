@@ -45,7 +45,7 @@ export default function SchedulesPage() {
       const res = await fetch("/api/schedules");
       const data = await res.json();
       setTasks(data.tasks || []);
-    } catch {} finally { setLoading(false); }
+    } catch (_e) {} finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchTasks(); }, [fetchTasks]);

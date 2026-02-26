@@ -85,7 +85,7 @@ export default function AdminsPage() {
       }
       const data = await res.json();
       setAdmins(data.admins || []);
-    } catch {
+    } catch (_e) {
       setError("Network error");
     } finally {
       setLoading(false);
@@ -109,7 +109,7 @@ export default function AdminsPage() {
       showToast(`Admin added: ${addEmail}`);
       setAddEmail(""); setAddRole("admin"); setAddPerms([]); setShowAdd(false);
       fetchAdmins();
-    } catch { setAddError("Network error"); }
+    } catch (_e) { setAddError("Network error"); }
     finally { setAddLoading(false); }
   };
 
@@ -133,7 +133,7 @@ export default function AdminsPage() {
       showToast("Admin updated");
       setEditId(null);
       fetchAdmins();
-    } catch { showToast("Network error", false); }
+    } catch (_e) { showToast("Network error", false); }
     finally { setEditLoading(false); }
   };
 
@@ -151,7 +151,7 @@ export default function AdminsPage() {
       showToast("Admin access revoked");
       setDeleteId(null);
       fetchAdmins();
-    } catch { showToast("Network error", false); }
+    } catch (_e) { showToast("Network error", false); }
     finally { setDeleteLoading(false); }
   };
 

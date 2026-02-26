@@ -61,7 +61,7 @@ export default function ModelsPage() {
       setProviders(pData.providers || []);
       setModels((mData.models || []).map((m: any) => ({ ...m, costInput: Number(m.costInput), costOutput: Number(m.costOutput), priceInput: Number(m.priceInput), priceOutput: Number(m.priceOutput) })));
       setRouting(rData.rules || []);
-    } catch { notify("Failed to load", "err"); }
+    } catch (_e) { notify("Failed to load", "err"); }
     setLoading(false);
   }, []);
   useEffect(() => { fetchAll(); }, [fetchAll]);

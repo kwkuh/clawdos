@@ -6,7 +6,7 @@ import path from "path";
 const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "jarvis-settings.json");
 
 function getSettings() {
-  try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch { return {}; }
+  try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch (_e) { return {}; }
 }
 function saveSettings(s: any) {
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(s, null, 2));
@@ -23,7 +23,7 @@ export async function GET() {
         const r = await fetch("https://api.telegram.org/bot" + mc.botToken + "/getMe");
         const d = await r.json();
         if (d.ok) botInfo = d.result;
-      } catch {}
+      } catch (_e) {}
     }
     return NextResponse.json({
       configured: !!mc.botToken,

@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
     else if (s.platform?.domain) base = `https://${s.platform.domain}`;
     if (s.seo?.robots) robots = s.seo.robots;
     if (s.features?.maintenance) robots = "noindex, nofollow";
-  } catch {}
+  } catch (_e) {}
 
   const noindex = robots.includes("noindex");
   return {

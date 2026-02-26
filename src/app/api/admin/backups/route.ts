@@ -10,7 +10,7 @@ async function fetchOrch(endpoint: string, opts?: RequestInit) {
     const res = await fetch(`${ORCH_URL}${endpoint}`, { ...opts, signal: AbortSignal.timeout(30000) });
     if (!res.ok) return null;
     return res.json();
-  } catch { return null; }
+  } catch (_e) { return null; }
 }
 
 export async function GET() {

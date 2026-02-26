@@ -53,7 +53,7 @@ function TelegramBar() {
       const sd = await s.json();
       if (sd.channel === "telegram-own") setMode("own");
       if (sd.telegramBotToken) setBotToken(sd.telegramBotToken);
-    } catch {}
+    } catch (_e) {}
     setLoading(false);
   };
   useEffect(() => { load(); }, []);
@@ -64,13 +64,13 @@ function TelegramBar() {
 
   const generateCode = async () => {
     setGenerating(true);
-    try { const r = await fetch("/api/telegram/link", { method: "POST" }); const d = await r.json(); if (d.code) setLinkCode(d.code); } catch {}
+    try { const r = await fetch("/api/telegram/link", { method: "POST" }); const d = await r.json(); if (d.code) setLinkCode(d.code); } catch (_e) {}
     setGenerating(false);
   };
   const unlinkTg = async () => {
     if (!confirm("Disconnect Telegram?")) return;
     setUnlinking(true);
-    try { await fetch("/api/telegram/link", { method: "DELETE" }); setLinkCode(null); await load(); } catch {}
+    try { await fetch("/api/telegram/link", { method: "DELETE" }); setLinkCode(null); await load(); } catch (_e) {}
     setUnlinking(false);
   };
   const copyBot = () => { navigator.clipboard.writeText(botLink); setCopied(true); setTimeout(() => setCopied(false), 2000); };
@@ -86,7 +86,7 @@ function TelegramBar() {
       });
       setTokenSaved(true);
       setTimeout(() => setTokenSaved(false), 3000);
-    } catch {}
+    } catch (_e) {}
     setSavingToken(false);
   };
 

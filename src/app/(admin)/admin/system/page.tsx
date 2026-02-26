@@ -50,7 +50,7 @@ export default function AdminSystemPage() {
       const data = await res.json();
       showToast(data.output || data.message || "Done");
       refresh();
-    } catch { showToast("Failed"); }
+    } catch (_e) { showToast("Failed"); }
     setActionLoading(null);
   };
 

@@ -15,7 +15,7 @@ export default function MasterClawPage() {
       const r = await fetch("/api/admin/master-claw");
       const d = await r.json();
       setStatus(d);
-    } catch {}
+    } catch (_e) {}
     setLoading(false);
   };
 

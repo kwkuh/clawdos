@@ -67,7 +67,7 @@ async function getModelsJson(apiKey?: string): Promise<string> {
     const templatePath = path.join(OPENCLAW_DIR, "agents", "main", "agent", "models.json");
     const template = await readFile(templatePath, "utf-8");
     return template;
-  } catch {
+  } catch (_e) {
     // Fallback minimal models.json
     return JSON.stringify({
       providers: {
@@ -180,7 +180,7 @@ export async function getAgentStatus(userId: string): Promise<{
       return { status: "running", ready: true, wsUrl: `ws://jarvis-agent-${userId.slice(0, 12)}:18790` };
     }
     return { status: result.status || "unknown", ready: false };
-  } catch {
+  } catch (_e) {
     return { status: "error", ready: false };
   }
 }

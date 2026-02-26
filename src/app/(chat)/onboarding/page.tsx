@@ -101,7 +101,7 @@ export default function OnboardingPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ agentName, agentPersonality: personality, agentUseCase: useCase }),
       });
-    } catch {}
+    } catch (_e) {}
     // Logs continue animating regardless — redirect happens after last log
   };
 

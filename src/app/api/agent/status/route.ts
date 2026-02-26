@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
       select: { agentName: true },
     });
     if (user?.agentName) agentName = user.agentName;
-  } catch {}
+  } catch (_e) {}
 
   return NextResponse.json({
     ready: status.ready,

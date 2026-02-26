@@ -69,7 +69,7 @@ export default function AdminInstancesPage() {
       const d = await res.json();
       if (d.success) { showToast(action === "suspend" ? "Suspended" : action === "unsuspend" ? "Unsuspended" : "Reset"); refresh(); }
       else showToast("Error: " + (d.error || "Failed"));
-    } catch { showToast("Failed"); }
+    } catch (_e) { showToast("Failed"); }
     setActionLoading(null);
   };
 

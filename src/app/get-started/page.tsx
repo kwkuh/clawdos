@@ -130,7 +130,7 @@ export default function GetStartedPage() {
       } else {
         setStep(6);
       }
-    } catch {
+    } catch (_e) {
       setError("Something went wrong");
     } finally {
       setLoading(false);
@@ -151,7 +151,7 @@ export default function GetStartedPage() {
       } else {
         setPlanLoading(null);
       }
-    } catch {
+    } catch (_e) {
       setPlanLoading(null);
     }
   };

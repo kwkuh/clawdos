@@ -78,7 +78,7 @@ export function useChat({ sessionId, model }: UseChatOptions) {
                   );
                   break;
               }
-            } catch {}
+            } catch (_e) {}
           }
         }
       } catch (err: any) {

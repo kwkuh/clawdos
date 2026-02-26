@@ -15,7 +15,7 @@ export async function GET() {
       },
       features: settings.features || {},
     });
-  } catch {
+  } catch (_e) {
     return NextResponse.json({
       platform: { name: "Jarvis.md", tagline: "AI Agents Without Infrastructure" },
       branding: { accentColor: "#E23D28" },

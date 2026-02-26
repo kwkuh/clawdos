@@ -8,7 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     if (s.seo?.canonicalUrl) base = s.seo.canonicalUrl;
     else if (s.platform?.domain) base = `https://${s.platform.domain}`;
     if (s.seo?.sitemapEnabled === false) return [];
-  } catch {}
+  } catch (_e) {}
 
   const now = new Date();
   return [

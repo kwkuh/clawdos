@@ -9,7 +9,7 @@ const ADMIN_EMAILS = ["kuhlaksana@gmail.com"];
 const GATEWAY_URL = process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
 
 function getSettings() {
-  try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch { return {}; }
+  try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch (_e) { return {}; }
 }
 
 async function sendTg(chatId: number, text: string, token: string) {

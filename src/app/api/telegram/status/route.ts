@@ -21,7 +21,7 @@ export async function GET() {
       const settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8"));
       botUsername = settings?.telegram?.botUsername || null;
       botEnabled = !!settings?.telegram?.botToken && settings?.telegram?.enabled !== false;
-    } catch {}
+    } catch (_e) {}
 
     return NextResponse.json({
       connected: !!(user as any).telegramChatId,

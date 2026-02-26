@@ -24,7 +24,7 @@ function LoginForm() {
       const res = await signIn("credentials", { redirect: false, email, password, action: "login" });
       if (res?.error) setError("Invalid email or password");
       else router.push(returnTo);
-    } catch { setError("Something went wrong"); }
+    } catch (_e) { setError("Something went wrong"); }
     finally { setLoading(false); }
   };
 

@@ -45,12 +45,12 @@ function loadOrCreateIdentity(): DeviceIdentity {
     if (fs.existsSync(IDENTITY_PATH)) {
       return JSON.parse(fs.readFileSync(IDENTITY_PATH, "utf8"));
     }
-  } catch {}
+  } catch (_e) {}
   const { publicKey, privateKey } = crypto.generateKeyPairSync("ed25519");
   const publicKeyPem = publicKey.export({ type: "spki", format: "pem" }).toString();
   const privateKeyPem = privateKey.export({ type: "pkcs8", format: "pem" }).toString();
   const identity: DeviceIdentity = { deviceId: fingerprintPublicKey(publicKeyPem), publicKeyPem, privateKeyPem };
-  try { fs.writeFileSync(IDENTITY_PATH, JSON.stringify(identity)); } catch {}
+  try { fs.writeFileSync(IDENTITY_PATH, JSON.stringify(identity)); } catch (_e) {}
   return identity;
 }
 
@@ -241,7 +241,7 @@ export class OpenClawClient {
     if (this.reconnectTimer) return;
     this.reconnectTimer = setTimeout(async () => {
       this.reconnectTimer = null;
-      try { await this.ensureConnected(); } catch { this.scheduleReconnect(); }
+      try { await this.ensureConnected(); } catch (_e) { this.scheduleReconnect(); }
     }, 5000);
   }
 
@@ -295,8 +295,8 @@ export class OpenClawClient {
   }
 
   async getOrCreateSession(userId: string): Promise<string> { return `jarvis_${userId}`; }
-  async resetSession(sessionId: string): Promise<void> { await this.ensureConnected(); try { await this.request("sessions.reset", { session: sessionId }); } catch {} }
-  async getHistory(sessionId: string): Promise<any[]> { await this.ensureConnected(); try { const r = await this.request("chat.history", { session: sessionId }); return r?.messages || []; } catch { return []; } }
+  async resetSession(sessionId: string): Promise<void> { await this.ensureConnected(); try { await this.request("sessions.reset", { session: sessionId }); } catch (_e) {} }
+  async getHistory(sessionId: string): Promise<any[]> { await this.ensureConnected(); try { const r = await this.request("chat.history", { session: sessionId }); return r?.messages || []; } catch (_e) { return []; } }
   disconnect() { if (this.reconnectTimer) clearTimeout(this.reconnectTimer); this.ws?.close(); this.connected = false; this.handshakeComplete = false; }
 }
 

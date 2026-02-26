@@ -24,7 +24,7 @@ async function composioFetch(path: string, options?: RequestInit) {
   }
   try {
     return JSON.parse(text);
-  } catch {
+  } catch (_e) {
     throw new Error(`Composio non-JSON response: ${text.slice(0, 200)}`);
   }
 }

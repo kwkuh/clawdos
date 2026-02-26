@@ -9,7 +9,7 @@ const GATEWAY_URL = process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.intern
 const SESSION_KEY = "agent:admin:master-claw:main";
 
 function getSettings() {
-  try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch { return {}; }
+  try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch (_e) { return {}; }
 }
 
 function getMasterClawConfig() {
@@ -24,7 +24,7 @@ function getMasterClawSoul(): string {
     if (fs.existsSync(soulPath)) {
       return fs.readFileSync(soulPath, "utf8");
     }
-  } catch {}
+  } catch (_e) {}
   // Fallback if SOUL.md is missing
   return [
     "# Master Claw — Jarvis.md Admin Agent",

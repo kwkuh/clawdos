@@ -5,7 +5,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     console.error("[CLIENT-ERROR]", JSON.stringify(body, null, 2));
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (_e) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 }

@@ -37,7 +37,7 @@ async function getSessionUserId(): Promise<string | null> {
       });
       return user?.id ?? null;
     }
-  } catch {}
+  } catch (_e) {}
 
   try {
     const cookieStore = cookies();
@@ -59,7 +59,7 @@ async function getSessionUserId(): Promise<string | null> {
         return user?.id ?? null;
       }
     }
-  } catch {}
+  } catch (_e) {}
   return null;
 }
 

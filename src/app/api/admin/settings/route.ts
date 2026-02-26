@@ -77,7 +77,7 @@ export function readSettings() {
       plans: raw.plans || DEFAULTS.plans,
       ...raw,
     };
-  } catch { return { ...DEFAULTS }; }
+  } catch (_e) { return { ...DEFAULTS }; }
 }
 
 function writeSettings(s: any) {

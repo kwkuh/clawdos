@@ -12,7 +12,7 @@ export default function TelegramAdminPage() {
 
   const load = async () => {
     setLoading(true);
-    try { const r = await fetch("/api/admin/telegram"); setData(await r.json()); } catch {}
+    try { const r = await fetch("/api/admin/telegram"); setData(await r.json()); } catch (_e) {}
     setLoading(false);
   };
 
@@ -30,7 +30,7 @@ export default function TelegramAdminPage() {
       const d = await r.json();
       setMsg(d.message || d.error || "Done");
       if (d.ok) { setTokenInput(""); setTimeout(load, 5000); }
-    } catch { setMsg("Request failed"); }
+    } catch (_e) { setMsg("Request failed"); }
     setSaving(false);
   };
 

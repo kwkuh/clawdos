@@ -9,7 +9,7 @@ import path from "path";
 const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "jarvis-settings.json");
 const MAX_TG_MSG_LENGTH = 4000;
 
-function getSettings() { try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch { return {}; } }
+function getSettings() { try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch (_e) { return {}; } }
 
 async function sendTelegramMessage(chatId: number, text: string, token: string) {
   const chunks = text.match(/[\s\S]{1,4096}/g) || [text];
@@ -41,14 +41,14 @@ function getUserSystemPrompt(userId: string, userName: string): string {
     if (fs.existsSync(userSoulPath)) {
       soul = fs.readFileSync(userSoulPath, "utf8");
     }
-  } catch {}
+  } catch (_e) {}
 
   // Mirror soul to session-scoped path so OpenClaw picks up correct per-user context
   if (soul) {
     try {
       fs.mkdirSync(path.dirname(sessionSoulPath), { recursive: true });
       fs.writeFileSync(sessionSoulPath, soul, "utf8");
-    } catch {}
+    } catch (_e) {}
   }
 
   const isolationHeader = `=== ACTIVE USER SESSION ===

@@ -10,7 +10,7 @@ async function fetchOrch(path: string) {
     const res = await fetch(`${ORCH_URL}${path}`, { signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null;
     return res.json();
-  } catch { return null; }
+  } catch (_e) { return null; }
 }
 
 export async function GET() {
@@ -45,14 +45,14 @@ export async function GET() {
     try {
       const result = await db.$queryRaw`SELECT pg_database_size(current_database())::bigint as size` as any[];
       dbSize = Number(result[0]?.size) || 0;
-    } catch {}
+    } catch (_e) {}
 
     // OpenClaw disk — get from orchestrator
     let openclawDisk = 0;
     try {
       const dbInfo = await fetchOrch("/database");
       // Orchestrator can check this since it mounts /openclaw
-    } catch {}
+    } catch (_e) {}
 
     // ===== INSTANCES (users with agent data) =====
     const users = await db.user.findMany({

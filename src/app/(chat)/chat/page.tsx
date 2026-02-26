@@ -64,7 +64,7 @@ function MissionControl({ onStartChat }: { onStartChat: (msg: string) => void })
           messages: credRes?.trialUsed || 0,
           connections: convs.length,
         });
-      } catch {}
+      } catch (_e) {}
     };
     fetchStats();
   }, []);
@@ -229,7 +229,7 @@ function ChatContent() {
             if (parsed.type === "done") {
               setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, isStreaming: false } : m));
             }
-          } catch {}
+          } catch (_e) {}
         }
       }
 

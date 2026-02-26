@@ -98,7 +98,7 @@ export default function CreatingAgentPage() {
             if (intervalRef.current) clearInterval(intervalRef.current);
             router.push("/chat");
           }
-        } catch {
+        } catch (_e) {
           // Silently retry
         }
       }, 1000);

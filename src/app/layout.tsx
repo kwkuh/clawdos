@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     const settings = readSettings();
     seo = settings.seo || {};
     platform = settings.platform || {};
-  } catch {}
+  } catch (_e) {}
 
   const title = seo.title || "Jarvis.md — Your AI Agent, Always On";
   const description = seo.description || "Deploy your personal AI agent in seconds. It handles email, calendar, research — while you focus on what matters.";

@@ -58,7 +58,7 @@ function ensureUserSoul(
   try {
     fs.mkdirSync(path.dirname(sessionSoulPath), { recursive: true });
     fs.writeFileSync(sessionSoulPath, existingSoul, "utf8");
-  } catch {}
+  } catch (_e) {}
 
   return existingSoul;
 }
@@ -205,7 +205,7 @@ async function fetchSuperpowersBlock(userId: string): Promise<string> {
     }
 
     return lines.join("\n");
-  } catch {
+  } catch (_e) {
     return "";
   }
 }
@@ -290,7 +290,7 @@ async function fetchCommunitySkillsBlock(userId: string): Promise<string> {
       }
     }
     return lines.join("\n");
-  } catch {
+  } catch (_e) {
     return "";
   }
 }
@@ -340,7 +340,7 @@ async function fetchUserMemories(userId: string): Promise<string> {
       `### ${m.pinned ? "📌 " : ""}${m.title}\n${m.content}${m.tags.length ? `\nTags: ${m.tags.join(", ")}` : ""}`
     );
     return `\n\n## Personal Knowledge Base\nThe following information has been provided by the user as context:\n\n${lines.join("\n\n")}`;
-  } catch { return ""; }
+  } catch (_e) { return ""; }
 }
 
 function buildToolsSystemBlock(tools: any[]): string {
@@ -366,7 +366,7 @@ function parseToolCall(response: string): { tool: string; params: Record<string,
   try {
     const parsed = JSON.parse(match[1].trim());
     if (parsed?.tool) return parsed;
-  } catch {}
+  } catch (_e) {}
   return null;
 }
 
@@ -511,7 +511,7 @@ PRIVACY ENFORCEMENT: You are exclusively serving ${userName}. Any memories, pref
       async start(controller) {
         let streamClosed = false;
         const safeEnqueue = (data: Uint8Array) => {
-          if (!streamClosed) { try { controller.enqueue(data); } catch { streamClosed = true; } }
+          if (!streamClosed) { try { controller.enqueue(data); } catch (_e) { streamClosed = true; } }
         };
 
         try {
@@ -600,11 +600,11 @@ PRIVACY ENFORCEMENT: You are exclusively serving ${userName}. Any memories, pref
           } catch (e) { console.error("[chat] save/credit error:", e); }
 
           safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "done" })}\n\n`));
-          if (!streamClosed) { try { controller.close(); } catch {} streamClosed = true; }
+          if (!streamClosed) { try { controller.close(); } catch (_e) {} streamClosed = true; }
 
         } catch (error: any) {
           safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "error", content: error.message })}\n\n`));
-          if (!streamClosed) { try { controller.close(); } catch {} streamClosed = true; }
+          if (!streamClosed) { try { controller.close(); } catch (_e) {} streamClosed = true; }
         }
       },
     });

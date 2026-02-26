@@ -20,7 +20,7 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
         const d = await r.json();
         setConversations(d.conversations || []);
       }
-    } catch {}
+    } catch (_e) {}
   }, []);
 
   useEffect(() => {
@@ -45,7 +45,7 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
       await fetch(`/api/conversations/${id}`, { method: "DELETE" });
       setConversations(prev => prev.filter(c => c.id !== id));
       if (activeId === id) { router.push("/chat"); setActiveId(undefined); }
-    } catch {}
+    } catch (_e) {}
   }, [activeId, router]);
 
   const handleRename = useCallback(async (id: string, title: string) => {
@@ -56,7 +56,7 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
         body: JSON.stringify({ title }),
       });
       setConversations(prev => prev.map(c => c.id === id ? { ...c, title } : c));
-    } catch {}
+    } catch (_e) {}
   }, []);
 
   return (

@@ -59,7 +59,7 @@ export async function getOrCreateCustomer(email: string, name?: string) {
   try {
     const res = await polarFetch(`/v1/customers/?email=${encodeURIComponent(email)}`);
     if (res.items?.length > 0) return res.items[0];
-  } catch {}
+  } catch (_e) {}
   return polarFetch("/v1/customers/", {
     method: "POST",
     body: JSON.stringify({ email, name: name || email.split("@")[0] }),

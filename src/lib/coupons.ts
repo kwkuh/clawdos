@@ -58,7 +58,7 @@ export async function lookupDiscount(code: string): Promise<DiscountInfo | null>
       maxRedemptions: item.max_redemptions,
       redemptionsCount: item.redemptions_count,
     };
-  } catch {
+  } catch (_e) {
     return null;
   }
 }

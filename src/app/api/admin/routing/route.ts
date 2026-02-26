@@ -83,7 +83,7 @@ export async function POST(req: NextRequest) {
 
     // Read existing openclaw.json
     let config: any = {};
-    try { config = JSON.parse(fs.readFileSync(OPENCLAW_CONFIG, "utf8")); } catch {}
+    try { config = JSON.parse(fs.readFileSync(OPENCLAW_CONFIG, "utf8")); } catch (_e) {}
 
     // Build providers block
     const providerBlock: any = {};

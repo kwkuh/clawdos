@@ -29,7 +29,7 @@ export default function ReferralPage() {
     try {
       const res = await fetch("/api/referral");
       if (res.ok) setData(await res.json());
-    } catch {} finally { setLoading(false); }
+    } catch (_e) {} finally { setLoading(false); }
   }, []);
 
   useEffect(() => { fetchData(); }, [fetchData]);

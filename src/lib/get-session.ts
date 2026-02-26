@@ -6,7 +6,7 @@ export async function getSession() {
   try {
     const session = await getServerSession(authOptions);
     if (session?.user) return session;
-  } catch {}
+  } catch (_e) {}
 
   try {
     const cookieStore = cookies();
@@ -22,6 +22,6 @@ export async function getSession() {
         };
       }
     }
-  } catch {}
+  } catch (_e) {}
   return null;
 }

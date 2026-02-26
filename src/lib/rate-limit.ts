@@ -61,7 +61,7 @@ export async function acquireSession(userId: string, maxConcurrent = 3): Promise
       return false;
     }
     return true;
-  } catch {
+  } catch (_e) {
     return true; // fail open
   }
 }
@@ -73,5 +73,5 @@ export async function releaseSession(userId: string): Promise<void> {
     if (current && Number(current) > 0) {
       await redis.decr(key);
     }
-  } catch {}
+  } catch (_e) {}
 }

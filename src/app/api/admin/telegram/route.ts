@@ -10,7 +10,7 @@ export async function GET() {
   try {
     await requireAdmin();
     let settings: any = {};
-    try { settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch {}
+    try { settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch (_e) {}
     const tg = settings?.telegram || {};
 
     let botInfo = null, webhookInfo = null;
@@ -24,7 +24,7 @@ export async function GET() {
         const whData = await whRes.json();
         if (biData.ok) botInfo = biData.result;
         if (whData.ok) webhookInfo = whData.result;
-      } catch {}
+      } catch (_e) {}
     }
 
     const linkedUsers = await db.user.count({ where: { telegramChatId: { not: null } } });
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     const { botToken, action } = await req.json();
 
     let settings: any = {};
-    try { settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch {}
+    try { settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch (_e) {}
 
     if (action === "disconnect") {
       // Delete webhook first
@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
         // Restart OpenClaw to pick up config
         // (we can't restart from app, orchestrator or user must do it)
       }
-    } catch {}
+    } catch (_e) {}
 
     return NextResponse.json({ 
       ok: true, 

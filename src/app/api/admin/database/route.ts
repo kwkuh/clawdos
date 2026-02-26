@@ -24,7 +24,7 @@ export async function GET() {
       try {
         const count = await db.$queryRawUnsafe(`SELECT count(*)::int as c FROM "${table.name}"`);
         table.rows = (count as any[])[0]?.c || 0;
-      } catch { table.rows = 0; }
+      } catch (_e) { table.rows = 0; }
     }
 
     const dbSize = await db.$queryRaw`
@@ -47,7 +47,7 @@ export async function GET() {
         const data = await res.json();
         dbContainerStats = (data.containers || []).find((c: any) => c.name === "jarvis-db");
       }
-    } catch {}
+    } catch (_e) {}
 
     return NextResponse.json({
       tables,

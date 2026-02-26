@@ -77,7 +77,7 @@ export default function BillingPage() {
       });
       setAutoSaved(true);
       setTimeout(() => setAutoSaved(false), 2000);
-    } catch {} finally { setAutoLoading(false); }
+    } catch (_e) {} finally { setAutoLoading(false); }
   };
 
   const validateCoupon = async () => {
@@ -95,7 +95,7 @@ export default function BillingPage() {
       } else {
         setCoupon({ status: "invalid", error: data.error || "Invalid coupon" });
       }
-    } catch {
+    } catch (_e) {
       setCoupon({ status: "invalid", error: "Could not validate coupon" });
     }
   };
@@ -122,7 +122,7 @@ export default function BillingPage() {
       } else {
         alert(data.error || "Checkout failed");
       }
-    } catch {
+    } catch (_e) {
       alert("Something went wrong");
     } finally {
       setLoading(null);

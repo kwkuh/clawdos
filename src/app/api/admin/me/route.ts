@@ -6,7 +6,7 @@ export async function GET() {
     const record = await getAdminRecord();
     if (!record) return NextResponse.json({ error: "Not an admin" }, { status: 403 });
     return NextResponse.json({ role: record.role, permissions: record.permissions, userId: record.userId });
-  } catch {
+  } catch (_e) {
     return NextResponse.json({ error: "Error" }, { status: 500 });
   }
 }

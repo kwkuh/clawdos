@@ -16,7 +16,7 @@ function fetchOrch(p: string): Promise<any> {
       let data = "";
       res.on("data", (chunk: Buffer) => { data += chunk; });
       res.on("end", () => {
-        try { resolve(JSON.parse(data)); } catch { resolve(null); }
+        try { resolve(JSON.parse(data)); } catch (_e) { resolve(null); }
       });
     });
     req.on("error", () => resolve(null));
@@ -31,7 +31,7 @@ function getMasterClawSoul(): string {
     if (fs.existsSync(soulPath)) {
       return fs.readFileSync(soulPath, "utf8");
     }
-  } catch {}
+  } catch (_e) {}
   return [
     "# Master Claw — Jarvis.md Admin Agent",
     "",
