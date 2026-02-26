@@ -4,7 +4,6 @@ import { useState, FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
 import {
   Shell, ArrowRight, ArrowLeft, Heart, Briefcase, Palette, Code,
   GraduationCap, ShieldCheck, MessageSquare, Brain, Zap, Coffee,
@@ -187,8 +186,8 @@ export default function GetStartedPage() {
           </div>
         )}
 
-        <AnimatePresence mode="wait">
-          <motion.div
+        
+          <div
             key={step}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -321,7 +320,7 @@ export default function GetStartedPage() {
                 </div>
 
                 {channel === "telegram-own" && (
-                  <motion.div
+                  <div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     className="mt-4"
@@ -338,7 +337,7 @@ export default function GetStartedPage() {
                     <p className="text-xs text-jarvis-text-muted mt-1.5">
                       Open Telegram → <span className="text-jarvis-text-secondary">@BotFather</span> → /newbot → paste the token here.
                     </p>
-                  </motion.div>
+                  </div>
                 )}
               </div>
             )}
@@ -378,7 +377,7 @@ export default function GetStartedPage() {
                   })}
                 </div>
                 {aiMode === "byok" && (
-                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="mt-4">
+                  <div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="mt-4">
                     <label className="text-micro text-jarvis-text-muted block mb-1.5">API Key</label>
                     <input
                       type="password"
@@ -388,7 +387,7 @@ export default function GetStartedPage() {
                       placeholder="sk-..."
                     />
                     <p className="text-xs text-jarvis-text-muted mt-1.5">Your key is encrypted and never shared.</p>
-                  </motion.div>
+                  </div>
                 )}
               </div>
             )}
@@ -512,8 +511,8 @@ export default function GetStartedPage() {
                 </div>
               </div>
             )}
-          </motion.div>
-        </AnimatePresence>
+          </div>
+        
 
         {/* Nav — steps 0–4 */}
         {step < 5 && (
