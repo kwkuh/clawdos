@@ -335,7 +335,7 @@ export default function GetStartedPage() {
                       autoFocus
                     />
                     <p className="text-xs text-jarvis-text-muted mt-1.5">
-                      Open Telegram → <span className="text-jarvis-text-secondary">@BotFather</span> → /newbot → paste the token here.
+                      Open Telegram -> <span className="text-jarvis-text-secondary">@BotFather</span> -> /newbot -> paste the token here.
                     </p>
                   </div>
                 )}
@@ -507,7 +507,7 @@ export default function GetStartedPage() {
 
                 
               </div>
-            )}">Code applied  -  activating your trial…</p>}
+            )}">Code applied  -  activating your trial...</p>}
                 </div>
               </div>
             )}
