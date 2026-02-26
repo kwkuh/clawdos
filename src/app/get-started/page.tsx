@@ -507,7 +507,7 @@ export default function GetStartedPage() {
 
                 
               </div>
-            )}">Code applied  -  activating your trial...</p>}
+            )}
                 </div>
               </div>
             )}
