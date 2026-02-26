@@ -28,4 +28,4 @@ COPY --from=builder /app/next.config.mjs ./next.config.mjs
 RUN chown -R nextjs:nodejs /app/.next /app/public /app/prisma /app/package.json /app/next.config.mjs
 USER nextjs
 EXPOSE 3000
-CMD ["sh", "-c", "npx prisma db push --skip-generate && npm start"]
+CMD ["sh", "-c", "npx prisma db push --skip-generate --accept-data-loss && npm start"]
