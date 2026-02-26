@@ -92,7 +92,8 @@ jobs:
 
             # Backup DB before deploy (non-blocking: skip if DB is unavailable)
             mkdir -p /root/backups
-            docker exec jarvis-db pg_dump -U jarvis -d jarvismmd --clean --if-exists 2>/dev/null \
+            DB_NAME=$(grep ^DATABASE_URL .env | sed 's|.*/||g' | cut -d? -f1)
+            docker exec jarvis-db pg_dump -U jarvis -d "$DB_NAME" --clean --if-exists 2>/dev/null \
               | gzip > /root/backups/pre-deploy-$(date +%Y%m%d-%H%M%S).sql.gz \
               && echo "DB backup done" || echo "DB backup skipped (DB not ready)"
 
@@ -115,7 +116,7 @@ jobs:
             for i in $(seq 1 20); do
               sleep 3
               DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
-              if docker run --rm --network jarvis-net -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" postgres:15-alpine pg_isready -h db -U jarvis -d jarvismmd 2>/dev/null; then
+              if docker run --rm --network jarvis-net -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" postgres:15-alpine pg_isready -h db -U jarvis -d "$(grep ^DATABASE_URL .env | sed 's|.*/||g' | cut -d? -f1)" 2>/dev/null; then
                 echo "DB ready ✅"
                 break
               fi
