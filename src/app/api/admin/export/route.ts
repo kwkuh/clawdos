@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 function esc(v: any): string {
   if (v === null || v === undefined) return "";
   const s = String(v);
-  if (s.includes(",") || s.includes('"') || s.includes("\n")) return `"${s.replace(/"/g, ''''""'''')}"`; 
+  if (s.includes(",") || s.includes('"') || s.includes("\n")) return `"${s.replace(/"/g, '""')}"`; 
   return s;
 }
 
