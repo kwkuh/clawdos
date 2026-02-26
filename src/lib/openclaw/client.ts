@@ -6,7 +6,10 @@ import path from "path";
 const GATEWAY_URL = process.env.OPENCLAW_GATEWAY_URL || "ws://localhost:18789";
 const GATEWAY_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN || "";
 const PROTOCOL_VERSION = 3;
-const IDENTITY_PATH = "/tmp/jarvis-device-identity.json";
+// Persist identity to the OpenClaw volume mount so keypair survives container restarts.
+// Previously used /tmp which is ephemeral - causing a new keypair (and pairing loss) on every restart.
+const OPENCLAW_DIR = process.env.OPENCLAW_DIR || process.env.OPENCLAWDIR || "/var/openclaw";
+const IDENTITY_PATH = path.join(OPENCLAW_DIR, "device-identity.json");
 
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
 
