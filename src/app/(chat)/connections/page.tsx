@@ -216,7 +216,7 @@ function TelegramBar() {
                 /* ── Own bot mode ── */
                 <div className="space-y-3">
                   <p className="text-xs text-white/30">
-                    Open Telegram → <span className="text-white/50">@BotFather</span> → /newbot → copy the token below.
+                    Open Telegram -> <span className="text-white/50">@BotFather</span> -> /newbot -> copy the token below.
                   </p>
                   <div>
                     <label className="text-[10px] text-white/30 uppercase tracking-widest block mb-1.5">Bot Token</label>
@@ -331,7 +331,7 @@ function AppsGrid() {
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/15" />
           <input type="text" value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="Search 800+ apps (min 3 chars)…"
+            placeholder="Search 800+ apps (min 3 chars)..."
             className="w-full bg-white/[0.02] border border-white/[0.04] rounded-lg pl-9 pr-4 py-2 text-sm text-white placeholder-white/15 focus:outline-none focus:border-white/[0.08] transition-colors" />
         </div>
       </div>
@@ -361,7 +361,7 @@ function AppsGrid() {
       {/* All apps */}
       {loading ? (
         <div className="flex items-center justify-center py-12 text-white/15">
-          <Loader2 className="w-5 h-5 animate-spin mr-2" /><span className="text-sm">Loading apps…</span>
+          <Loader2 className="w-5 h-5 animate-spin mr-2" /><span className="text-sm">Loading apps...</span>
         </div>
       ) : available.length === 0 && connected.length === 0 ? (
         <div className="text-center py-12 text-white/15 text-sm">{error ? "Could not load apps" : "No apps found"}</div>

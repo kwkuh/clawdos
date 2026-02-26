@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 
 const DEFAULTS = {
   heroTitle: "Your AI Agent, Always On",
-  heroSubtitle: "Deploy your personal AI agent in seconds. It handles email, calendar, research — while you focus on what matters.",
+  heroSubtitle: "Deploy your personal AI agent in seconds. It handles email, calendar, research  -  while you focus on what matters.",
   ctaText: "Get Started",
   tagline: "AI Agents Without Infrastructure",
   platformName: "Jarvis.md",

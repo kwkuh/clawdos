@@ -64,7 +64,7 @@ export default function AdminSkillsPage() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: "var(--admin-text)", fontFamily: "var(--font-instrument-serif, serif)" }}>Agent Skills</h1>
-          <p className="text-sm mt-1" style={{ color: "var(--admin-text-secondary)" }}>{enabledCount} of {skills.length} skills enabled · control what your agents can do</p>
+          <p className="text-sm mt-1" style={{ color: "var(--admin-text-secondary)" }}>{enabledCount} of {skills.length} skills enabled * control what your agents can do</p>
         </div>
         <div className="flex gap-2">
           <button onClick={load} className="p-2 rounded-lg" style={{ border: "1px solid var(--admin-border)" }}>

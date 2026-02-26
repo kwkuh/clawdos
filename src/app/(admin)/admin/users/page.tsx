@@ -102,7 +102,7 @@ export default function UsersPage() {
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">User Management</h1>
-          <p className="admin-page-subtitle">{total} total users — full CRUD, suspend, credits, agents, Telegram</p>
+          <p className="admin-page-subtitle">{total} total users  -  full CRUD, suspend, credits, agents, Telegram</p>
         </div>
         <button onClick={fetchUsers} className="admin-btn admin-btn-secondary" disabled={loading}>
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -177,7 +177,7 @@ export default function UsersPage() {
                       {(u.name || u.email)[0].toUpperCase()}
                     </div>
                     <div>
-                      <div className="text-[13px] font-medium" style={{ color: "var(--admin-text)" }}>{u.name || "—"}</div>
+                      <div className="text-[13px] font-medium" style={{ color: "var(--admin-text)" }}>{u.name || " - "}</div>
                       <div className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}>{u.email}</div>
                     </div>
                   </div>
@@ -207,7 +207,7 @@ export default function UsersPage() {
                   {u.telegramChatId ? (
                     <div className="text-[12px]" style={{ color: "#29a9eb" }}>@{u.telegramUsername || "linked"}</div>
                   ) : (
-                    <span className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}>—</span>
+                    <span className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}> - </span>
                   )}
                 </td>
                 <td>
@@ -320,13 +320,13 @@ function ViewModal({ user: u, onClose }: { user: User; onClose: () => void }) {
       </div>
       <div className="space-y-3 text-[13px]">
         {([
-          ["ID", u.id], ["Name", u.name || "—"], ["Email", u.email],
+          ["ID", u.id], ["Name", u.name || " - "], ["Email", u.email],
           ["Plan", u.plan], ["Credits", `$${Number(u.creditBalance).toFixed(2)}`], ["Total Added", `$${Number(u.totalCreditsAdded).toFixed(2)}`],
           ["Trial Used", `${u.trialMessagesUsed}/${u.trialMessagesLimit}`],
-          ["Agent", u.agentName || "—"], ["Personality", u.agentPersonality || "—"], ["Use Case", u.agentUseCase || "—"],
+          ["Agent", u.agentName || " - "], ["Personality", u.agentPersonality || " - "], ["Use Case", u.agentUseCase || " - "],
           ["Onboarded", u.onboarded ? "Yes" : "No"], ["Suspended", u.suspended ? "Yes" : "No"],
           ["Telegram", u.telegramUsername ? `@${u.telegramUsername} (${u.telegramChatId})` : "Not linked"],
-          ["Polar Customer", u.stripeCustomerId || "—"],
+          ["Polar Customer", u.stripeCustomerId || " - "],
           ["Messages", String(u._count.messages)], ["Conversations", String(u._count.conversations)],
           ["Joined", new Date(u.createdAt).toLocaleString()], ["Updated", new Date(u.updatedAt).toLocaleString()],
         ] as [string, string][]).map(([k, v]) => (
@@ -411,7 +411,7 @@ function AgentModal({ user: u, onClose, onSave, showToast, doAction }: { user: U
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-bold" style={{ color: "var(--admin-text)" }}>Edit Agent — {u.name || u.email}</h2>
+        <h2 className="text-lg font-bold" style={{ color: "var(--admin-text)" }}>Edit Agent  -  {u.name || u.email}</h2>
         <button onClick={onClose}><X className="w-5 h-5" style={{ color: "var(--admin-text-muted)" }} /></button>
       </div>
       <div className="space-y-3">
@@ -452,7 +452,7 @@ function CreditsModal({ user: u, onClose, doAction }: { user: User; onClose: () 
   return (
     <div>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-bold" style={{ color: "var(--admin-text)" }}>Manage Credits — {u.name || u.email}</h2>
+        <h2 className="text-lg font-bold" style={{ color: "var(--admin-text)" }}>Manage Credits  -  {u.name || u.email}</h2>
         <button onClick={onClose}><X className="w-5 h-5" style={{ color: "var(--admin-text-muted)" }} /></button>
       </div>
       <div className="admin-card p-4 mb-4">
@@ -500,7 +500,7 @@ function DeleteModal({ user: u, onClose, onDelete }: { user: User; onClose: () =
       </div>
       <div className="admin-card p-4 mb-4 border-red-200" style={{ borderColor: "#fca5a5" }}>
         <div className="text-[13px]" style={{ color: "var(--admin-text)" }}>
-          <strong>{u.name || u.email}</strong> — {u._count.messages} messages, {u._count.conversations} conversations, ${Number(u.creditBalance).toFixed(2)} credits
+          <strong>{u.name || u.email}</strong>  -  {u._count.messages} messages, {u._count.conversations} conversations, ${Number(u.creditBalance).toFixed(2)} credits
         </div>
         <div className="text-[11px] mt-1" style={{ color: "var(--admin-text-muted)" }}>All data will be permanently destroyed: messages, conversations, API keys, sessions, credits.</div>
       </div>

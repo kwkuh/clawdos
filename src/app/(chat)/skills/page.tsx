@@ -109,7 +109,7 @@ export default function SkillsPage() {
           </div>
           <div className="flex-1">
             <h1 className="text-display-sm text-jarvis-text-primary">Skills</h1>
-            <p className="text-body-sm text-jarvis-text-muted">{installedCount} installed · extend what your agent can do</p>
+            <p className="text-body-sm text-jarvis-text-muted">{installedCount} installed * extend what your agent can do</p>
           </div>
         </div>
 

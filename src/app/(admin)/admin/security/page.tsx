@@ -13,9 +13,9 @@ export default function SecurityPage() {
 
   const checks = data ? [
     { label: "Firewall Active (UFW)", pass: data.firewall?.active, detail: data.firewall?.active ? `${data.firewall.rules?.length} rules configured` : "UFW is disabled" },
-    { label: "SSH Password Auth Disabled", pass: !data.ssh?.passwordAuth, detail: data.ssh?.passwordAuth ? "Password login enabled — vulnerable to brute force" : "Key-only authentication" },
+    { label: "SSH Password Auth Disabled", pass: !data.ssh?.passwordAuth, detail: data.ssh?.passwordAuth ? "Password login enabled  -  vulnerable to brute force" : "Key-only authentication" },
     { label: "SSH Root Login Disabled", pass: !data.ssh?.rootLogin, detail: data.ssh?.rootLogin ? "Root can login directly via SSH" : "Root login disabled" },
-    { label: "Docker Socket Removed", pass: !data.docker?.socketExposed, detail: data.docker?.socketExposed ? "docker.sock mounted in app — host RCE risk" : "Not exposed" },
+    { label: "Docker Socket Removed", pass: !data.docker?.socketExposed, detail: data.docker?.socketExposed ? "docker.sock mounted in app  -  host RCE risk" : "Not exposed" },
     { label: "App Runs as Non-Root", pass: !data.docker?.runningAsRoot, detail: `Running as: ${data.docker?.appUser || "unknown"}` },
     { label: "Agent SOUL.md Hardened", pass: data.agent?.soulHardened, detail: data.agent?.soulHardened ? "Prompt injection protection active" : "No security prompt configured" },
   ] : [];

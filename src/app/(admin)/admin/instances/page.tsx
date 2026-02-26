@@ -91,7 +91,7 @@ export default function AdminInstancesPage() {
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Agent Instances</h1>
-          <p className="admin-page-subtitle">{stats.total || 0} users — {stats.active || 0} active, {stats.paying || 0} paying</p>
+          <p className="admin-page-subtitle">{stats.total || 0} users  -  {stats.active || 0} active, {stats.paying || 0} paying</p>
         </div>
         <button onClick={refresh} className="admin-btn admin-btn-secondary" disabled={loading}>
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -149,7 +149,7 @@ export default function AdminInstancesPage() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-medium" style={{ color: "var(--admin-text)" }}>{inst.agentName || inst.name || "—"}</span>
+                    <span className="text-[13px] font-medium" style={{ color: "var(--admin-text)" }}>{inst.agentName || inst.name || " - "}</span>
                     <StatusBadge status={inst.status} />
                     <PlanBadge plan={inst.plan} />
                   </div>
@@ -170,9 +170,9 @@ export default function AdminInstancesPage() {
             {expandedId === inst.id && (
               <div className="px-4 pb-4 border-t" style={{ borderColor: "var(--admin-border)" }}>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3 text-[12px]">
-                  <div><span style={{ color: "var(--admin-text-muted)" }}>Agent</span><br /><span style={{ color: "var(--admin-text)" }}>{inst.agentName || "—"}</span></div>
-                  <div><span style={{ color: "var(--admin-text-muted)" }}>Personality</span><br /><span style={{ color: "var(--admin-text)" }}>{personalityLabels[inst.agentPersonality] || inst.agentPersonality || "—"}</span></div>
-                  <div><span style={{ color: "var(--admin-text-muted)" }}>Use Case</span><br /><span style={{ color: "var(--admin-text)" }}>{useCaseLabels[inst.agentUseCase] || inst.agentUseCase || "—"}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Agent</span><br /><span style={{ color: "var(--admin-text)" }}>{inst.agentName || " - "}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Personality</span><br /><span style={{ color: "var(--admin-text)" }}>{personalityLabels[inst.agentPersonality] || inst.agentPersonality || " - "}</span></div>
+                  <div><span style={{ color: "var(--admin-text-muted)" }}>Use Case</span><br /><span style={{ color: "var(--admin-text)" }}>{useCaseLabels[inst.agentUseCase] || inst.agentUseCase || " - "}</span></div>
                   <div><span style={{ color: "var(--admin-text-muted)" }}>Onboarded</span><br /><span style={{ color: "var(--admin-text)" }}>{inst.onboarded ? "Yes" : "No"}</span></div>
                   <div><span style={{ color: "var(--admin-text-muted)" }}>Total Credits Added</span><br /><span className="font-mono" style={{ color: "var(--admin-text)" }}>${inst.totalCreditsAdded.toFixed(2)}</span></div>
                   <div><span style={{ color: "var(--admin-text-muted)" }}>Monthly Messages</span><br /><span style={{ color: "var(--admin-text)" }}>{inst.monthlyMessages}</span></div>

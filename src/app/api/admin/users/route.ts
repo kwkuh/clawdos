@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// PATCH — Update user (supports all fields)
+// PATCH  -  Update user (supports all fields)
 export async function PATCH(req: NextRequest) {
   try {
     await requireAdmin();
@@ -137,7 +137,7 @@ export async function PATCH(req: NextRequest) {
   }
 }
 
-// DELETE — Remove user and all data (cascade)
+// DELETE  -  Remove user and all data (cascade)
 export async function DELETE(req: NextRequest) {
   try {
     await requireAdmin();

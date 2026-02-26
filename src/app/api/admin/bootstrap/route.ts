@@ -34,7 +34,7 @@ export async function POST() {
 
     const user = await db.user.findUnique({ where: { email: session.user.email } });
     if (!user) {
-      return NextResponse.json({ error: "User account not found — register first" }, { status: 404 });
+      return NextResponse.json({ error: "User account not found  -  register first" }, { status: 404 });
     }
 
     await db.adminUser.create({
@@ -52,7 +52,7 @@ export async function POST() {
   }
 }
 
-// Convenience GET — shows current bootstrap status
+// Convenience GET  -  shows current bootstrap status
 export async function GET() {
   try {
     const count = await db.adminUser.count();

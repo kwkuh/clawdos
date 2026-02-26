@@ -98,15 +98,15 @@ function AnimatedLogo() {
 
 /* ─── Data ─── */
 const capabilities = [
-  { icon: '📧', title: 'Gmail Management', desc: 'Draft replies, send follow-ups, clean up threads — in your tone.' },
+  { icon: '📧', title: 'Gmail Management', desc: 'Draft replies, send follow-ups, clean up threads  -  in your tone.' },
   { icon: '📅', title: 'Calendar Autopilot', desc: 'Schedule meetings, move events, set reminders in seconds.' },
   { icon: '🔍', title: 'Research & Summarize', desc: 'Find answers, compare options, summarize any page or PDF.' },
   { icon: '🧠', title: 'Persistent Memory', desc: 'Remembers your preferences, tasks, and context. Gets smarter over time.' },
   { icon: '🌐', title: 'Browser Control', desc: 'Complete web tasks on your behalf: click, fill, submit.' },
   { icon: '🔗', title: '100+ App Integrations', desc: 'Connect Gmail, GitHub, Slack, Notion, and 800+ more via Claw skills.' },
   { icon: '🔒', title: 'Privacy-First', desc: 'Your data stays yours. BYOK supported for full control.' },
-  { icon: '💬', title: 'Web + Telegram', desc: 'Meets you wherever you are — browser or mobile.' },
-  { icon: '⚡', title: 'Multi-Model Routing', desc: 'Claude, GPT, Gemini, Kimi — switch anytime. Jarvis picks the best molt.' },
+  { icon: '💬', title: 'Web + Telegram', desc: 'Meets you wherever you are  -  browser or mobile.' },
+  { icon: '⚡', title: 'Multi-Model Routing', desc: 'Claude, GPT, Gemini, Kimi  -  switch anytime. Jarvis picks the best molt.' },
 ];
 
 const jarvisFeatures = [
@@ -130,7 +130,7 @@ const diyFeatures = [
 
 const steps = [
   { num: '01', title: 'Name your Claw agent', desc: 'Give it a personality and a purpose. Takes 30 seconds.' },
-  { num: '02', title: 'Choose your brain', desc: 'Pay-as-you-go credits. Or bring your own API key — full OpenClaw power either way.' },
+  { num: '02', title: 'Choose your brain', desc: 'Pay-as-you-go credits. Or bring your own API key  -  full OpenClaw power either way.' },
   { num: '03', title: 'Start chatting', desc: 'Your Claw agent is live 24/7. Talk to it like you would a coworker.' },
 ];
 
@@ -168,12 +168,12 @@ const commonFeatures = [
 ];
 
 const faqs = [
-  { q: 'What is Jarvis.md?', a: 'Jarvis.md is a managed OpenClaw platform that turns Clawdbot into a personal AI assistant anyone can use. No terminal, no config — just a beautiful web interface.' },
+  { q: 'What is Jarvis.md?', a: 'Jarvis.md is a managed OpenClaw platform that turns Clawdbot into a personal AI assistant anyone can use. No terminal, no config  -  just a beautiful web interface.' },
   { q: 'Is this the same as OpenClaw/Clawdbot?', a: 'Yes. Jarvis.md runs the full OpenClaw engine. Same multi-model routing, persistent memory, and skill orchestration. We just made it accessible.' },
   { q: 'How do credits work?', a: '1 credit = $1. Each message costs a fraction of a credit depending on the AI model. Sonnet ~$0.15/msg, GPT-4o ~$0.20/msg, Opus ~$0.80/msg. Dashboard shows your balance in real-time.' },
-  { q: 'Can I bring my own API key?', a: 'Yes. BYOK is supported on all plans. Your key, your quota — platform handles routing and memory.' },
+  { q: 'Can I bring my own API key?', a: 'Yes. BYOK is supported on all plans. Your key, your quota  -  platform handles routing and memory.' },
   { q: "What's the difference between plans?", a: 'All plans have identical features. The only difference is credit volume and bonus percentage. Pick what fits your usage.' },
-  { q: 'What AI models are available?', a: 'Claude (Sonnet, Opus), GPT-4o, Gemini, Kimi K2.5, and more. Switch anytime — Jarvis handles multi-model routing and picks the best molt for each task.' },
+  { q: 'What AI models are available?', a: 'Claude (Sonnet, Opus), GPT-4o, Gemini, Kimi K2.5, and more. Switch anytime  -  Jarvis handles multi-model routing and picks the best molt for each task.' },
   { q: 'Do I need technical skills?', a: 'If you can send a text message, you can use Jarvis.md. Setup takes 30 seconds.' },
   { q: 'What happens when credits run out?', a: 'Your agent pauses until you top up or your next billing cycle. No surprises, no overcharges.' },
 ];
@@ -238,7 +238,7 @@ export default function LandingPage() {
           {site.heroTitle || 'Run OpenClaw Bot in One Click.'}
         </motion.h1>
         <motion.p {...fadeUp(0.2)} className="mt-6 sm:mt-8 text-body-lg sm:text-body-xl text-white/45 max-w-[600px] leading-relaxed">
-          {site.heroSubtitle || 'Full OpenClaw power — delivered through a beautiful native interface. No terminal. No config files. Just start.'}
+          {site.heroSubtitle || 'Full OpenClaw power  -  delivered through a beautiful native interface. No terminal. No config files. Just start.'}
         </motion.p>
         <motion.div {...fadeUp(0.3)} className="flex flex-col sm:flex-row gap-3 mt-10">
           <Link href="/get-started" className="inline-flex items-center gap-2 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-medium rounded-full px-8 py-4 text-lg transition-all duration-500 hover:translate-y-[-2px]">
@@ -263,7 +263,7 @@ export default function LandingPage() {
           Jarvis made it <em className="text-jarvis-accent">easier.</em>
         </h2>
         <p className="mt-6 text-body-lg text-white/40 max-w-[640px] mx-auto">
-          The full Claw experience — persistent memory, molt upgrades, multi-model routing — wrapped in an interface anyone can use.
+          The full Claw experience  -  persistent memory, molt upgrades, multi-model routing  -  wrapped in an interface anyone can use.
         </p>
       </Section>
 
@@ -357,8 +357,8 @@ export default function LandingPage() {
         <div className="text-body-xl text-white/50 max-w-[700px] mx-auto space-y-6 text-left sm:text-center">
           <p>
             Jarvis.md is a managed OpenClaw platform. Every Claw agent you deploy
-            runs the same engine as classic Clawdbot — multi-model routing,
-            persistent memory, skill orchestration, molt upgrades — all included.
+            runs the same engine as classic Clawdbot  -  multi-model routing,
+            persistent memory, skill orchestration, molt upgrades  -  all included.
           </p>
           <p>
             The difference? You don&#39;t touch a terminal. No Docker. No config files.
@@ -496,7 +496,7 @@ export default function LandingPage() {
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <LobsterIcon size={20} className="text-jarvis-accent" />
-            <span className="text-body-sm text-white/30">Jarvis.md — Powered by OpenClaw</span>
+            <span className="text-body-sm text-white/30">Jarvis.md  -  Powered by OpenClaw</span>
           </div>
           <div className="flex gap-6 text-body-sm text-white/25">
             <a href="#" className="hover:text-white/50 transition-colors duration-500">Privacy</a>

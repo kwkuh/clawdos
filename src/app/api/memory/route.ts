@@ -7,7 +7,7 @@ async function getUserId(session: any): Promise<string | null> {
   return user?.id ?? null;
 }
 
-// GET — list all memories
+// GET  -  list all memories
 export async function GET() {
   const session = await getSession();
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -21,7 +21,7 @@ export async function GET() {
   return NextResponse.json({ memories });
 }
 
-// POST — create memory
+// POST  -  create memory
 export async function POST(req: NextRequest) {
   const session = await getSession();
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
   return NextResponse.json({ success: true, memory });
 }
 
-// PATCH — update memory
+// PATCH  -  update memory
 export async function PATCH(req: NextRequest) {
   const session = await getSession();
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -68,7 +68,7 @@ export async function PATCH(req: NextRequest) {
   return NextResponse.json({ success: true, memory });
 }
 
-// DELETE — delete memory
+// DELETE  -  delete memory
 export async function DELETE(req: NextRequest) {
   const session = await getSession();
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

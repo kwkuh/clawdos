@@ -185,7 +185,7 @@ export default function AdminsPage() {
         <div>
           <h1 className="text-2xl font-bold" style={{ color: "var(--admin-text)" }}>Admin Management</h1>
           <p className="text-sm mt-1" style={{ color: "var(--admin-text-muted)" }}>
-            {admins.length} admin{admins.length !== 1 ? "s" : ""} · Super admins have unrestricted access
+            {admins.length} admin{admins.length !== 1 ? "s" : ""} * Super admins have unrestricted access
           </p>
         </div>
         <button
@@ -259,7 +259,7 @@ export default function AdminsPage() {
                   <label className="admin-label">Permissions</label>
                   <div className="flex gap-2">
                     <button onClick={() => selectAll(setAddPerms)} className="text-xs" style={{ color: "var(--admin-accent)" }}>All</button>
-                    <span className="text-xs" style={{ color: "var(--admin-border)" }}>·</span>
+                    <span className="text-xs" style={{ color: "var(--admin-border)" }}>*</span>
                     <button onClick={() => clearAll(setAddPerms)} className="text-xs" style={{ color: "var(--admin-text-muted)" }}>None</button>
                   </div>
                 </div>
@@ -516,7 +516,7 @@ function AdminSection({
                         <label className="admin-label">Permissions</label>
                         <div className="flex gap-2">
                           <button onClick={onEditSelectAll} className="text-xs" style={{ color: "var(--admin-accent)" }}>All</button>
-                          <span className="text-xs" style={{ color: "var(--admin-border)" }}>·</span>
+                          <span className="text-xs" style={{ color: "var(--admin-border)" }}>*</span>
                           <button onClick={onEditClearAll} className="text-xs" style={{ color: "var(--admin-text-muted)" }}>None</button>
                         </div>
                       </div>

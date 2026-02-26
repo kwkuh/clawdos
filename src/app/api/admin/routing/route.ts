@@ -59,7 +59,7 @@ export async function PUT(req: NextRequest) {
   }
 }
 
-// POST: Sync DB config → openclaw.json + agent dirs
+// POST: Sync DB config -> openclaw.json + agent dirs
 export async function POST(req: NextRequest) {
   try {
     await requireAdmin();

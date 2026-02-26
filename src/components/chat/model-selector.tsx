@@ -81,11 +81,11 @@ export function ModelSelector({ selected, onSelect }: ModelSelectorProps) {
                     {isPrimary && <span className="text-[9px] px-1 py-0.5 rounded bg-jarvis-accent/10 text-jarvis-accent">DEFAULT</span>}
                   </div>
                   {m.id === "auto" ? (
-                    <p className="text-micro text-jarvis-text-muted">Smart routing — picks the best model for your prompt</p>
+                    <p className="text-micro text-jarvis-text-muted">Smart routing  -  picks the best model for your prompt</p>
                   ) : (
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="text-[10px] text-jarvis-text-muted">{m.providerDisplay}</span>
-                      <span className="text-[10px] text-jarvis-text-muted">·</span>
+                      <span className="text-[10px] text-jarvis-text-muted">*</span>
                       <span className="text-[10px] text-jarvis-text-muted">${m.priceInput} / ${m.priceOutput} per 1M</span>
                       <div className="flex gap-0.5 ml-auto">
                         {m.reasoning && <Brain className="w-3 h-3 text-purple-400" />}

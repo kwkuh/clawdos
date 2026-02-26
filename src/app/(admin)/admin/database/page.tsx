@@ -54,7 +54,7 @@ export default function DatabasePage() {
           </div>
           <div>
             <h1 className="text-xl font-bold" style={{ color: "var(--admin-text)", fontFamily: "var(--font-instrument-serif, serif)" }}>Database</h1>
-            <p className="text-sm" style={{ color: "var(--admin-text-muted)" }}>PostgreSQL · {dbSize?.size || "..."}</p>
+            <p className="text-sm" style={{ color: "var(--admin-text-muted)" }}>PostgreSQL * {dbSize?.size || "..."}</p>
           </div>
         </div>
         <button onClick={load} className="p-2 rounded-lg" style={{ border: "1px solid var(--admin-border)" }}>
@@ -72,9 +72,9 @@ export default function DatabasePage() {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Database Size", value: dbSize?.size || "—" },
+          { label: "Database Size", value: dbSize?.size || " - " },
           { label: "Tables", value: tables.length },
-          { label: "Connections", value: connections?.active != null ? `${connections.active} / ${connections.total}` : "—" },
+          { label: "Connections", value: connections?.active != null ? `${connections.active} / ${connections.total}` : " - " },
         ].map(s => (
           <div key={s.label} className="admin-card p-4 text-center">
             <p className="text-lg font-bold" style={{ color: "var(--admin-text)" }}>{s.value}</p>
@@ -109,9 +109,9 @@ export default function DatabasePage() {
                   onMouseEnter={e => (e.currentTarget as HTMLElement).style.background = "var(--admin-hover)"}
                   onMouseLeave={e => (e.currentTarget as HTMLElement).style.background = "transparent"}>
                   <td className="px-5 py-2.5 text-xs font-mono" style={{ color: "var(--admin-text)" }}>{t.name}</td>
-                  <td className="px-5 py-2.5 text-right text-xs" style={{ color: "var(--admin-text-secondary)" }}>{t.rows?.toLocaleString() ?? "—"}</td>
-                  <td className="px-5 py-2.5 text-right text-xs" style={{ color: "var(--admin-text-muted)" }}>{t.size ?? "—"}</td>
-                  <td className="px-5 py-2.5 text-right text-xs" style={{ color: "var(--admin-text-muted)" }}>{t.columns ?? "—"}</td>
+                  <td className="px-5 py-2.5 text-right text-xs" style={{ color: "var(--admin-text-secondary)" }}>{t.rows?.toLocaleString() ?? " - "}</td>
+                  <td className="px-5 py-2.5 text-right text-xs" style={{ color: "var(--admin-text-muted)" }}>{t.size ?? " - "}</td>
+                  <td className="px-5 py-2.5 text-right text-xs" style={{ color: "var(--admin-text-muted)" }}>{t.columns ?? " - "}</td>
                 </tr>
               ))}
             </tbody>

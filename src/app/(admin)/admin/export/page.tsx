@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Download, Upload, FileSpreadsheet, FileJson, Users, CreditCard, MessageSquare, Activity, CheckCircle, AlertCircle, Loader2, Info } from "lucide-react";
 
 const EXPORT_TYPES = [
-  { id: "users", label: "Users", icon: Users, desc: "All accounts — plans, credits, agent config, Telegram status" },
+  { id: "users", label: "Users", icon: Users, desc: "All accounts  -  plans, credits, agent config, Telegram status" },
   { id: "credits", label: "Credit Transactions", icon: CreditCard, desc: "Full credit history: topups, deductions, admin adjustments" },
   { id: "conversations", label: "Conversations", icon: MessageSquare, desc: "Conversation metadata + message counts per user" },
   { id: "activity", label: "Activity Log", icon: Activity, desc: "Admin & user events (requires ActivityLog migration)" },
@@ -94,7 +94,7 @@ export default function ExportImportPage() {
       <div className="admin-card p-6 space-y-5">
         <div>
           <h2 className="font-semibold text-base" style={{ color: "var(--admin-text)" }}>Import Users</h2>
-          <p className="text-xs mt-0.5" style={{ color: "var(--admin-text-muted)" }}>Upload CSV or JSON. Existing emails → updated. New emails → created. Other entities not yet supported.</p>
+          <p className="text-xs mt-0.5" style={{ color: "var(--admin-text-muted)" }}>Upload CSV or JSON. Existing emails -> updated. New emails -> created. Other entities not yet supported.</p>
         </div>
         <div className="rounded-lg p-3 flex gap-2" style={{ background: "var(--admin-bg)", borderLeft: "3px solid var(--admin-accent)" }}>
           <Info className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: "var(--admin-accent)" }} />

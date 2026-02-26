@@ -32,7 +32,7 @@ export default function SessionsPage() {
             <h1 className="text-xl font-bold text-[#1A1A1A]">Active Sessions</h1>
             <p className="text-body-sm text-[#9B9B9B]">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse mr-1" />
-              {data.activeCount || 0} active now · {data.recentCount || 0} in last 24h
+              {data.activeCount || 0} active now * {data.recentCount || 0} in last 24h
             </p>
           </div>
         </div>
@@ -62,7 +62,7 @@ export default function SessionsPage() {
                     {s.lastModel && <span className="text-[10px] text-[#9B9B9B] flex items-center gap-1"><Zap className="w-3 h-3" />{s.lastModel}</span>}
                   </div>
                 </div>
-                <span className="text-[10px] text-[#9B9B9B]">{s.lastMessageAt ? timeAgo(s.lastMessageAt) : "—"}</span>
+                <span className="text-[10px] text-[#9B9B9B]">{s.lastMessageAt ? timeAgo(s.lastMessageAt) : " - "}</span>
               </div>
             ))}
           </div>

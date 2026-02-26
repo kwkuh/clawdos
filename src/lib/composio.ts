@@ -72,8 +72,8 @@ async function findOrCreateAuthConfigId(toolkitSlug: string): Promise<string> {
     }
   }
 
-  // Step 2: No auth config found — auto-create using Composio managed auth
-  console.log(`[composio] No auth config for "${slug}" — creating with managed auth...`);
+  // Step 2: No auth config found  -  auto-create using Composio managed auth
+  console.log(`[composio] No auth config for "${slug}"  -  creating with managed auth...`);
   try {
     const body = {
       toolkit: { slug },

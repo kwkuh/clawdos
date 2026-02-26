@@ -61,7 +61,7 @@ export default function MasterClawPage() {
           </div>
           <div>
             <h1 className="text-2xl font-semibold text-[#1A1A1A]">Master Claw</h1>
-            <p className="text-sm text-[#6B7280]">Platform admin agent — shared OpenClaw gateway, dedicated SOUL.md</p>
+            <p className="text-sm text-[#6B7280]">Platform admin agent  -  shared OpenClaw gateway, dedicated SOUL.md</p>
           </div>
         </div>
         <button onClick={checkStatus} className="admin-btn flex items-center gap-2">
@@ -86,14 +86,14 @@ export default function MasterClawPage() {
                 <span className="text-xs text-[#6B7280]">Container</span>
               </div>
               <div className="font-semibold text-[#1A1A1A]">{status.running ? "Running" : "Stopped"}</div>
-              <div className="text-xs text-[#6B7280] mt-1">{status.containerStatus || "—"}</div>
+              <div className="text-xs text-[#6B7280] mt-1">{status.containerStatus || " - "}</div>
             </div>
             <div className="bg-[#F7F7F8] rounded-xl p-4">
               <div className="flex items-center gap-2 mb-1">
                 <Clock className="w-4 h-4 text-[#6B7280]" />
                 <span className="text-xs text-[#6B7280]">Memory</span>
               </div>
-              <div className="font-semibold text-[#1A1A1A]">{status.memory || "—"}</div>
+              <div className="font-semibold text-[#1A1A1A]">{status.memory || " - "}</div>
               <div className="text-xs text-[#6B7280] mt-1">768MB limit</div>
             </div>
             <div className="bg-[#F7F7F8] rounded-xl p-4">
@@ -134,7 +134,7 @@ export default function MasterClawPage() {
       <div className="admin-card rounded-2xl overflow-hidden">
         <div className="p-4 border-b border-[#E5E7EB]">
           <div className="text-sm font-medium text-[#1A1A1A]">Chat with Master Claw</div>
-          <div className="text-xs text-[#6B7280] mt-0.5">Ask anything about the platform — status, incidents, code, metrics</div>
+          <div className="text-xs text-[#6B7280] mt-0.5">Ask anything about the platform  -  status, incidents, code, metrics</div>
         </div>
         <div className="h-72 overflow-y-auto p-4 space-y-3 bg-[#F7F7F8]">
           {messages.length === 0 ? (
@@ -168,7 +168,7 @@ export default function MasterClawPage() {
           <input
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder={status?.running ? "Ask Master Claw anything about jarvis.md..." : "Master Claw is offline — start the container first"}
+            placeholder={status?.running ? "Ask Master Claw anything about jarvis.md..." : "Master Claw is offline  -  start the container first"}
             disabled={sending || !status?.running}
             className="flex-1 admin-input px-4 py-2 text-sm rounded-xl"
           />

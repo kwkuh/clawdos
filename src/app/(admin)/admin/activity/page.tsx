@@ -63,7 +63,7 @@ export default function ActivityPage() {
         <div>
           <h1 className="text-2xl font-bold" style={{ color: "var(--admin-text)", fontFamily: "var(--font-instrument-serif, serif)" }}>Activity Log</h1>
           <p className="text-sm mt-1" style={{ color: "var(--admin-text-secondary)" }}>
-            {mode === "structured" ? `Full admin & user event log · ${total.toLocaleString()} events` : "Live feed of messages, signups, and credit events"}
+            {mode === "structured" ? `Full admin & user event log * ${total.toLocaleString()} events` : "Live feed of messages, signups, and credit events"}
           </p>
         </div>
         <div className="flex gap-2">
@@ -120,16 +120,16 @@ export default function ActivityPage() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="text-xs font-medium" style={{ color: "var(--admin-text)" }}>
-                          {log.actorType === "admin" ? log.admin?.user?.name || log.admin?.user?.email : log.user?.name || log.user?.email || "—"}
+                          {log.actorType === "admin" ? log.admin?.user?.name || log.admin?.user?.email : log.user?.name || log.user?.email || " - "}
                         </div>
                         {log.actorType !== "admin" && log.user?.email && <div className="text-xs" style={{ color: "var(--admin-text-muted)" }}>{log.user.email}</div>}
                       </td>
                       <td className="px-4 py-3"><ActionBadge action={log.action} /></td>
                       <td className="px-4 py-3 text-xs" style={{ color: "var(--admin-text-secondary)" }}>
-                        {log.targetType ? <>{log.targetType}{log.targetId && <span className="ml-1 font-mono opacity-60">{log.targetId.slice(0,8)}</span>}</> : "—"}
+                        {log.targetType ? <>{log.targetType}{log.targetId && <span className="ml-1 font-mono opacity-60">{log.targetId.slice(0,8)}</span>}</> : " - "}
                       </td>
-                      <td className="px-4 py-3 text-xs max-w-[240px] truncate" style={{ color: "var(--admin-text-secondary)" }} title={log.details}>{log.details || "—"}</td>
-                      <td className="px-4 py-3 text-xs font-mono" style={{ color: "var(--admin-text-muted)" }}>{log.ip || "—"}</td>
+                      <td className="px-4 py-3 text-xs max-w-[240px] truncate" style={{ color: "var(--admin-text-secondary)" }} title={log.details}>{log.details || " - "}</td>
+                      <td className="px-4 py-3 text-xs font-mono" style={{ color: "var(--admin-text-muted)" }}>{log.ip || " - "}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -137,7 +137,7 @@ export default function ActivityPage() {
             </div>
             {pages > 1 && (
               <div className="flex items-center justify-between px-4 py-3" style={{ borderTop: "1px solid var(--admin-border)" }}>
-                <p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Page {page} of {pages} · {total.toLocaleString()} events</p>
+                <p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Page {page} of {pages} * {total.toLocaleString()} events</p>
                 <div className="flex gap-1">
                   <button onClick={() => setPage(p => Math.max(1,p-1))} disabled={page===1} className="p-1.5 rounded-lg disabled:opacity-30" style={{ border: "1px solid var(--admin-border)" }}><ChevronLeft className="w-3.5 h-3.5" /></button>
                   <button onClick={() => setPage(p => Math.min(pages,p+1))} disabled={page===pages} className="p-1.5 rounded-lg disabled:opacity-30" style={{ border: "1px solid var(--admin-border)" }}><ChevronRight className="w-3.5 h-3.5" /></button>

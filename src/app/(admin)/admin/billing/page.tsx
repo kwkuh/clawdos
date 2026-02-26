@@ -49,7 +49,7 @@ export default function BillingPage() {
             <p className="text-4xl font-bold" style={{ color: "var(--admin-text)" }}>${mrr}<span className="text-lg" style={{ color: "var(--admin-text-muted)" }}>/mo</span></p>
             <p className="text-[11px] mt-1" style={{ color: "var(--admin-text-muted)" }}>
               {(plans.claw || 0) + (plans.claw_pro || 0) + (plans.claw_team || 0)} paying subscribers
-              {stats?.totalCreditBalance ? ` — $${stats.totalCreditBalance.toFixed(2)} total credit balance` : ""}
+              {stats?.totalCreditBalance ? `  -  $${stats.totalCreditBalance.toFixed(2)} total credit balance` : ""}
             </p>
           </div>
 

@@ -16,7 +16,7 @@ async function fetchOrch(endpoint: string, opts?: RequestInit) {
 export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  // Backups are stored on host at /root/backups — only orchestrator has access
+  // Backups are stored on host at /root/backups  -  only orchestrator has access
   // For now, return info derived from deploy.yml's backup step
   const backups: any[] = [];
 

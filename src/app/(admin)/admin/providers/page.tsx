@@ -72,7 +72,7 @@ export default function ProvidersPage() {
                   <Server className={cn("w-5 h-5", p.isActive ? "text-emerald-600" : "text-[#9B9B9B]")} />
                   <div>
                     <h3 className="text-sm font-semibold text-[#1A1A1A]">{p.displayName || p.name}</h3>
-                    <p className="text-[10px] text-[#9B9B9B]">{p.apiType} · {p.baseUrl}</p>
+                    <p className="text-[10px] text-[#9B9B9B]">{p.apiType} * {p.baseUrl}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -94,7 +94,7 @@ export default function ProvidersPage() {
                 <div>
                   <label className="text-[10px] text-[#9B9B9B] uppercase mb-1 block">API Key</label>
                   <div className="relative">
-                    <input type={showKeys.has(p.id) ? "text" : "password"} value={editing === p.id ? editForm.apiKey : "••••••••"}
+                    <input type={showKeys.has(p.id) ? "text" : "password"} value={editing === p.id ? editForm.apiKey : "********"}
                       onFocus={() => { if (editing !== p.id) { setEditing(p.id); setEditForm({ baseUrl: p.baseUrl, apiKey: "", apiType: p.apiType }); } }}
                       onChange={e => setEditForm({ ...editForm, apiKey: e.target.value })}
                       className="w-full px-3 py-2 pr-8 bg-black/[0.03] border border-black/[0.08] rounded-lg text-xs text-[#1A1A1A] font-mono" />

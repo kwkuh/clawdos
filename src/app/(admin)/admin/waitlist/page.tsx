@@ -111,7 +111,7 @@ export default function WaitlistPage() {
                   <tr><td colSpan={6} className="text-center py-16 text-sm" style={{ color: "var(--admin-text-muted)" }}>No waitlist entries yet. {!waitlistEnabled && "Enable waitlist mode first."}</td></tr>
                 ) : list.map((item: any) => (
                   <tr key={item.id} style={{ borderBottom: "1px solid var(--admin-border)" }}>
-                    <td className="px-4 py-3 text-sm font-medium" style={{ color: "var(--admin-text)" }}>{item.name || "—"}</td>
+                    <td className="px-4 py-3 text-sm font-medium" style={{ color: "var(--admin-text)" }}>{item.name || " - "}</td>
                     <td className="px-4 py-3 text-sm" style={{ color: "var(--admin-text-secondary)" }}>{item.email}</td>
                     <td className="px-4 py-3">
                       <span className="px-2 py-0.5 rounded-full text-xs" style={{ background: "var(--admin-bg)", color: "var(--admin-text-muted)" }}>{item.source || "web"}</span>
@@ -140,7 +140,7 @@ export default function WaitlistPage() {
             </table>
             {pages > 1 && (
               <div className="flex items-center justify-between px-4 py-3" style={{ borderTop: "1px solid var(--admin-border)" }}>
-                <p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Page {page} of {pages} · {total} entries</p>
+                <p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>Page {page} of {pages} * {total} entries</p>
                 <div className="flex gap-1">
                   <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page===1} className="p-1.5 rounded-lg disabled:opacity-30" style={{ border: "1px solid var(--admin-border)" }}><ChevronLeft className="w-3.5 h-3.5" /></button>
                   <button onClick={() => setPage(p => Math.min(pages, p+1))} disabled={page===pages} className="p-1.5 rounded-lg disabled:opacity-30" style={{ border: "1px solid var(--admin-border)" }}><ChevronRight className="w-3.5 h-3.5" /></button>

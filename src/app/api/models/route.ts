@@ -2,7 +2,7 @@ import { getSession } from "@/lib/get-session";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
-// Public model list — returns available models for the model selector
+// Public model list  -  returns available models for the model selector
 export async function GET() {
   try {
     const session = await getSession();

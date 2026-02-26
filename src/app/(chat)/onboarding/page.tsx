@@ -26,7 +26,7 @@ const useCases = [
   { id: "general", name: "General Assistant", desc: "A bit of everything", icon: Coffee },
 ];
 
-// Terminal deploy log lines — feel like a real server deploy
+// Terminal deploy log lines  -  feel like a real server deploy
 function buildDeployLogs(agentName: string, personality: string, useCase: string): string[] {
   const ts = () => new Date().toISOString().slice(11, 19);
   const p = personalities.find(x => x.id === personality)?.name || "Professional";
@@ -37,9 +37,9 @@ function buildDeployLogs(agentName: string, personality: string, useCase: string
     `[${ts()}] Writing agent identity: ${agentName}`,
     `[${ts()}] Applying personality profile: ${p}`,
     `[${ts()}] Configuring primary use case: ${u}`,
-    `[${ts()}] Generating private SOUL.md — knowledge base seeded`,
+    `[${ts()}] Generating private SOUL.md  -  knowledge base seeded`,
     `[${ts()}] Registering private session key: agent:user:[uid]:main`,
-    `[${ts()}] Session isolation: ENABLED — memory scoped to you only`,
+    `[${ts()}] Session isolation: ENABLED  -  memory scoped to you only`,
     `[${ts()}] Connecting to OpenClaw gateway...`,
     `[${ts()}] Gateway handshake: OK (ed25519)`,
     `[${ts()}] Agent container: READY`,
@@ -78,7 +78,7 @@ export default function OnboardingPage() {
     return () => clearTimeout(t);
   }, [deploying, logIdx, logs, done]);
 
-  // When all logs shown → mark done → redirect
+  // When all logs shown -> mark done -> redirect
   useEffect(() => {
     if (deploying && logIdx >= logs.length && logs.length > 0) {
       const t = setTimeout(() => {
@@ -102,7 +102,7 @@ export default function OnboardingPage() {
         body: JSON.stringify({ agentName, agentPersonality: personality, agentUseCase: useCase }),
       });
     } catch (_e) {}
-    // Logs continue animating regardless — redirect happens after last log
+    // Logs continue animating regardless  -  redirect happens after last log
   };
 
   const canProceed = step === 0 ? agentName.trim().length > 0 : step === 1 ? !!personality : step === 2 ? !!useCase : true;
@@ -199,7 +199,7 @@ export default function OnboardingPage() {
                 <Rocket className="w-8 h-8 text-jarvis-accent" />
               </div>
               <h1 className="text-display-sm text-gradient-subtle mb-2">Ready to deploy</h1>
-              <p className="text-body-sm text-jarvis-text-secondary mb-8">Your agent is configured and private — only you can access it.</p>
+              <p className="text-body-sm text-jarvis-text-secondary mb-8">Your agent is configured and private  -  only you can access it.</p>
               <div className="max-w-sm mx-auto rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6 text-left space-y-4 mb-8">
                 <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Agent Name</span><span className="text-body-sm text-jarvis-text-primary font-medium">{agentName}</span></div>
                 <div className="w-full h-px bg-white/[0.04]" />
@@ -207,7 +207,7 @@ export default function OnboardingPage() {
                 <div className="w-full h-px bg-white/[0.04]" />
                 <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Primary Use</span><span className="text-body-sm text-jarvis-text-primary font-medium">{useCases.find(u => u.id === useCase)?.name}</span></div>
                 <div className="w-full h-px bg-white/[0.04]" />
-                <div className="flex justify-between items-center"><span className="text-body-sm text-jarvis-text-muted">Privacy</span><span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">Private · Isolated</span></div>
+                <div className="flex justify-between items-center"><span className="text-body-sm text-jarvis-text-muted">Privacy</span><span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">Private * Isolated</span></div>
               </div>
             </motion.div>
           )}
@@ -231,7 +231,7 @@ export default function OnboardingPage() {
                   <div className="w-3 h-3 rounded-full bg-red-500/70" />
                   <div className="w-3 h-3 rounded-full bg-amber-500/70" />
                   <div className="w-3 h-3 rounded-full bg-emerald-500/70" />
-                  <span className="text-[11px] text-white/20 ml-2 font-mono">jarvis-deploy — {agentName.toLowerCase()}</span>
+                  <span className="text-[11px] text-white/20 ml-2 font-mono">jarvis-deploy  -  {agentName.toLowerCase()}</span>
                 </div>
                 {/* Log output */}
                 <div ref={logRef} className="p-4 h-52 overflow-y-auto font-mono text-[12px] leading-6 text-left">

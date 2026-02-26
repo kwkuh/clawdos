@@ -18,7 +18,7 @@ async function getOrCreateReferralCode(userId: string): Promise<string> {
   return code;
 }
 
-// GET — referral stats + code
+// GET  -  referral stats + code
 export async function GET() {
   const session = await getSession();
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -64,7 +64,7 @@ export async function GET() {
   });
 }
 
-// POST — apply referral code during registration
+// POST  -  apply referral code during registration
 export async function POST(req: NextRequest) {
   const session = await getSession();
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

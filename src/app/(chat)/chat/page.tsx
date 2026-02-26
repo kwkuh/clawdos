@@ -95,7 +95,7 @@ function MissionControl({ onStartChat }: { onStartChat: (msg: string) => void })
         <div className="mb-8">
           <h3 className="text-[10px] text-white/20 uppercase tracking-widest mb-3 px-1">Quick actions</h3>
           <div className="space-y-2">
-            <QuickAction icon={Sparkles} label="Start a conversation" desc="Ask anything — code, analysis, writing, research" onClick={() => onStartChat("")} />
+            <QuickAction icon={Sparkles} label="Start a conversation" desc="Ask anything  -  code, analysis, writing, research" onClick={() => onStartChat("")} />
             <QuickAction icon={Link2} label="Connect an app" desc="Link Gmail, Slack, GitHub, and 800+ more" href="/connections" />
             <QuickAction icon={Clock} label="View history" desc="Browse past conversations" href="/history" />
           </div>

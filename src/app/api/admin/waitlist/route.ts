@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin, isAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 
-// Public POST — join waitlist
+// Public POST  -  join waitlist
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// GET — list waitlist (admin)
+// GET  -  list waitlist (admin)
 export async function GET(req: NextRequest) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   try {
@@ -54,7 +54,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// DELETE — remove from waitlist or invite (convert to user)
+// DELETE  -  remove from waitlist or invite (convert to user)
 export async function DELETE(req: NextRequest) {
   try {
     await requireAdmin();

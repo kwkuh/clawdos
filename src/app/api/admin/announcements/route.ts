@@ -13,7 +13,7 @@ function writeSettings(s: any) {
   fs.writeFileSync(SETTINGS_PATH, JSON.stringify(s, null, 2), "utf8");
 }
 
-// Public GET — returns active announcement for the app banner
+// Public GET  -  returns active announcement for the app banner
 export async function GET(req: NextRequest) {
   const isAdminReq = req.nextUrl.searchParams.get("admin") === "1";
   if (isAdminReq && !(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -41,7 +41,7 @@ export async function GET(req: NextRequest) {
   });
 }
 
-// PUT — update announcement (admin only)
+// PUT  -  update announcement (admin only)
 export async function PUT(req: NextRequest) {
   try {
     await requireAdmin();

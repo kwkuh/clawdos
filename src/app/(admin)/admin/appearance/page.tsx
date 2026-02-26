@@ -135,7 +135,7 @@ export default function AppearancePage() {
             <h2 className="text-4xl font-bold mb-4" style={{ color: "white", fontFamily: "serif" }}>{c.heroTitle || "Your AI Agent, Always On"}</h2>
             <p className="text-lg mb-8 max-w-xl mx-auto" style={{ color: "rgba(255,255,255,0.6)" }}>{c.heroSubtitle || "Deploy your personal AI agent in seconds."}</p>
             <button className="px-6 py-3 rounded-xl text-sm font-semibold" style={{ background: b.accentColor || "#E23D28", color: "white" }}>
-              {c.ctaText || "Get Started"} →
+              {c.ctaText || "Get Started"} ->
             </button>
           </div>
         </div>

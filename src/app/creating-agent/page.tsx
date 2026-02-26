@@ -85,7 +85,7 @@ export default function CreatingAgentPage() {
           if (data.agentName) setAgentName(data.agentName);
 
           if (data.ready) {
-            // Agent is ready — complete final step and redirect
+            // Agent is ready  -  complete final step and redirect
             if (intervalRef.current) clearInterval(intervalRef.current);
             setCurrentStep(4);
             advanceStep(4);
@@ -94,7 +94,7 @@ export default function CreatingAgentPage() {
               setTimeout(() => router.push("/chat"), 800);
             }, 600);
           } else if (pollCountRef.current > 30) {
-            // Timeout after ~30s — go to chat anyway (agent may be starting)
+            // Timeout after ~30s  -  go to chat anyway (agent may be starting)
             if (intervalRef.current) clearInterval(intervalRef.current);
             router.push("/chat");
           }

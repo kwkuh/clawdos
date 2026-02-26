@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
               type: "subscription",
               amount: effectiveCredits,
               balance: 0, // will be updated on next read
-              description: `${planSlug} subscription — $${effectiveCredits.toFixed(2)} credits`,
+              description: `${planSlug} subscription  -  $${effectiveCredits.toFixed(2)} credits`,
               metadata: { event: type, planSlug, polarCustomerId: customerId, bonus: planConfig.bonus },
             },
           }),
@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
               type: "top_up",
               amount,
               balance: 0,
-              description: `Credit top-up — $${amount.toFixed(2)}`,
+              description: `Credit top-up  -  $${amount.toFixed(2)}`,
               metadata: { event: type, orderId: data?.id },
             },
           }),
@@ -124,7 +124,7 @@ export async function POST(req: NextRequest) {
                 db.$executeRaw`UPDATE "User" SET "creditBalance" = "creditBalance" + ${REWARD}, "totalCreditsAdded" = "totalCreditsAdded" + ${REWARD} WHERE "id" = ${referrerId}`,
                 db.$executeRaw`
                   INSERT INTO "CreditTransaction" ("id", "userId", "type", "amount", "balance", "description", "metadata", "createdAt")
-                  VALUES (gen_random_uuid()::text, ${referrerId}, 'referral_reward', ${REWARD}, 0, ${'Referral reward — friend upgraded'}, '{"trigger":"referral"}'::jsonb, NOW())
+                  VALUES (gen_random_uuid()::text, ${referrerId}, 'referral_reward', ${REWARD}, 0, ${'Referral reward  -  friend upgraded'}, '{"trigger":"referral"}'::jsonb, NOW())
                 `,
               ]);
               console.log("[Polar webhook] Referral reward $" + REWARD + " sent to referrer:", referrerId);

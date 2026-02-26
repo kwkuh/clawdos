@@ -53,7 +53,7 @@ function LoginForm() {
           </div>
           <div>
             <label className="text-micro text-jarvis-text-muted block mb-1.5">Password</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" className="input-glass" required />
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="********" className="input-glass" required />
           </div>
 
           {error && <p className="text-micro text-red-400 bg-red-500/10 border border-red-500/15 rounded-xl px-4 py-2.5">{error}</p>}
@@ -66,7 +66,7 @@ function LoginForm() {
         <p className="text-center text-body-sm text-jarvis-text-muted mt-6">
           Don&apos;t have an account?{" "}
           <Link href="/get-started" className="text-jarvis-accent hover:text-jarvis-accent-hover transition-colors font-medium">
-            Get started →
+            Get started ->
           </Link>
         </p>
       </div>

@@ -23,12 +23,12 @@ export async function POST(req: NextRequest) {
     if (couponCode && typeof couponCode === "string" && couponCode.trim().length > 0) {
       const discount = await lookupDiscount(couponCode.trim().toUpperCase());
       if (discount) discountId = discount.id;
-      // Silently ignore invalid coupons — checkout proceeds without discount
+      // Silently ignore invalid coupons  -  checkout proceeds without discount
     }
 
     // Determine success redirect:
-    // - "onboarding" → /creating-agent (new user just signed up)
-    // - default → /billing?success=1 (existing user upgrading)
+    // - "onboarding" -> /creating-agent (new user just signed up)
+    // - default -> /billing?success=1 (existing user upgrading)
     const successUrl =
       returnTo === "onboarding"
         ? `${process.env.NEXTAUTH_URL}/creating-agent?paid=1`

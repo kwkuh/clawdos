@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireSuperAdmin, ALL_PERMISSIONS } from "@/lib/admin";
 import { db } from "@/lib/db";
 
-// GET — list all admins
+// GET  -  list all admins
 export async function GET() {
   try {
     await requireSuperAdmin();
@@ -20,7 +20,7 @@ export async function GET() {
   }
 }
 
-// POST — add a new admin by email
+// POST  -  add a new admin by email
 export async function POST(req: NextRequest) {
   try {
     const caller = await requireSuperAdmin();
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// PATCH — update role or permissions
+// PATCH  -  update role or permissions
 export async function PATCH(req: NextRequest) {
   try {
     const caller = await requireSuperAdmin();
@@ -96,7 +96,7 @@ export async function PATCH(req: NextRequest) {
   }
 }
 
-// DELETE — remove admin access
+// DELETE  -  remove admin access
 export async function DELETE(req: NextRequest) {
   try {
     const caller = await requireSuperAdmin();

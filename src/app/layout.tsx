@@ -18,8 +18,8 @@ export async function generateMetadata(): Promise<Metadata> {
     platform = settings.platform || {};
   } catch (_e) {}
 
-  const title = seo.title || "Jarvis.md — Your AI Agent, Always On";
-  const description = seo.description || "Deploy your personal AI agent in seconds. It handles email, calendar, research — while you focus on what matters.";
+  const title = seo.title || "Jarvis.md  -  Your AI Agent, Always On";
+  const description = seo.description || "Deploy your personal AI agent in seconds. It handles email, calendar, research  -  while you focus on what matters.";
   const url = seo.canonicalUrl || platform.domain ? `https://${platform.domain}` : "https://jarvis.md";
   const siteName = platform.name || "Jarvis.md";
   const ogImage = seo.ogImage || seo.ogImageUrl || "";

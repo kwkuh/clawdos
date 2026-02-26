@@ -56,7 +56,7 @@ export default function PromptsPage() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-[#1A1A1A]">System Prompts</h1>
-            <p className="text-body-sm text-[#9B9B9B]">Edit SOUL.md — the agent's identity and instructions</p>
+            <p className="text-body-sm text-[#9B9B9B]">Edit SOUL.md  -  the agent's identity and instructions</p>
           </div>
         </div>
         <div className="flex items-center gap-2">

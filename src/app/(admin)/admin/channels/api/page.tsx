@@ -36,7 +36,7 @@ export default function ApiAccessPage() {
             <Zap className="w-6 h-6 text-jarvis-accent" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-[#1A1A1A]">API Access — Coming with Team Plan</h2>
+            <h2 className="text-sm font-semibold text-[#1A1A1A]">API Access  -  Coming with Team Plan</h2>
             <p className="text-xs text-[#9B9B9B] mt-0.5">Programmatic access to your agents for automation and integrations</p>
           </div>
         </div>
@@ -62,11 +62,11 @@ export default function ApiAccessPage() {
         <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6">
           <h3 className="text-sm font-semibold text-[#1A1A1A] mb-3 flex items-center gap-2"><Shield className="w-4 h-4" /> Features</h3>
           <ul className="space-y-2 text-xs text-[#9B9B9B]">
-            <li>• Send messages and receive streaming responses</li>
-            <li>• Create and manage conversation sessions</li>
-            <li>• Retrieve conversation history</li>
-            <li>• Webhook callbacks for async processing</li>
-            <li>• Rate limiting: 100 req/min per key</li>
+            <li>* Send messages and receive streaming responses</li>
+            <li>* Create and manage conversation sessions</li>
+            <li>* Retrieve conversation history</li>
+            <li>* Webhook callbacks for async processing</li>
+            <li>* Rate limiting: 100 req/min per key</li>
           </ul>
         </div>
       </div>

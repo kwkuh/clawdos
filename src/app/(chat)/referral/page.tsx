@@ -88,7 +88,7 @@ export default function ReferralPage() {
             <div className="flex-1 min-w-0">
               <p className="text-micro text-jarvis-text-muted mb-1">Your referral code</p>
               <p className="text-display-sm text-jarvis-text-primary font-mono tracking-widest">
-                {data?.code || "—"}
+                {data?.code || " - "}
               </p>
             </div>
             <button onClick={copyCode} className="p-2 rounded-lg hover:bg-white/5 transition-colors flex-shrink-0">
@@ -99,7 +99,7 @@ export default function ReferralPage() {
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <p className="text-micro text-jarvis-text-muted mb-1">Referral link</p>
-              <p className="text-body-sm text-jarvis-text-secondary truncate font-mono text-xs">{data?.referralUrl || "—"}</p>
+              <p className="text-body-sm text-jarvis-text-secondary truncate font-mono text-xs">{data?.referralUrl || " - "}</p>
             </div>
             <div className="flex gap-2 flex-shrink-0">
               <button onClick={copyUrl} className="p-2 rounded-lg hover:bg-white/5 transition-colors">

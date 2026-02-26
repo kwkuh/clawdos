@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-// GET — return user's installed skills + plan
+// GET  -  return user's installed skills + plan
 export async function GET() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -30,7 +30,7 @@ export async function GET() {
   if (!("memory" in installed)) installed["memory"] = true;
   if (!("web_search" in installed)) installed["web_search"] = true;
 
-  // Superpowers core skills — enabled by default for all users
+  // Superpowers core skills  -  enabled by default for all users
   const spCoreDefaults = ["sp_brainstorming", "sp_systematic_debugging", "sp_test_driven_development", "sp_writing_plans", "sp_verification_before_completion"];
   for (const sid of spCoreDefaults) {
     if (!(sid in installed)) installed[sid] = true;
@@ -45,7 +45,7 @@ export async function GET() {
   return NextResponse.json({ installed, plan });
 }
 
-// POST — install or uninstall a skill
+// POST  -  install or uninstall a skill
 export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

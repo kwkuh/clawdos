@@ -68,7 +68,7 @@ export default function ClawMonitorPage() {
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Claw Monitor</h1>
-          <p className="admin-page-subtitle">1 User : 1 Claw enforcement — all agents, Telegram links, and duplicates</p>
+          <p className="admin-page-subtitle">1 User : 1 Claw enforcement  -  all agents, Telegram links, and duplicates</p>
         </div>
         <button onClick={fetchData} className="admin-btn admin-btn-secondary" disabled={loading}>
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -159,7 +159,7 @@ export default function ClawMonitorPage() {
             {filtered.map((c) => (
               <tr key={c.id} className={c.duplicateTelegram ? "bg-red-50/50" : ""}>
                 <td>
-                  <div className="text-[13px] font-medium" style={{ color: "var(--admin-text)" }}>{c.name || "—"}</div>
+                  <div className="text-[13px] font-medium" style={{ color: "var(--admin-text)" }}>{c.name || " - "}</div>
                   <div className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}>{c.email}</div>
                   <div className="text-[10px] font-mono" style={{ color: "var(--admin-text-muted)" }}>{c.id.slice(0, 12)}...</div>
                 </td>
@@ -181,7 +181,7 @@ export default function ClawMonitorPage() {
                     <div>
                       <div className="text-[13px] font-medium" style={{ color: "#29a9eb" }}>
                         <Send className="w-3 h-3 inline mr-1" />
-                        @{c.telegram.username || "—"}
+                        @{c.telegram.username || " - "}
                       </div>
                       <div className="text-[10px] font-mono" style={{ color: "var(--admin-text-muted)" }}>ID: {c.telegram.chatId}</div>
                       {c.duplicateTelegram && (
@@ -244,7 +244,7 @@ export default function ClawMonitorPage() {
       </div>
 
       <div className="mt-3 text-[11px]" style={{ color: "var(--admin-text-muted)" }}>
-        Showing {filtered.length} of {data?.claws.length || 0} claws · Auto-refresh every 30s
+        Showing {filtered.length} of {data?.claws.length || 0} claws * Auto-refresh every 30s
       </div>
     </div>
   );

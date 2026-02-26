@@ -115,7 +115,7 @@ export default function SchedulesPage() {
             </div>
             <div>
               <h1 className="text-display-sm text-jarvis-text-primary">Scheduled Tasks</h1>
-              <p className="text-micro text-jarvis-text-muted">{tasks.length} tasks · your agent runs prompts automatically</p>
+              <p className="text-micro text-jarvis-text-muted">{tasks.length} tasks * your agent runs prompts automatically</p>
             </div>
           </div>
           <button onClick={() => setShowAdd(!showAdd)} className="btn-primary text-sm flex items-center gap-1.5 px-4 py-2">
@@ -215,7 +215,7 @@ export default function SchedulesPage() {
                             <button onClick={() => setExpandResult(expandResult === t.id ? null : t.id)}
                               className="text-micro text-jarvis-accent hover:opacity-80 flex items-center gap-1">
                               <CheckCircle className="w-3 h-3" />
-                              Last run {t.lastRunAt ? new Date(t.lastRunAt).toLocaleString() : ""} — click to view
+                              Last run {t.lastRunAt ? new Date(t.lastRunAt).toLocaleString() : ""}  -  click to view
                             </button>
                             {expandResult === t.id && (
                               <div className="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] text-xs text-jarvis-text-secondary whitespace-pre-wrap max-h-40 overflow-y-auto">

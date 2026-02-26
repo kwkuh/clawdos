@@ -24,7 +24,7 @@ function fetchOrch(p: string): Promise<any> {
   });
 }
 
-// Load Master Claw SOUL.md — full platform context injected every call
+// Load Master Claw SOUL.md  -  full platform context injected every call
 function getMasterClawSoul(): string {
   const soulPath = path.join(OPENCLAW_DIR, "workspace", "SOUL.md");
   try {
@@ -33,7 +33,7 @@ function getMasterClawSoul(): string {
     }
   } catch (_e) {}
   return [
-    "# Master Claw — Jarvis.md Admin Agent",
+    "# Master Claw  -  Jarvis.md Admin Agent",
     "",
     "You are **Master Claw**, the supreme admin agent for Jarvis.md.",
     "You have full context about the platform: architecture, users, billing, containers, deployments.",
@@ -45,7 +45,7 @@ function getMasterClawSoul(): string {
 export async function GET() {
   try {
     await requireAdmin();
-    let running = false, memory = "—", cpu = "—", containerCount = 0;
+    let running = false, memory = " - ", cpu = " - ", containerCount = 0;
 
     const metrics = await fetchOrch("/metrics");
     if (metrics?.containers) {
@@ -53,8 +53,8 @@ export async function GET() {
       const oc = metrics.containers.find((c: any) => c.name?.includes("openclaw") && !c.name?.includes("agent"));
       if (oc) {
         running = oc.status?.toLowerCase().includes("up") || false;
-        memory = oc.mem || "—";
-        cpu = oc.cpu || "—";
+        memory = oc.mem || " - ";
+        cpu = oc.cpu || " - ";
       }
     }
 
@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
     await client.sendMessage({
       sessionKey: "agent:admin:master-claw:main",
       message,
-      systemPrompt,  // <-- THIS WAS MISSING — Master Claw now gets full platform context
+      systemPrompt,  // <-- THIS WAS MISSING  -  Master Claw now gets full platform context
       idempotencyKey: `mc-${Date.now()}`,
       onChunk: (chunk: string) => { reply += chunk; },
     });

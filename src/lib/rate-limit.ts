@@ -1,6 +1,6 @@
 // src/lib/rate-limit.ts
 // Redis-backed sliding window rate limiter for Next.js API routes
-// Replaces in-memory store → survives restarts, works across replicas
+// Replaces in-memory store -> survives restarts, works across replicas
 
 import { redis } from "@/lib/redis";
 
@@ -56,7 +56,7 @@ export async function acquireSession(userId: string, maxConcurrent = 3): Promise
     const current = await redis.incr(key);
     await redis.expire(key, SESSION_TTL);
     if (current > maxConcurrent) {
-      // Undo the increment — user is over limit
+      // Undo the increment  -  user is over limit
       await redis.decr(key);
       return false;
     }

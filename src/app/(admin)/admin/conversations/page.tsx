@@ -151,7 +151,7 @@ export default function ConversationsPage() {
         )}
       </div>
 
-      {/* Search — now searches title, user name, and email */}
+      {/* Search  -  now searches title, user name, and email */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9B9B9B]" />
         <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
@@ -194,14 +194,14 @@ export default function ConversationsPage() {
                       <User className="w-3 h-3 text-[#9B9B9B]" />
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[11px] text-[#1A1A1A] font-medium block truncate">{c.user?.name || "—"}</span>
+                      <span className="text-[11px] text-[#1A1A1A] font-medium block truncate">{c.user?.name || " - "}</span>
                       <span className="text-[10px] text-[#9B9B9B] block truncate">{c.user?.email || ""}</span>
                     </div>
                   </div>
                 </td>
                 <td className="px-4 py-3">
                   <span className="text-[10px] px-1.5 py-0.5 bg-jarvis-accent/10 text-jarvis-accent rounded font-medium">
-                    {c.user?.agentName || "—"}
+                    {c.user?.agentName || " - "}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-center">

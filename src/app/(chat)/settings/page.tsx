@@ -54,7 +54,7 @@ function ApiKeysSection({ apiKeys, onAdd, onDelete, newKey, setNewKey }: any) {
   return (
     <div className="bg-white/[0.02] border border-white/[0.06] rounded-2xl p-6">
       <h2 className="text-body-sm font-semibold text-jarvis-text-primary mb-1 flex items-center gap-2"><Key className="w-4 h-4" /> Bring Your Own Key</h2>
-      <p className="text-micro text-jarvis-text-muted mb-4">Connect your own API keys to use models at cost. Platform fee only — no token markup.</p>
+      <p className="text-micro text-jarvis-text-muted mb-4">Connect your own API keys to use models at cost. Platform fee only  -  no token markup.</p>
 
       <div className="space-y-3">
         {providers.map(p => {
@@ -143,7 +143,7 @@ function ApiKeysSection({ apiKeys, onAdd, onDelete, newKey, setNewKey }: any) {
                   {/* BYOK benefit note */}
                   {!hasKey && (
                     <p className="text-[10px] text-jarvis-text-muted">
-                      With your own key, you pay the provider directly — we only charge a small platform fee ($0.003/msg).
+                      With your own key, you pay the provider directly  -  we only charge a small platform fee ($0.003/msg).
                     </p>
                   )}
                 </div>
@@ -321,7 +321,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {/* API Keys — BYOK */}
+        {/* API Keys  -  BYOK */}
         <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6 space-y-4">
           <div className="flex items-center gap-2"><Key className="w-5 h-5 text-jarvis-text-secondary" /><h2 className="text-caption text-jarvis-text-muted uppercase tracking-wider">API Keys (BYOK)</h2></div>
           {apiKeys.length > 0 && (
@@ -361,7 +361,7 @@ export default function SettingsPage() {
           <div className="space-y-2">
             {[
               { id: "web", label: "Web Chat", desc: "Chat in the browser", Icon: Globe, tag: "Default" },
-              { id: "telegram-managed", label: "Telegram (Instant)", desc: "Shared bot — zero setup", Icon: Send, tag: "Easy" },
+              { id: "telegram-managed", label: "Telegram (Instant)", desc: "Shared bot  -  zero setup", Icon: Send, tag: "Easy" },
               { id: "telegram-own", label: "Telegram (Your Own Bot)", desc: "Personal bot via @BotFather", Icon: Bot, tag: "Custom" },
             ].map(({ id, label, desc, Icon, tag }) => (
               <button
@@ -394,7 +394,7 @@ export default function SettingsPage() {
                 className="input-glass w-full mb-1"
                 placeholder="1234567890:ABCdefGHI..."
               />
-              <p className="text-micro text-jarvis-text-muted">Open Telegram → @BotFather → /newbot → paste token here.</p>
+              <p className="text-micro text-jarvis-text-muted">Open Telegram -> @BotFather -> /newbot -> paste token here.</p>
             </div>
           )}
           <button

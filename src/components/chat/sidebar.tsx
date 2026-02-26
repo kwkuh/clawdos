@@ -85,7 +85,7 @@ export function Sidebar({ conversations, activeId, isOpen, onToggle, onSelect, o
   const isAdmin = session?.user?.email === "kuhlaksana@gmail.com";
   const activeNav = navItems.find(n => pathname.startsWith(n.href))?.id || "chat";
 
-  // Collapsed sidebar — icon only
+  // Collapsed sidebar  -  icon only
   if (!isOpen) {
     return (
       <div className="w-[52px] flex-shrink-0 border-r border-white/[0.04] bg-[#0A0A0F] flex flex-col items-center py-4 gap-1">
@@ -106,7 +106,7 @@ export function Sidebar({ conversations, activeId, isOpen, onToggle, onSelect, o
 
   return (
     <div className="w-[240px] flex-shrink-0 border-r border-white/[0.04] bg-[#0A0A0F] flex flex-col">
-      {/* Header — LobsterIcon brand mark */}
+      {/* Header  -  LobsterIcon brand mark */}
       <div className="px-4 py-4 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5 group">
           <LobsterIcon size={22} className="text-[#E23D28] transition-transform duration-700 group-hover:rotate-12" />
@@ -194,7 +194,7 @@ export function Sidebar({ conversations, activeId, isOpen, onToggle, onSelect, o
 
       {!showChats || activeNav !== "chat" ? <div className="flex-1" /> : null}
 
-      {/* Bottom — Credits + Sign out */}
+      {/* Bottom  -  Credits + Sign out */}
       <div className="border-t border-white/[0.04] pt-2 pb-3">
         <CreditPill />
         <button onClick={() => signOut({ callbackUrl: "/login" })} className="mx-3 w-[calc(100%-1.5rem)] flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] text-white/20 hover:text-red-400/70 hover:bg-red-500/5 transition-all">

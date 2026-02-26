@@ -57,7 +57,7 @@ export default function AnnouncementsPage() {
             </div>
             <div>
               <p className="font-semibold text-sm" style={{ color: "var(--admin-text)" }}>Banner Active</p>
-              <p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>{ann.active ? "Banner is live — all users will see it" : "Banner is hidden"}</p>
+              <p className="text-xs" style={{ color: "var(--admin-text-muted)" }}>{ann.active ? "Banner is live  -  all users will see it" : "Banner is hidden"}</p>
             </div>
           </div>
           <button onClick={() => setAnn(a => ({ ...a, active: !a.active }))}
@@ -91,7 +91,7 @@ export default function AnnouncementsPage() {
           <label className="text-xs font-medium" style={{ color: "var(--admin-text-muted)" }}>Message</label>
           <textarea value={ann.message} onChange={e => setAnn(a => ({ ...a, message: e.target.value }))}
             rows={3} maxLength={300} className="admin-input w-full resize-none"
-            placeholder="🚀 We just launched Claw Pro — 10% bonus credits + priority support. Upgrade now!" />
+            placeholder="🚀 We just launched Claw Pro  -  10% bonus credits + priority support. Upgrade now!" />
           <p className="text-xs text-right" style={{ color: "var(--admin-text-muted)" }}>{ann.message.length}/300</p>
         </div>
 
@@ -109,7 +109,7 @@ export default function AnnouncementsPage() {
             <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: typeObj.color + "12", border: `1px solid ${typeObj.color}30` }}>
               <typeObj.icon className="w-4 h-4 flex-shrink-0" style={{ color: typeObj.color }} />
               <p className="text-sm flex-1" style={{ color: "var(--admin-text)" }}>{ann.message}</p>
-              {ann.link && <a href={ann.link} className="text-xs font-medium px-2 py-1 rounded-lg" style={{ background: typeObj.color, color: "white" }}>View →</a>}
+              {ann.link && <a href={ann.link} className="text-xs font-medium px-2 py-1 rounded-lg" style={{ background: typeObj.color, color: "white" }}>View -></a>}
               <X className="w-4 h-4 flex-shrink-0 cursor-pointer" style={{ color: "var(--admin-text-muted)" }} />
             </div>
           </div>

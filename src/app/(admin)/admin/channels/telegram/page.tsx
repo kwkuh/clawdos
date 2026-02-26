@@ -52,7 +52,7 @@ export default function TelegramAdminPage() {
           </div>
           <div>
             <h1 className="text-2xl font-semibold text-[#1A1A1A]">Telegram Bot</h1>
-            <p className="text-sm text-[#6B7280]">Native OpenClaw long-polling — no webhook required</p>
+            <p className="text-sm text-[#6B7280]">Native OpenClaw long-polling  -  no webhook required</p>
           </div>
         </div>
         <button onClick={load} className="admin-btn flex items-center gap-2">
@@ -66,7 +66,7 @@ export default function TelegramAdminPage() {
           <Bot className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
           <div>
             <div className="font-medium text-blue-800 mb-1">OpenClaw Native Mode</div>
-            <div className="text-sm text-blue-600">The Telegram bot runs directly inside OpenClaw via long polling. No webhook URL needed, no port forwarding. OpenClaw handles all bot interactions automatically — users just message the bot and get instant AI responses.</div>
+            <div className="text-sm text-blue-600">The Telegram bot runs directly inside OpenClaw via long polling. No webhook URL needed, no port forwarding. OpenClaw handles all bot interactions automatically  -  users just message the bot and get instant AI responses.</div>
           </div>
         </div>
       </div>
@@ -90,7 +90,7 @@ export default function TelegramAdminPage() {
                 <Bot className="w-4 h-4 text-[#6B7280]" />
                 <span className="text-xs text-[#6B7280]">Bot</span>
               </div>
-              <div className="font-semibold text-[#1A1A1A] text-sm">{data.botUsername ? `@${data.botUsername}` : "—"}</div>
+              <div className="font-semibold text-[#1A1A1A] text-sm">{data.botUsername ? `@${data.botUsername}` : " - "}</div>
               {data.botLink && (
                 <a href={data.botLink} target="_blank" className="text-xs text-blue-600 flex items-center gap-1 mt-1 hover:underline">
                   Open bot <ExternalLink className="w-3 h-3" />
@@ -111,8 +111,8 @@ export default function TelegramAdminPage() {
             <div className="mt-4 pt-4 border-t border-[#E5E7EB] flex items-center justify-between">
               <div className="text-sm text-[#6B7280]">
                 Token: <code className="bg-[#F7F7F8] px-2 py-0.5 rounded text-xs">{data.botToken}</code>
-                &nbsp;·&nbsp; DM Policy: <span className="font-medium">{data.dmPolicy}</span>
-                &nbsp;·&nbsp; Stream: <span className="font-medium">{data.streamMode}</span>
+                &nbsp;*&nbsp; DM Policy: <span className="font-medium">{data.dmPolicy}</span>
+                &nbsp;*&nbsp; Stream: <span className="font-medium">{data.streamMode}</span>
               </div>
               <button onClick={test} className="admin-btn text-xs px-3 py-1.5">Test Bot</button>
             </div>
@@ -127,10 +127,10 @@ export default function TelegramAdminPage() {
           {data?.configured ? "Update Bot Token" : "Configure Bot Token"}
         </div>
         <div className="text-xs text-[#6B7280] mb-4">
-          1. Open Telegram → search <strong>@BotFather</strong><br />
-          2. Send <code>/newbot</code> → follow prompts to create a bot<br />
+          1. Open Telegram -> search <strong>@BotFather</strong><br />
+          2. Send <code>/newbot</code> -> follow prompts to create a bot<br />
           3. Copy the bot token and paste below<br />
-          4. Click Save — OpenClaw restarts automatically
+          4. Click Save  -  OpenClaw restarts automatically
         </div>
         <div className="flex gap-2">
           <div className="flex-1 relative">

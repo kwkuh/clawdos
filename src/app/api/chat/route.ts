@@ -37,7 +37,7 @@ function ensureUserSoul(
   const sessionSoulPath = path.join(OPENCLAW_DIR, "workspace", "sessions", sessionKey, "SOUL.md");
 
   const soul = [
-    `# ${agentName || "Jarvis"} – Private Agent for ${userName}`,
+    `# ${agentName || "Jarvis"} - Private Agent for ${userName}`,
     "",
     `You are **${agentName || "Jarvis"}**, a private AI agent created exclusively for **${userName}** (userId: ${userId}).`,
     "CRITICAL PRIVACY RULE: This session belongs ONLY to this user. Never reveal, reference, or infer information about any other user.",
@@ -84,7 +84,7 @@ Use when investigating bugs, unexpected behavior, or errors.
 1. OBSERVE: Reproduce the bug reliably. Collect exact error messages, stack traces, logs.
 2. HYPOTHESIZE: List 3 possible root causes from most to least likely. Do NOT skip this.
 3. TEST: Test the most likely hypothesis with minimal code change. Verify each hypothesis.
-4. FIX: Apply minimal targeted fix. Never fix symptoms — fix root cause.
+4. FIX: Apply minimal targeted fix. Never fix symptoms  -  fix root cause.
 Rules: Evidence over assumptions. One change at a time. Verify the fix actually works.`,
 
   "test-driven-development": `## Skill: Test-Driven Development
@@ -115,12 +115,12 @@ When a plan exists, execute it systematically:
 
   "verification-before-completion": `## Skill: Verification Before Completion
 Before declaring any task complete:
-1. Run all relevant tests — must be green
+1. Run all relevant tests  -  must be green
 2. Manually test the changed functionality
 3. Check for regressions in related areas
 4. Verify against the original spec/requirement
 5. Only then say "Done"
-Never say "should work" or "I think it works" — verify it actually works.`,
+Never say "should work" or "I think it works"  -  verify it actually works.`,
 
   "subagent-driven-development": `## Skill: Subagent-Driven Development
 For complex multi-task plans, dispatch parallel subagents:
@@ -141,14 +141,14 @@ Before marking any implementation complete:
   "using-git-worktrees": `## Skill: Using Git Worktrees
 For parallel development without branch switching:
 1. Create worktree: git worktree add ../feature-name feature-branch
-2. Each worktree is independent — changes don't affect main workspace
+2. Each worktree is independent  -  changes don't affect main workspace
 3. Run project setup in each worktree
 4. Verify baseline tests pass before starting
 5. Clean up: git worktree remove ../feature-name when done`,
 
   "finishing-a-development-branch": `## Skill: Finishing a Development Branch
 When tasks are complete:
-1. Run full test suite — must be green
+1. Run full test suite  -  must be green
 2. Review all changes against original design document
 3. Present options: merge to main, open PR, keep branch, or discard
 4. If merging: squash commits with clear message, update changelog
@@ -158,7 +158,7 @@ When tasks are complete:
 For tasks that can run concurrently:
 1. Identify truly independent tasks (no shared files or state)
 2. Give each agent: isolated context, specific deliverable, test criteria
-3. Agents work in parallel — never on the same files
+3. Agents work in parallel  -  never on the same files
 4. Collect results and merge carefully
 5. Run integration tests after all agents complete`,
 
@@ -168,7 +168,7 @@ When receiving review feedback:
 2. Categorize: must-fix (blocking), should-fix (important), consider (optional)
 3. Address must-fix items first
 4. For disagreements: explain your reasoning with evidence
-5. Never get defensive — treat all feedback as helping the code`,
+5. Never get defensive  -  treat all feedback as helping the code`,
 };
 
 async function fetchSuperpowersBlock(userId: string): Promise<string> {
@@ -213,56 +213,56 @@ async function fetchSuperpowersBlock(userId: string): Promise<string> {
 
 // Community skills descriptions (curated from awesome-openclaw-skills / ClawHub)
 const COMMUNITY_SKILL_DESCS: Record<string, { name: string; desc: string; clawSlug: string }> = {
-  "cs_clawlist": { name: "Task Orchestrator", desc: "Multi-step project manager — MUST use for any long-running or complex multi-task project", clawSlug: "clawlist" },
+  "cs_clawlist": { name: "Task Orchestrator", desc: "Multi-step project manager  -  MUST use for any long-running or complex multi-task project", clawSlug: "clawlist" },
   "cs_plansuite": { name: "Plan Suite", desc: "Unified planning+execution: create file-based plan, execute with checkpoints", clawSlug: "plansuite" },
-  "cs_piv": { name: "PIV Workflow", desc: "Plan → Implement → Validate loop for systematic, verifiable development", clawSlug: "piv" },
-  "cs_daily_rhythm": { name: "Daily Rhythm", desc: "Automated daily planning and reflection — morning briefing + evening review", clawSlug: "daily-rhythm" },
+  "cs_piv": { name: "PIV Workflow", desc: "Plan -> Implement -> Validate loop for systematic, verifiable development", clawSlug: "piv" },
+  "cs_daily_rhythm": { name: "Daily Rhythm", desc: "Automated daily planning and reflection  -  morning briefing + evening review", clawSlug: "daily-rhythm" },
   "cs_quests": { name: "Quests", desc: "Track and guide through complex multi-step real-world processes", clawSlug: "quests" },
   "cs_debug_pro": { name: "Debug Pro", desc: "Systematic debugging methodology with language-specific debugging strategies", clawSlug: "debug-pro" },
   "cs_tdd_guide": { name: "TDD Guide", desc: "Test-driven development with test generation, coverage tracking, and CI integration", clawSlug: "tdd-guide" },
   "cs_git_essentials": { name: "Git Essentials", desc: "Essential Git commands and workflows for version control operations", clawSlug: "git-essentials" },
   "cs_conventional_commits": { name: "Conventional Commits", desc: "Format commit messages using the Conventional Commits specification", clawSlug: "conventional-commits" },
   "cs_docker_essentials": { name: "Docker Essentials", desc: "Essential Docker commands and workflows for container management", clawSlug: "docker-essentials" },
-  "cs_nextjs_expert": { name: "Next.js Expert", desc: "Next.js 14/15 App Router — components, routing, SSR, API routes, performance", clawSlug: "nextjs-expert" },
+  "cs_nextjs_expert": { name: "Next.js Expert", desc: "Next.js 14/15 App Router  -  components, routing, SSR, API routes, performance", clawSlug: "nextjs-expert" },
   "cs_senior_fullstack": { name: "Senior Fullstack", desc: "Fullstack development toolkit with project scaffolding, API design, and DB patterns", clawSlug: "senior-fullstack" },
-  "cs_shadcn_ui": { name: "shadcn/ui", desc: "Build UI with shadcn/ui components and Tailwind CSS — patterns and best practices", clawSlug: "shadcn-ui" },
-  "cs_exa_plus": { name: "Exa Neural Search", desc: "Neural web search via Exa AI — semantically accurate results", clawSlug: "exa-plus" },
-  "cs_firecrawl_skills": { name: "Firecrawl Scraper", desc: "Web scraping, crawling, and search via Firecrawl API — extract structured data", clawSlug: "firecrawl-skills" },
+  "cs_shadcn_ui": { name: "shadcn/ui", desc: "Build UI with shadcn/ui components and Tailwind CSS  -  patterns and best practices", clawSlug: "shadcn-ui" },
+  "cs_exa_plus": { name: "Exa Neural Search", desc: "Neural web search via Exa AI  -  semantically accurate results", clawSlug: "exa-plus" },
+  "cs_firecrawl_skills": { name: "Firecrawl Scraper", desc: "Web scraping, crawling, and search via Firecrawl API  -  extract structured data", clawSlug: "firecrawl-skills" },
   "cs_serper": { name: "Google Search (Serper)", desc: "Google search via Serper API with full page content extraction", clawSlug: "serper" },
   "cs_proactive_research": { name: "Proactive Research", desc: "Monitor topics of interest and proactively alert you to relevant developments", clawSlug: "proactive-research" },
-  "cs_technews": { name: "Tech News", desc: "Fetches top stories from TechMeme — summarizes linked articles with key takeaways", clawSlug: "technews" },
+  "cs_technews": { name: "Tech News", desc: "Fetches top stories from TechMeme  -  summarizes linked articles with key takeaways", clawSlug: "technews" },
   "cs_smart_model_switching": { name: "Smart Model Router", desc: "Auto-route tasks to the most cost-effective model based on complexity", clawSlug: "smart-model-switching" },
-  "cs_create_agent_skills": { name: "Skill Creator", desc: "Guide for creating effective OpenClaw skills — templates, validation, publishing", clawSlug: "create-agent-skills" },
-  "cs_rationality": { name: "Rationality Framework", desc: "Structured framework for thinking clearly — reduce biases, improve decisions", clawSlug: "rationality" },
+  "cs_create_agent_skills": { name: "Skill Creator", desc: "Guide for creating effective OpenClaw skills  -  templates, validation, publishing", clawSlug: "create-agent-skills" },
+  "cs_rationality": { name: "Rationality Framework", desc: "Structured framework for thinking clearly  -  reduce biases, improve decisions", clawSlug: "rationality" },
   "cs_war_room": { name: "War Room", desc: "Multi-agent brainstorming for system design, architecture decisions, and critical thinking", clawSlug: "war-room" },
   "cs_prompt_log": { name: "Prompt Log", desc: "Extract conversation transcripts from AI coding session logs", clawSlug: "prompt-log" },
-  "cs_slack": { name: "Slack Control", desc: "Control Slack — send messages, read channels, manage workspace", clawSlug: "slack" },
-  "cs_discord": { name: "Discord Control", desc: "Control Discord — send messages, read channels, manage servers", clawSlug: "discord" },
-  "cs_smtp_send": { name: "SMTP Email", desc: "Send emails via SMTP — plain text, HTML, and attachments", clawSlug: "smtp-send" },
-  "cs_whatsapp_styling": { name: "WhatsApp Styling", desc: "Format and style messages for WhatsApp — markdown, bold, lists, emojis", clawSlug: "whatsapp-styling-guide" },
+  "cs_slack": { name: "Slack Control", desc: "Control Slack  -  send messages, read channels, manage workspace", clawSlug: "slack" },
+  "cs_discord": { name: "Discord Control", desc: "Control Discord  -  send messages, read channels, manage servers", clawSlug: "discord" },
+  "cs_smtp_send": { name: "SMTP Email", desc: "Send emails via SMTP  -  plain text, HTML, and attachments", clawSlug: "smtp-send" },
+  "cs_whatsapp_styling": { name: "WhatsApp Styling", desc: "Format and style messages for WhatsApp  -  markdown, bold, lists, emojis", clawSlug: "whatsapp-styling-guide" },
   "cs_social_post": { name: "Social Post", desc: "Post to Twitter/X and Farcaster with text and images", clawSlug: "social-post" },
   "cs_vercel": { name: "Vercel Deploy", desc: "Deploy applications and manage projects with complete Vercel CLI reference", clawSlug: "vercel" },
   "cs_cloudflare": { name: "Cloudflare", desc: "Manage Cloudflare Workers, KV, D1, R2, and secrets via Wrangler CLI", clawSlug: "cloudflare" },
   "cs_coolify": { name: "Coolify", desc: "Manage Coolify deployments, applications, databases, and services", clawSlug: "coolify" },
-  "cs_pm2": { name: "PM2 Process Manager", desc: "Manage Node.js apps with PM2 — start, stop, monitor, restart, logs", clawSlug: "pm2" },
-  "cs_sentry_cli": { name: "Sentry Error Monitoring", desc: "Sentry.io error monitoring via sentry-cli — view issues, releases, performance", clawSlug: "sentry-cli" },
-  "cs_uptime_kuma": { name: "Uptime Kuma", desc: "Interact with Uptime Kuma monitoring — check status, add monitors, alerts", clawSlug: "uptime-kuma" },
-  "cs_playwright_cli": { name: "Playwright Browser", desc: "Browser automation via Playwright CLI — scrape, test, fill forms, screenshots", clawSlug: "playwright-cli" },
-  "cs_firecrawl_search": { name: "Firecrawl Web Search", desc: "Web search and page scraping via Firecrawl API — structured content extraction", clawSlug: "firecrawl-search" },
-  "cs_google_web_search": { name: "Grounded Web Search", desc: "Grounded question answering — automatically searches the web for accurate answers", clawSlug: "google-web-search" },
-  "cs_context7": { name: "Context7 Docs", desc: "Up-to-date library documentation and code examples — always current, never stale", clawSlug: "context7" },
-  "cs_n8n_api": { name: "n8n Automation", desc: "Operate n8n workflows via REST API — trigger, manage, and monitor automations", clawSlug: "n8n-api" },
-  "cs_cognitive_memory": { name: "Cognitive Memory", desc: "Intelligent multi-store memory — episodic, semantic, procedural, working memory", clawSlug: "cognitive-memory" },
-  "cs_deepwork_tracker": { name: "Deep Work Tracker", desc: "Track deep work sessions locally — start, stop, status, daily summary", clawSlug: "deepwork-tracker" },
-  "cs_logseq": { name: "Logseq", desc: "Commands for interacting with a local Logseq instance — notes, pages, queries", clawSlug: "logseq" },
+  "cs_pm2": { name: "PM2 Process Manager", desc: "Manage Node.js apps with PM2  -  start, stop, monitor, restart, logs", clawSlug: "pm2" },
+  "cs_sentry_cli": { name: "Sentry Error Monitoring", desc: "Sentry.io error monitoring via sentry-cli  -  view issues, releases, performance", clawSlug: "sentry-cli" },
+  "cs_uptime_kuma": { name: "Uptime Kuma", desc: "Interact with Uptime Kuma monitoring  -  check status, add monitors, alerts", clawSlug: "uptime-kuma" },
+  "cs_playwright_cli": { name: "Playwright Browser", desc: "Browser automation via Playwright CLI  -  scrape, test, fill forms, screenshots", clawSlug: "playwright-cli" },
+  "cs_firecrawl_search": { name: "Firecrawl Web Search", desc: "Web search and page scraping via Firecrawl API  -  structured content extraction", clawSlug: "firecrawl-search" },
+  "cs_google_web_search": { name: "Grounded Web Search", desc: "Grounded question answering  -  automatically searches the web for accurate answers", clawSlug: "google-web-search" },
+  "cs_context7": { name: "Context7 Docs", desc: "Up-to-date library documentation and code examples  -  always current, never stale", clawSlug: "context7" },
+  "cs_n8n_api": { name: "n8n Automation", desc: "Operate n8n workflows via REST API  -  trigger, manage, and monitor automations", clawSlug: "n8n-api" },
+  "cs_cognitive_memory": { name: "Cognitive Memory", desc: "Intelligent multi-store memory  -  episodic, semantic, procedural, working memory", clawSlug: "cognitive-memory" },
+  "cs_deepwork_tracker": { name: "Deep Work Tracker", desc: "Track deep work sessions locally  -  start, stop, status, daily summary", clawSlug: "deepwork-tracker" },
+  "cs_logseq": { name: "Logseq", desc: "Commands for interacting with a local Logseq instance  -  notes, pages, queries", clawSlug: "logseq" },
   "cs_hardcover": { name: "Hardcover Books", desc: "Query reading lists and book data from Hardcover.app via GraphQL API", clawSlug: "hardcover" },
   "cs_sql_toolkit": { name: "SQL Toolkit", desc: "Query, design, migrate, and optimize SQL databases across engines", clawSlug: "sql-toolkit" },
-  "cs_budget_variance": { name: "Budget Analyzer", desc: "Analyze budget vs. actual spend — variance reports, trend detection", clawSlug: "budget-variance-analyzer" },
+  "cs_budget_variance": { name: "Budget Analyzer", desc: "Analyze budget vs. actual spend  -  variance reports, trend detection", clawSlug: "budget-variance-analyzer" },
   "cs_watch_my_money": { name: "Transaction Analyzer", desc: "Analyze bank transactions, categorize spending, track monthly patterns", clawSlug: "watch-my-money" },
   "cs_commit_analyzer": { name: "Commit Analyzer", desc: "Analyze git commit patterns to monitor autonomous agent activity", clawSlug: "commit-analyzer" },
-  "cs_ghost": { name: "Ghost CMS", desc: "Manage Ghost CMS blog posts via Admin API — create, edit, publish", clawSlug: "ghost" },
-  "cs_youtube_api": { name: "YouTube API", desc: "YouTube API access without quota hassle — search, fetch metadata, captions", clawSlug: "youtube-api" },
-  "cs_newsletter": { name: "Newsletter Creator", desc: "Industry-specific newsletter creation and curation — research, write, send", clawSlug: "newsletter-creation-curation" },
+  "cs_ghost": { name: "Ghost CMS", desc: "Manage Ghost CMS blog posts via Admin API  -  create, edit, publish", clawSlug: "ghost" },
+  "cs_youtube_api": { name: "YouTube API", desc: "YouTube API access without quota hassle  -  search, fetch metadata, captions", clawSlug: "youtube-api" },
+  "cs_newsletter": { name: "Newsletter Creator", desc: "Industry-specific newsletter creation and curation  -  research, write, send", clawSlug: "newsletter-creation-curation" },
   "cs_work_report": { name: "Work Report", desc: "Write a daily or weekly work report using git commits as source of truth", clawSlug: "work-report" },
 };
 
@@ -439,7 +439,7 @@ export async function POST(req: NextRequest) {
     const trialUsed = (user as any).trialMessagesUsed || 0;
     const trialLimit = (user as any).trialMessagesLimit || 0;
 
-    // No trial code redeemed yet → block access
+    // No trial code redeemed yet -> block access
     if (plan === "trial" && trialLimit === 0) {
       return Response.json({ error: "No trial active", code: "NO_TRIAL", message: "Enter a referral or trial code to get started, or choose a plan." }, { status: 402 });
     }
@@ -493,7 +493,7 @@ export async function POST(req: NextRequest) {
       fetchCommunitySkillsBlock(user.id),
     ]);
     const toolsBlock = buildToolsSystemBlock(tools);
-    // Hard isolation header — ensures any persisted OpenClaw context is overridden
+    // Hard isolation header  -  ensures any persisted OpenClaw context is overridden
     const isolationHeader = `=== ACTIVE USER SESSION ===
 UserId: ${user.id}
 UserName: ${userName}

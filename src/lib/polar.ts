@@ -1,5 +1,5 @@
 // src/lib/polar.ts
-// Polar.sh REST API wrapper — no SDK, direct REST calls
+// Polar.sh REST API wrapper  -  no SDK, direct REST calls
 
 const POLAR_API = "https://api.polar.sh";
 const ACCESS_TOKEN = process.env.POLAR_ACCESS_TOKEN || "";
@@ -27,7 +27,7 @@ async function polarFetch(path: string, opts: RequestInit = {}) {
   });
   if (!res.ok) {
     const err = await res.text().catch(() => res.statusText);
-    throw new Error(`Polar API ${path} → ${res.status}: ${err}`);
+    throw new Error(`Polar API ${path} -> ${res.status}: ${err}`);
   }
   return res.json();
 }
@@ -55,7 +55,7 @@ export async function getCustomerPortal(customerId: string) {
 
 export async function getOrCreateCustomer(email: string, name?: string) {
   // Note: organization_id must NOT be sent when using an org-scoped token
-  // — Polar infers it from the token automatically
+  //  -  Polar infers it from the token automatically
   try {
     const res = await polarFetch(`/v1/customers/?email=${encodeURIComponent(email)}`);
     if (res.items?.length > 0) return res.items[0];

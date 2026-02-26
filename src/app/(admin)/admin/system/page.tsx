@@ -67,7 +67,7 @@ export default function AdminSystemPage() {
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">System Health</h1>
-          <p className="admin-page-subtitle">{srv.hostname || "Server"} — {srv.platform} {srv.arch} — up {fmtUptime(srv.uptimeHuman || srv.uptime || 0)}</p>
+          <p className="admin-page-subtitle">{srv.hostname || "Server"}  -  {srv.platform} {srv.arch}  -  up {fmtUptime(srv.uptimeHuman || srv.uptime || 0)}</p>
         </div>
         <button onClick={refresh} className="admin-btn admin-btn-secondary" disabled={loading}>
           <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} /> Refresh
@@ -78,7 +78,7 @@ export default function AdminSystemPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <GaugeRing pct={srv.memoryPercent || 0} label="Memory" detail={`${srv.memUsedHuman || "?"} / ${srv.memTotalHuman || "?"}`} color="#3b82f6" />
         <GaugeRing pct={disk.percent || 0} label="Disk" detail={`${disk.used || "?"} / ${disk.total || "?"}`} color="#10b981" />
-        <GaugeRing pct={srv.cpuUsagePercent || 0} label="CPU" detail={`${srv.cpuCount || "?"} cores — Load: ${Array.isArray(srv.cpuLoad) ? srv.cpuLoad.map((v: number) => v?.toFixed?.(2) || v).join(" / ") : (srv.loadAvg?.["1m"] || "?")}`} color="#8b5cf6" />
+        <GaugeRing pct={srv.cpuUsagePercent || 0} label="CPU" detail={`${srv.cpuCount || "?"} cores  -  Load: ${Array.isArray(srv.cpuLoad) ? srv.cpuLoad.map((v: number) => v?.toFixed?.(2) || v).join(" / ") : (srv.loadAvg?.["1m"] || "?")}`} color="#8b5cf6" />
         <div className="admin-card p-4 text-center">
           <Server className="w-8 h-8 mx-auto mb-2" style={{ color: "var(--admin-accent)" }} />
           <p className="text-xl font-bold" style={{ color: "var(--admin-text)" }}>{containers.length}</p>
@@ -118,9 +118,9 @@ export default function AdminSystemPage() {
                     {c.running ? "Running" : c.state || c.status || "Stopped"}
                   </span>
                 </td>
-                <td className="font-mono text-[12px]">{c.cpu || "—"}</td>
-                <td className="font-mono text-[12px]">{c.mem || "—"}<br /><span className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>{c.memPct || ""}</span></td>
-                <td className="font-mono text-[12px]">{c.net || "—"}</td>
+                <td className="font-mono text-[12px]">{c.cpu || " - "}</td>
+                <td className="font-mono text-[12px]">{c.mem || " - "}<br /><span className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>{c.memPct || ""}</span></td>
+                <td className="font-mono text-[12px]">{c.net || " - "}</td>
                 <td>
                   <button onClick={() => execAction("restart", c.name)} disabled={actionLoading === c.name} className="admin-btn admin-btn-secondary text-[11px] py-1 px-2">
                     <RotateCcw className={`w-3 h-3 ${actionLoading === c.name ? "animate-spin" : ""}`} /> Restart

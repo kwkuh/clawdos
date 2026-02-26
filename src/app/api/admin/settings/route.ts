@@ -17,8 +17,8 @@ const DEFAULTS = {
     termsUrl: "",
   },
   seo: {
-    title: "Jarvis.md — Your AI Agent, Always On",
-    description: "Deploy your personal AI agent in seconds. It handles email, calendar, research — while you focus on what matters.",
+    title: "Jarvis.md  -  Your AI Agent, Always On",
+    description: "Deploy your personal AI agent in seconds. It handles email, calendar, research  -  while you focus on what matters.",
     keywords: "AI agent, personal assistant, automation, Jarvis",
     ogImage: "",
     twitterCard: "summary_large_image",
@@ -35,7 +35,7 @@ const DEFAULTS = {
     faviconUrl: "",
     ogImageUrl: "",
     brandFont: "Instrument Serif",
-    footerText: "© 2026 Jarvis.md. All rights reserved.",
+    footerText: "(c) 2026 Jarvis.md. All rights reserved.",
   },
   content: {
     heroTitle: "Your AI Agent, Always On",

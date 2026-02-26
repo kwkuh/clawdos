@@ -25,7 +25,7 @@ export async function GET() {
   const appUser = appContainer ? "nextjs" : "unknown";
   const dockerSocketExposed = false; // We removed docker.sock from app container
 
-  // Firewall — orchestrator can check this since it runs on host network
+  // Firewall  -  orchestrator can check this since it runs on host network
   // For now, derive from known deploy.yml config
   const ufwActive = true; // deploy.yml installs + enables UFW
   const passwordAuth = true; // until VPS_SSH_PUBKEY secret is set
@@ -33,7 +33,7 @@ export async function GET() {
   // Container security
   const allContainersRunning = containers.every((c: any) => c.running || c.state === "running");
 
-  // SOUL.md check — orchestrator mounts /openclaw
+  // SOUL.md check  -  orchestrator mounts /openclaw
   let soulHardened = false;
   try {
     const prompts = await fetchOrch("/prompts");

@@ -7,7 +7,7 @@ let pricingCache: Record<string, ModelPricing> = {};
 let cacheUpdatedAt = 0;
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-// Default pricing for unknown models (safe high markup — guarantees profit)
+// Default pricing for unknown models (safe high markup  -  guarantees profit)
 const DEFAULT_PRICING: ModelPricing = { costIn: 5.00, costOut: 25.00, priceIn: 15.00, priceOut: 75.00 };
 
 // Plan-based discount multipliers

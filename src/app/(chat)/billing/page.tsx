@@ -326,7 +326,7 @@ export default function BillingPage() {
 
         {/* Footer note */}
         <p className="text-center text-xs text-jarvis-text-muted mt-8">
-          Payments handled by Polar.sh · Global tax &amp; VAT included · Cancel anytime
+          Payments handled by Polar.sh * Global tax &amp; VAT included * Cancel anytime
         </p>
       </div>
     </div>

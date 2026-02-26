@@ -23,7 +23,7 @@ interface UsageStats {
 }
 
 function CreditBar({ balance, plan }: { balance: number; plan: string }) {
-  // Show credit level visually — low = red, medium = yellow, full = green
+  // Show credit level visually  -  low = red, medium = yellow, full = green
   const isPaid = plan !== "trial";
   const level = balance <= 2 ? "low" : balance <= 10 ? "mid" : "ok";
   const colors = { low: "bg-red-500", mid: "bg-amber-500", ok: "bg-emerald-500" };
@@ -35,7 +35,7 @@ function CreditBar({ balance, plan }: { balance: number; plan: string }) {
         <div>
           <div className="text-micro text-jarvis-text-muted uppercase tracking-wider mb-1">Credits</div>
           <div className="text-display-sm text-jarvis-text-primary font-bold">
-            {isPaid ? `$${balance.toFixed(2)}` : "–"}
+            {isPaid ? `$${balance.toFixed(2)}` : "-"}
           </div>
           <div className="text-micro text-jarvis-text-muted capitalize mt-0.5">{plan.replace("_", " ")} plan</div>
         </div>
@@ -94,12 +94,12 @@ export default function UsagePage() {
           </button>
         </div>
 
-        {/* Top CTA — top-up or upgrade */}
+        {/* Top CTA  -  top-up or upgrade */}
         {!isPaid ? (
           <div className="rounded-2xl border border-jarvis-accent/25 bg-jarvis-accent/[0.06] p-5 flex items-center justify-between gap-4">
             <div>
               <p className="text-body font-semibold text-jarvis-text-primary">Start your plan</p>
-              <p className="text-body-sm text-jarvis-text-secondary mt-0.5">Choose Claw, Pro, or Team — same features, more credits.</p>
+              <p className="text-body-sm text-jarvis-text-secondary mt-0.5">Choose Claw, Pro, or Team  -  same features, more credits.</p>
             </div>
             <Link href="/billing" className="btn-primary flex items-center gap-1.5 px-5 py-2.5 shrink-0">
               Get Started <ArrowUpRight className="w-3.5 h-3.5" />
@@ -109,7 +109,7 @@ export default function UsagePage() {
           <div className="rounded-2xl border border-amber-500/25 bg-amber-500/[0.06] p-5 flex items-center justify-between gap-4">
             <div>
               <p className="text-body font-semibold text-jarvis-text-primary">Credits running low</p>
-              <p className="text-body-sm text-jarvis-text-secondary mt-0.5">${balance.toFixed(2)} remaining — top up to keep your agent running.</p>
+              <p className="text-body-sm text-jarvis-text-secondary mt-0.5">${balance.toFixed(2)} remaining  -  top up to keep your agent running.</p>
             </div>
             <Link href="/billing" className="btn-primary flex items-center gap-1.5 px-5 py-2.5 shrink-0">
               Top Up <Plus className="w-3.5 h-3.5" />
@@ -129,7 +129,7 @@ export default function UsagePage() {
           <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
             <div className="text-micro text-jarvis-text-muted uppercase tracking-wider mb-1">This month</div>
             <div className="text-display-sm text-jarvis-text-primary font-bold">{(stats?.monthMessages || 0).toLocaleString()}</div>
-            <div className="text-micro text-jarvis-text-muted mt-0.5">messages · ${stats?.monthCost || "0.00"} spent</div>
+            <div className="text-micro text-jarvis-text-muted mt-0.5">messages * ${stats?.monthCost || "0.00"} spent</div>
           </div>
           <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
             <div className="text-micro text-jarvis-text-muted uppercase tracking-wider mb-1">All time</div>
@@ -142,7 +142,7 @@ export default function UsagePage() {
         <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h3 className="text-body font-semibold text-jarvis-text-primary">Spend — last 30 days</h3>
+              <h3 className="text-body font-semibold text-jarvis-text-primary">Spend  -  last 30 days</h3>
               <p className="text-micro text-jarvis-text-muted mt-0.5">${totalSpent30.toFixed(4)} total</p>
             </div>
             <TrendingUp className="w-4 h-4 text-jarvis-text-muted" />
@@ -182,12 +182,12 @@ export default function UsagePage() {
                 <div className="text-micro text-jarvis-text-muted">
                   {stats?.autoTopupEnabled
                     ? `Top up $${stats.autoTopupAmount} when below $${stats.autoTopupThreshold}`
-                    : "Disabled — enable to avoid interruptions"}
+                    : "Disabled  -  enable to avoid interruptions"}
                 </div>
               </div>
             </div>
             <Link href="/billing" className="text-xs text-jarvis-accent hover:text-jarvis-accent-hover transition-colors font-medium">
-              Configure →
+              Configure ->
             </Link>
           </div>
         )}

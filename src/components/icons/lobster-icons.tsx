@@ -2,7 +2,7 @@
 
 interface P { className?: string; size?: number; }
 
-/* ═══ Main Lobster — detailed anatomical, filled accents ═══ */
+/* ═══ Main Lobster  -  detailed anatomical, filled accents ═══ */
 export function LobsterIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -19,12 +19,12 @@ export function LobsterIcon({ className = "", size = 24 }: P) {
       <circle cx="26.5" cy="13" r="1" fill="currentColor" opacity="0.6" />
       <circle cx="21.8" cy="12.7" r="0.35" fill="currentColor" />
       <circle cx="26.8" cy="12.7" r="0.35" fill="currentColor" />
-      {/* Left claw — detailed pincer */}
+      {/* Left claw  -  detailed pincer */}
       <path d="M14 14c-2-1.5-4.5-2-6.5-0.5s-1.5 4 0.5 5.5l3 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M8 19c-1.5-0.5-3.5 0-4 1.5s0.5 3 2 3.5l4-0.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M11 19l-1 3.5" stroke="currentColor" strokeWidth="1" opacity="0.4" />
       <circle cx="7" cy="15.5" r="0.6" fill="currentColor" opacity="0.4" />
-      {/* Right claw — detailed pincer */}
+      {/* Right claw  -  detailed pincer */}
       <path d="M34 14c2-1.5 4.5-2 6.5-0.5s1.5 4-0.5 5.5l-3 2" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M40 19c1.5-0.5 3.5 0 4 1.5s-0.5 3-2 3.5l-4-0.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M37 19l1 3.5" stroke="currentColor" strokeWidth="1" opacity="0.4" />
@@ -37,7 +37,7 @@ export function LobsterIcon({ className = "", size = 24 }: P) {
       <path d="M18 21l-4 2.5M18 23.5l-4.5 1.5M18 26l-4 1" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.5" />
       {/* Walking legs right */}
       <path d="M30 21l4 2.5M30 23.5l4.5 1.5M30 26l4 1" stroke="currentColor" strokeWidth="1" strokeLinecap="round" opacity="0.5" />
-      {/* Antennae — long, curved */}
+      {/* Antennae  -  long, curved */}
       <path d="M21 11c-1.5-2-3.5-4-6-5.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
       <path d="M27 11c1.5-2 3.5-4 6-5.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
       <circle cx="15" cy="5.5" r="0.8" fill="currentColor" opacity="0.5" />
@@ -45,7 +45,7 @@ export function LobsterIcon({ className = "", size = 24 }: P) {
       {/* Short antennules */}
       <path d="M22 11c-0.5-1-1.5-2-3-2.5" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" opacity="0.4" />
       <path d="M26 11c0.5-1 1.5-2 3-2.5" stroke="currentColor" strokeWidth="0.8" strokeLinecap="round" opacity="0.4" />
-      {/* Tail fan — 5 segments */}
+      {/* Tail fan  -  5 segments */}
       <path d="M21 36c-2 1-3 3-2 5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
       <path d="M22.5 36c-1 1.5-1 3.5 0 5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
       <path d="M24 36v5.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
@@ -61,7 +61,7 @@ export function LobsterIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Claw / Pincer — detailed with texture ═══ */
+/* ═══ Claw / Pincer  -  detailed with texture ═══ */
 export function ClawIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -91,7 +91,7 @@ export function ClawIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Bubble — detailed ocean bubbles with inner reflections ═══ */
+/* ═══ Bubble  -  detailed ocean bubbles with inner reflections ═══ */
 export function BubbleIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -122,11 +122,11 @@ export function BubbleIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Wave — detailed ocean waves with foam ═══ */
+/* ═══ Wave  -  detailed ocean waves with foam ═══ */
 export function WaveIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
-      {/* Main wave — filled */}
+      {/* Main wave  -  filled */}
       <path d="M0 24c4-5 8-5 12 0s8 5 12 0 8-5 12 0 8 5 12 0" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       <path d="M0 24c4-5 8-5 12 0s8 5 12 0 8-5 12 0 8 5 12 0V48H0z" fill="currentColor" opacity="0.06" />
       {/* Upper wave */}
@@ -147,7 +147,7 @@ export function WaveIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Trident — detailed with ornamental elements ═══ */
+/* ═══ Trident  -  detailed with ornamental elements ═══ */
 export function TridentIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -181,7 +181,7 @@ export function TridentIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Coral — detailed branching with polyps ═══ */
+/* ═══ Coral  -  detailed branching with polyps ═══ */
 export function CoralIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -207,7 +207,7 @@ export function CoralIcon({ className = "", size = 24 }: P) {
       <path d="M24 18c2-3 5-5 8-4" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
       <path d="M24 14c-1.5-2.5-4-4-6-3" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
       <path d="M24 14c1.5-2.5 4-4 6-3" stroke="currentColor" strokeWidth="1" strokeLinecap="round" />
-      {/* Polyp tips — glowing dots */}
+      {/* Polyp tips  -  glowing dots */}
       <circle cx="24" cy="13" r="1.5" fill="currentColor" opacity="0.4" />
       <circle cx="18" cy="10.5" r="1.2" fill="currentColor" opacity="0.35" />
       <circle cx="30" cy="10.5" r="1.2" fill="currentColor" opacity="0.35" />
@@ -225,14 +225,14 @@ export function CoralIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Shell / Nautilus — detailed spiral with chambers ═══ */
+/* ═══ Shell / Nautilus  -  detailed spiral with chambers ═══ */
 export function ShellIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
       {/* Outer shell */}
       <path d="M24 4C14 4 6 12 6 22c0 6 3 11.5 8 15C18 40 21 44 24 44s6-4 10-7c5-3.5 8-9 8-15C42 12 34 4 24 4z" fill="currentColor" opacity="0.06" />
       <path d="M24 4C14 4 6 12 6 22c0 6 3 11.5 8 15C18 40 21 44 24 44s6-4 10-7c5-3.5 8-9 8-15C42 12 34 4 24 4z" stroke="currentColor" strokeWidth="1.5" />
-      {/* Spiral — fibonacci-like chambers */}
+      {/* Spiral  -  fibonacci-like chambers */}
       <path d="M24 4v40" stroke="currentColor" strokeWidth="0.8" opacity="0.25" />
       <path d="M14 10c4 5 6 14 5 24" stroke="currentColor" strokeWidth="0.8" opacity="0.2" />
       <path d="M34 10c-4 5-6 14-5 24" stroke="currentColor" strokeWidth="0.8" opacity="0.2" />
@@ -255,7 +255,7 @@ export function ShellIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Starfish — for decorative accents ═══ */
+/* ═══ Starfish  -  for decorative accents ═══ */
 export function StarfishIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -281,7 +281,7 @@ export function StarfishIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Anchor — detailed with rope ═══ */
+/* ═══ Anchor  -  detailed with rope ═══ */
 export function AnchorIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>

@@ -21,7 +21,7 @@ export async function GET() {
     const oneDay = new Date(now.getTime() - 86400000);
     const sevenDays = new Date(now.getTime() - 7 * 86400000);
 
-    // ===== SYSTEM (from orchestrator — has full host access) =====
+    // ===== SYSTEM (from orchestrator  -  has full host access) =====
     const metrics = await fetchOrch("/metrics");
     const sys = metrics?.system || {};
     const containers = metrics?.containers || [];
@@ -40,14 +40,14 @@ export async function GET() {
       pct: parseInt(sys.diskPct) || 0,
     };
 
-    // ===== DATABASE (via Prisma — direct connection) =====
+    // ===== DATABASE (via Prisma  -  direct connection) =====
     let dbSize = 0;
     try {
       const result = await db.$queryRaw`SELECT pg_database_size(current_database())::bigint as size` as any[];
       dbSize = Number(result[0]?.size) || 0;
     } catch (_e) {}
 
-    // OpenClaw disk — get from orchestrator
+    // OpenClaw disk  -  get from orchestrator
     let openclawDisk = 0;
     try {
       const dbInfo = await fetchOrch("/database");
@@ -84,9 +84,9 @@ export async function GET() {
         trialMessagesUsed: user.trialMessagesUsed,
         trialMessagesLimit: user.trialMessagesLimit,
         suspended: user.suspended,
-        agentName: user.agentName || "—",
-        personality: user.agentPersonality || "—",
-        useCase: user.agentUseCase || "—",
+        agentName: user.agentName || " - ",
+        personality: user.agentPersonality || " - ",
+        useCase: user.agentUseCase || " - ",
         onboarded: user.onboarded || false,
         status: user.suspended ? "suspended" : (lastActive > oneDay ? "active" : "idle"),
         lastActive,
@@ -150,7 +150,7 @@ export async function GET() {
       },
       database: {
         size: dbSize,
-        sizeHuman: dbSize > 0 ? (dbSize > 1073741824 ? (dbSize / 1073741824).toFixed(2) + " GB" : (dbSize / 1048576).toFixed(1) + " MB") : "—",
+        sizeHuman: dbSize > 0 ? (dbSize > 1073741824 ? (dbSize / 1073741824).toFixed(2) + " GB" : (dbSize / 1048576).toFixed(1) + " MB") : " - ",
       },
       stats: {
         totalUsers: users.length,

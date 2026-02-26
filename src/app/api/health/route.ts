@@ -37,7 +37,7 @@ async function checkRedis(): Promise<{ ok: boolean; latencyMs: number; error?: s
 async function checkWorkerHeartbeat(): Promise<{ ok: boolean; lastBeat?: string; error?: string }> {
   try {
     const lastBeat = await redis.get("worker:heartbeat");
-    if (!lastBeat) return { ok: false, error: "No heartbeat — worker may be down" };
+    if (!lastBeat) return { ok: false, error: "No heartbeat  -  worker may be down" };
     const age = Date.now() - Number(lastBeat);
     if (age > 5 * 60 * 1000) {
       return { ok: false, lastBeat: new Date(Number(lastBeat)).toISOString(), error: `Heartbeat stale (${Math.round(age / 1000)}s ago)` };
@@ -52,7 +52,7 @@ async function checkOpenClaw(): Promise<{ ok: boolean; latencyMs: number; error?
   const start = Date.now();
   try {
     // OpenClaw doesn't expose HTTP health, so we check if the WS port is reachable via TCP.
-    // We use a quick HTTP HEAD to the gateway — it will fail with ECONNREFUSED if down.
+    // We use a quick HTTP HEAD to the gateway  -  it will fail with ECONNREFUSED if down.
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 3000);
     try {
@@ -62,7 +62,7 @@ async function checkOpenClaw(): Promise<{ ok: boolean; latencyMs: number; error?
       if (e.message?.includes("ECONNREFUSED") || e.name === "AbortError") {
         return { ok: false, latencyMs: Date.now() - start, error: "OpenClaw gateway unreachable" };
       }
-      // Non-connection errors (404, ENOTFOUND on docker internal) — treat as up
+      // Non-connection errors (404, ENOTFOUND on docker internal)  -  treat as up
     } finally {
       clearTimeout(timeout);
     }

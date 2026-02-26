@@ -24,7 +24,7 @@ export default function AdminAnalyticsPage() {
       <div className="grid grid-cols-4 gap-4 mb-8">
         {[
           { label: "MRR", value: `$${mrr}`, icon: DollarSign, color: "text-emerald-600", sub: `${(stats?.proUsers || 0) + (stats?.teamUsers || 0)} paying users` },
-          { label: "Conversion Rate", value: `${convRate}%`, icon: TrendingUp, color: "text-blue-600", sub: `Free → Pro/Team` },
+          { label: "Conversion Rate", value: `${convRate}%`, icon: TrendingUp, color: "text-blue-600", sub: `Free -> Pro/Team` },
           { label: "Total Tokens", value: totalTokens.toLocaleString(), icon: BarChart3, color: "text-purple-600", sub: `~$${estCost} cost` },
           { label: "New Users (Today)", value: stats?.todayUsers || 0, icon: Users, color: "text-amber-600", sub: `${stats?.totalUsers} total` },
         ].map(s => (

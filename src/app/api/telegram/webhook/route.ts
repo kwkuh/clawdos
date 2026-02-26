@@ -96,7 +96,7 @@ To chat with your AI agent, you need to link your Jarvis.md account first.
 3. Copy the verification code
 4. Send it here: \`/link YOUR_CODE\`
 
-Your agent is private — no code, no access.`, botToken);
+Your agent is private  -  no code, no access.`, botToken);
       return NextResponse.json({ ok: true });
     }
 
@@ -110,7 +110,7 @@ Your agent is private — no code, no access.`, botToken);
       const agentName = (user as any).agentName || "Jarvis";
       await sendTelegramMessage(chatId, `✅ *Linked!* Your Telegram is now connected to your Jarvis.md account.
 
-Say hi to *${agentName}* — your private AI agent is ready.`, botToken);
+Say hi to *${agentName}*  -  your private AI agent is ready.`, botToken);
       return NextResponse.json({ ok: true });
     }
 
@@ -137,14 +137,14 @@ Say hi to *${agentName}* — your private AI agent is ready.`, botToken);
       const user = await db.user.findFirst({ where: { telegramChatId: String(chatId) } });
       if (!user) { await sendTelegramMessage(chatId, "Not linked. Send `/link CODE` to connect your account.", botToken); return NextResponse.json({ ok: true }); }
       const agentName = (user as any).agentName || "Jarvis";
-      await sendTelegramMessage(chatId, `*${agentName}* · ${user.name}
+      await sendTelegramMessage(chatId, `*${agentName}* * ${user.name}
 *Plan:* ${(user as any).plan || "trial"}
 *Balance:* $${Number((user as any).creditBalance || 0).toFixed(2)}
 *Messages:* ${(user as any).trialMessagesUsed || 0}/${(user as any).trialMessagesLimit || 0}`, botToken);
       return NextResponse.json({ ok: true });
     }
 
-    // === Regular message — LINKED USERS ONLY ===
+    // === Regular message  -  LINKED USERS ONLY ===
     if (!text || text.startsWith("/")) return NextResponse.json({ ok: true });
 
     const user = await db.user.findFirst({ where: { telegramChatId: String(chatId) } });

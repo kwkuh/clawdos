@@ -57,7 +57,7 @@ export default function SEOPage() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-bold" style={{ color: "var(--admin-text)", fontFamily: "var(--font-instrument-serif, serif)" }}>SEO & Branding</h1>
-          <p className="text-sm mt-1" style={{ color: "var(--admin-text-secondary)" }}>Metadata, Open Graph, Twitter Cards, sitemap, robots.txt — all live-generated from these settings.</p>
+          <p className="text-sm mt-1" style={{ color: "var(--admin-text-secondary)" }}>Metadata, Open Graph, Twitter Cards, sitemap, robots.txt  -  all live-generated from these settings.</p>
         </div>
         <button onClick={save} disabled={saving} className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium" style={{ background: "var(--admin-accent)", color: "white", opacity: saving ? 0.6 : 1 }}>
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save
@@ -72,7 +72,7 @@ export default function SEOPage() {
         </div>
         <div className="grid grid-cols-1 gap-4">
           <Field label="Page Title" hint="~60 chars. Appears in browser tab and Google results.">
-            <Input value={seo.title} onChange={(v: string) => set("seo", "title", v)} placeholder="Jarvis.md — Your AI Agent, Always On" maxLength={70} />
+            <Input value={seo.title} onChange={(v: string) => set("seo", "title", v)} placeholder="Jarvis.md  -  Your AI Agent, Always On" maxLength={70} />
           </Field>
           <Field label="Meta Description" hint="~155 chars. Shown in Google search snippets.">
             <textarea value={seo.description || ""} onChange={e => set("seo", "description", e.target.value)} rows={3}
@@ -186,7 +186,7 @@ export default function SEOPage() {
             </div>
           </Field>
           <Field label="Footer Text">
-            <Input value={branding.footerText} onChange={(v: string) => set("branding", "footerText", v)} placeholder="© 2026 Jarvis.md" />
+            <Input value={branding.footerText} onChange={(v: string) => set("branding", "footerText", v)} placeholder="(c) 2026 Jarvis.md" />
           </Field>
         </div>
       </div>

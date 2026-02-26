@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
     const user = await db.user.findUnique({ where: { email: session.user.email } });
     if (!user) return Response.json({ error: "User not found" }, { status: 401 });
 
-    // Already on a paid plan — no need for trial
+    // Already on a paid plan  -  no need for trial
     if ((user as any).plan && (user as any).plan !== "trial")
       return Response.json({ error: "You already have an active plan." }, { status: 400 });
 

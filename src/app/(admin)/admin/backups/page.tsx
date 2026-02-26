@@ -63,7 +63,7 @@ export default function BackupsPage() {
                   <HardDrive className="w-4 h-4 text-blue-600" />
                   <div>
                     <h3 className="text-sm font-semibold text-[#1A1A1A]">{b.date}</h3>
-                    <p className="text-[10px] text-[#9B9B9B]">{fmtBytes(b.totalSize)} · {b.files?.length || 0} files</p>
+                    <p className="text-[10px] text-[#9B9B9B]">{fmtBytes(b.totalSize)} * {b.files?.length || 0} files</p>
                   </div>
                 </div>
                 <div className="flex gap-2">

@@ -17,7 +17,7 @@ function getMasterClawConfig() {
   return s?.masterClaw || {};
 }
 
-// Load Master Claw SOUL.md — the master system prompt with full platform context
+// Load Master Claw SOUL.md  -  the master system prompt with full platform context
 function getMasterClawSoul(): string {
   const soulPath = path.join(OPENCLAW_DIR, "workspace", "SOUL.md");
   try {
@@ -27,7 +27,7 @@ function getMasterClawSoul(): string {
   } catch (_e) {}
   // Fallback if SOUL.md is missing
   return [
-    "# Master Claw — Jarvis.md Admin Agent",
+    "# Master Claw  -  Jarvis.md Admin Agent",
     "",
     "You are **Master Claw**, the supreme admin agent for Jarvis.md.",
     "You have full context about the platform: architecture, users, billing, containers, deployments.",
@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
 
     // Handle commands
     if (text === "/start") {
-      await sendTg(chatId, "Master Claw Online\n\nI'm your dedicated admin agent for Jarvis.md. I have full platform context — server, containers, users, billing, everything.\n\nJust message me anything.", botToken);
+      await sendTg(chatId, "Master Claw Online\n\nI'm your dedicated admin agent for Jarvis.md. I have full platform context  -  server, containers, users, billing, everything.\n\nJust message me anything.", botToken);
       return NextResponse.json({ ok: true });
     }
 
@@ -108,7 +108,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (text === "/help") {
-      await sendTg(chatId, "Master Claw Commands\n\n/start — Welcome\n/status — Server & container status\n/help — This message\n\nOr just send any message to chat with the AI.", botToken);
+      await sendTg(chatId, "Master Claw Commands\n\n/start  -  Welcome\n/status  -  Server & container status\n/help  -  This message\n\nOr just send any message to chat with the AI.", botToken);
       return NextResponse.json({ ok: true });
     }
 
@@ -123,7 +123,7 @@ export async function POST(req: NextRequest) {
       await client.sendMessage({
         sessionKey: SESSION_KEY,
         message: text,
-        systemPrompt,  // <-- THIS WAS MISSING — injects full platform context every call
+        systemPrompt,  // <-- THIS WAS MISSING  -  injects full platform context every call
         idempotencyKey: `mc-${chatId}-${Date.now()}`,
         onChunk: (c: string) => { reply += c; },
       });

@@ -67,7 +67,7 @@ export default function ContainersPage() {
                 <div className={cn("w-2.5 h-2.5 rounded-full", c.running ? "bg-emerald-400" : "bg-red-400")} />
                 <div>
                   <h3 className="text-sm font-semibold text-[#1A1A1A]">{c.name}</h3>
-                  <p className="text-[10px] text-[#9B9B9B]">{c.image} · {c.status}</p>
+                  <p className="text-[10px] text-[#9B9B9B]">{c.image} * {c.status}</p>
                 </div>
               </div>
               <div className="flex items-center gap-4">

@@ -112,7 +112,7 @@ export default function MemoryPage() {
             </div>
             <div>
               <h1 className="text-display-sm text-jarvis-text-primary">Memory</h1>
-              <p className="text-micro text-jarvis-text-muted">{memories.length} {memories.length === 1 ? "entry" : "entries"} · auto-loaded in every chat</p>
+              <p className="text-micro text-jarvis-text-muted">{memories.length} {memories.length === 1 ? "entry" : "entries"} * auto-loaded in every chat</p>
             </div>
           </div>
           <button onClick={() => setShowAdd(!showAdd)} className="btn-primary text-sm flex items-center gap-1.5 px-4 py-2">
@@ -143,7 +143,7 @@ export default function MemoryPage() {
           <div className="rounded-2xl border border-jarvis-accent/25 bg-jarvis-accent/[0.04] p-5 space-y-3">
             <input value={addTitle} onChange={e => setAddTitle(e.target.value)} placeholder="Title (e.g. My API keys, Company context)"
               className="input-glass w-full text-sm" maxLength={120} />
-            <textarea value={addContent} onChange={e => setAddContent(e.target.value)} placeholder="Content — your agent will know this in every conversation"
+            <textarea value={addContent} onChange={e => setAddContent(e.target.value)} placeholder="Content  -  your agent will know this in every conversation"
               className="input-glass w-full text-sm resize-none" rows={4} maxLength={4000} />
             <div className="relative">
               <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-jarvis-text-muted" />
@@ -166,7 +166,7 @@ export default function MemoryPage() {
           <div className="text-center py-16">
             <Brain className="w-10 h-10 text-jarvis-text-muted mx-auto mb-4 opacity-40" />
             <p className="text-body-sm text-jarvis-text-muted">
-              {search ? "No memories match your search" : "No memories yet. Add anything your agent should always know — it'll be available in every conversation."}
+              {search ? "No memories match your search" : "No memories yet. Add anything your agent should always know  -  it'll be available in every conversation."}
             </p>
           </div>
         )}
