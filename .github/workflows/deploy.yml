@@ -105,7 +105,10 @@ jobs:
             cp prisma/schema.prisma worker/prisma/schema.prisma
 
             # Ensure Docker network exists (needed for migration + app containers)
-            docker network create jarvis-net 2>/dev/null || true
+            # Use the compose-managed network (auto-named jarvis-md_jarvis-net)
+            COMPOSE_NET=$(docker network ls --format "{{.Name}}" | grep "jarvis.*jarvis-net" | head -1)
+            [ -z "$COMPOSE_NET" ] && COMPOSE_NET="jarvis-md_jarvis-net"
+            docker network create "$COMPOSE_NET" 2>/dev/null || true
 
             # ── Apply pending DB migrations (with timeout + rollback guard) ──
             # Uses a temporary container to run migration; times out after 60s.
@@ -116,7 +119,7 @@ jobs:
             for i in $(seq 1 20); do
               sleep 3
               DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
-              if docker run --rm --network jarvis-net -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" postgres:15-alpine pg_isready -h db -U jarvis -d "$(grep ^DATABASE_URL .env | sed 's|.*/||g' | cut -d? -f1)" 2>/dev/null; then
+              if docker run --rm --network "$COMPOSE_NET" -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" postgres:15-alpine pg_isready -h db -U jarvis -d "$(grep ^DATABASE_URL .env | sed 's|.*/||g' | cut -d? -f1)" 2>/dev/null; then
                 echo "DB ready ✅"
                 break
               fi
@@ -126,7 +129,7 @@ jobs:
             echo "Running DB migrations..."
             DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
             timeout 60 docker run --rm \
-              --network jarvis-net \
+              --network "$COMPOSE_NET" \
               -e DATABASE_URL="$DB_URL" \
               -v "$(pwd)/prisma:/app/prisma" \
               node:22 sh -c "
@@ -139,7 +142,7 @@ jobs:
             # Seed super_admin if not already present
             DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
             docker run --rm \
-              --network jarvis-net \
+              --network "$COMPOSE_NET" \
               -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" \
               postgres:15-alpine psql "$DB_URL" -c "
               INSERT INTO \"AdminUser\" (\"id\", \"userId\", \"role\", \"permissions\", \"addedBy\")
