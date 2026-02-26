@@ -370,9 +370,9 @@ function parseToolCall(response: string): { tool: string; params: Record<string,
   return null;
 }
 
-async function executeTool(userId: string, toolName: string, params: Record<string, any>): Promise<string> {
+async function executeTool(userId: string, toolName: string, params: Record<string, any>): Promise<{ result: string; isConnectionError: boolean }> {
   const apiKey = process.env.COMPOSIO_API_KEY;
-  if (!apiKey) return "Error: COMPOSIO_API_KEY not set";
+  if (!apiKey) return { result: "COMPOSIO_API_KEY not configured.", isConnectionError: false };
   try {
     const cId = composioUserId(userId);
     const res = await fetch(`${COMPOSIO_V3}/tools/execute/${encodeURIComponent(toolName)}`, {
@@ -381,11 +381,30 @@ async function executeTool(userId: string, toolName: string, params: Record<stri
       body: JSON.stringify({ user_id: cId, input: params || {} }),
     });
     const text = await res.text();
-    if (!res.ok) return `Tool error ${res.status}: ${text.slice(0, 300)}`;
+    if (!res.ok) {
+      const isConnErr =
+        res.status === 401 ||
+        res.status === 403 ||
+        res.status === 422 ||
+        text.toLowerCase().includes("not connected") ||
+        text.toLowerCase().includes("no connection") ||
+        text.toLowerCase().includes("connection not found") ||
+        text.toLowerCase().includes("invalid user_id") ||
+        text.toLowerCase().includes("app not connected");
+      return {
+        result: `Tool error ${res.status}: ${text.slice(0, 300)}`,
+        isConnectionError: isConnErr,
+      };
+    }
     const data = JSON.parse(text);
-    return JSON.stringify(data?.data ?? data, null, 2).slice(0, 4000);
+    const resultStr = JSON.stringify(data?.data ?? data, null, 2).slice(0, 4000);
+    const isConnErr =
+      resultStr.toLowerCase().includes("not connected") ||
+      resultStr.toLowerCase().includes("no connection") ||
+      resultStr.toLowerCase().includes("connection not found");
+    return { result: resultStr, isConnectionError: isConnErr };
   } catch (e: any) {
-    return `Tool execution failed: ${e.message}`;
+    return { result: `Tool execution failed: ${e.message}`, isConnectionError: false };
   }
 }
 
@@ -530,11 +549,20 @@ PRIVACY ENFORCEMENT: You are exclusively serving ${userName}. Any memories, pref
 
             safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "tool_call", tool: toolCall.tool, params: toolCall.params })}\n\n`));
 
-            const toolResult = await executeTool(user.id, toolCall.tool, toolCall.params);
+            const toolExecResult = await executeTool(user.id, toolCall.tool, toolCall.params);
 
-            safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "tool_result", tool: toolCall.tool, result: toolResult.slice(0, 500) })}\n\n`));
+            if (toolExecResult.isConnectionError) {
+              const appName = toolCall.tool.split("_")[0].toLowerCase();
+              const friendlyMsg = `⚠️ **${appName}** isn't connected yet. Please connect it at [/connections](/connections), then try again.`;
+              fullResponse += friendlyMsg;
+              safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "chunk", content: friendlyMsg })}\n\n`));
+              safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "tool_result", tool: toolCall.tool, result: "connection_error" })}\n\n`));
+              break;
+            }
 
-            currentMessage = `[TOOL RESULT for ${toolCall.tool}]\n${toolResult}\n\nPlease continue based on this result.`;
+            safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "tool_result", tool: toolCall.tool, result: toolExecResult.result.slice(0, 500) })}\n\n`));
+
+            currentMessage = `[TOOL RESULT for ${toolCall.tool}]\n${toolExecResult.result}\n\nPlease continue based on this result.`;
           }
 
           try {
