@@ -2,7 +2,7 @@
 
 interface P { className?: string; size?: number; }
 
-/* ═══ Main Lobster  -  detailed anatomical, filled accents ═══ */
+/* - Main Lobster  -  detailed anatomical, filled accents - */
 export function LobsterIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -61,7 +61,7 @@ export function LobsterIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Claw / Pincer  -  detailed with texture ═══ */
+/* - Claw / Pincer  -  detailed with texture - */
 export function ClawIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -91,7 +91,7 @@ export function ClawIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Bubble  -  detailed ocean bubbles with inner reflections ═══ */
+/* - Bubble  -  detailed ocean bubbles with inner reflections - */
 export function BubbleIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -122,7 +122,7 @@ export function BubbleIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Wave  -  detailed ocean waves with foam ═══ */
+/* - Wave  -  detailed ocean waves with foam - */
 export function WaveIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -147,7 +147,7 @@ export function WaveIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Trident  -  detailed with ornamental elements ═══ */
+/* - Trident  -  detailed with ornamental elements - */
 export function TridentIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -181,7 +181,7 @@ export function TridentIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Coral  -  detailed branching with polyps ═══ */
+/* - Coral  -  detailed branching with polyps - */
 export function CoralIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -225,7 +225,7 @@ export function CoralIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Shell / Nautilus  -  detailed spiral with chambers ═══ */
+/* - Shell / Nautilus  -  detailed spiral with chambers - */
 export function ShellIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -255,7 +255,7 @@ export function ShellIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Starfish  -  for decorative accents ═══ */
+/* - Starfish  -  for decorative accents - */
 export function StarfishIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>
@@ -281,7 +281,7 @@ export function StarfishIcon({ className = "", size = 24 }: P) {
   );
 }
 
-/* ═══ Anchor  -  detailed with rope ═══ */
+/* - Anchor  -  detailed with rope - */
 export function AnchorIcon({ className = "", size = 24 }: P) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" className={className}>

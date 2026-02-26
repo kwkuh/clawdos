@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
     console.log("[Polar webhook] Event:", type);
 
     switch (type) {
-      // ── New subscription created ──
+      // - New subscription created -
       case "subscription.created":
       case "subscription.updated": {
         const meta = data?.metadata || {};
@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
         break;
       }
 
-      // ── One-time credit top-up order ──
+      // - One-time credit top-up order -
       case "order.created": {
         const meta = data?.metadata || {};
         const userId = meta.userId;
@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
       }
 
 
-      // ── Reward referrer when referee converts to paid ──────────────
+      // - Reward referrer when referee converts to paid -
       case "subscription.created": {
         const meta = data?.metadata || {};
         const userId = meta.userId;
@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
         break; // fall through handled above already
       }
 
-      // ── Subscription cancelled / expired ──
+      // - Subscription cancelled / expired -
       case "subscription.revoked":
       case "subscription.canceled": {
         const meta = data?.metadata || {};

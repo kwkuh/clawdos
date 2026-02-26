@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Check, X, Menu, ArrowRight } from 'lucide-react';
 import { LobsterIcon } from '@/components/icons/lobster-icons';
 
-/* ─── Animation helpers ─── */
+/* - Animation helpers - */
 const fadeUp = (delay = 0) => ({
   initial: { opacity: 0, y: 24 },
   animate: { opacity: 1, y: 0 },
@@ -54,7 +54,7 @@ function CountUp({ target, suffix = '' }: { target: number; suffix?: string }) {
 }
 
 
-/* ─── Animated nav logo ─── */
+/* - Animated nav logo - */
 function AnimatedLogo() {
   const [phase, setPhase] = useState<'intro' | 'fade' | 'name'>('intro');
 
@@ -96,17 +96,17 @@ function AnimatedLogo() {
   );
 }
 
-/* ─── Data ─── */
+/* - Data - */
 const capabilities = [
-  { icon: '📧', title: 'Gmail Management', desc: 'Draft replies, send follow-ups, clean up threads  -  in your tone.' },
-  { icon: '📅', title: 'Calendar Autopilot', desc: 'Schedule meetings, move events, set reminders in seconds.' },
-  { icon: '🔍', title: 'Research & Summarize', desc: 'Find answers, compare options, summarize any page or PDF.' },
-  { icon: '🧠', title: 'Persistent Memory', desc: 'Remembers your preferences, tasks, and context. Gets smarter over time.' },
-  { icon: '🌐', title: 'Browser Control', desc: 'Complete web tasks on your behalf: click, fill, submit.' },
-  { icon: '🔗', title: '100+ App Integrations', desc: 'Connect Gmail, GitHub, Slack, Notion, and 800+ more via Claw skills.' },
-  { icon: '🔒', title: 'Privacy-First', desc: 'Your data stays yours. BYOK supported for full control.' },
-  { icon: '💬', title: 'Web + Telegram', desc: 'Meets you wherever you are  -  browser or mobile.' },
-  { icon: '⚡', title: 'Multi-Model Routing', desc: 'Claude, GPT, Gemini, Kimi  -  switch anytime. Jarvis picks the best molt.' },
+  { icon: '', title: 'Gmail Management', desc: 'Draft replies, send follow-ups, clean up threads  -  in your tone.' },
+  { icon: '', title: 'Calendar Autopilot', desc: 'Schedule meetings, move events, set reminders in seconds.' },
+  { icon: '', title: 'Research & Summarize', desc: 'Find answers, compare options, summarize any page or PDF.' },
+  { icon: '', title: 'Persistent Memory', desc: 'Remembers your preferences, tasks, and context. Gets smarter over time.' },
+  { icon: '', title: 'Browser Control', desc: 'Complete web tasks on your behalf: click, fill, submit.' },
+  { icon: '', title: '100+ App Integrations', desc: 'Connect Gmail, GitHub, Slack, Notion, and 800+ more via Claw skills.' },
+  { icon: '', title: 'Privacy-First', desc: 'Your data stays yours. BYOK supported for full control.' },
+  { icon: '', title: 'Web + Telegram', desc: 'Meets you wherever you are  -  browser or mobile.' },
+  { icon: '', title: 'Multi-Model Routing', desc: 'Claude, GPT, Gemini, Kimi  -  switch anytime. Jarvis picks the best molt.' },
 ];
 
 const jarvisFeatures = [
@@ -178,7 +178,7 @@ const faqs = [
   { q: 'What happens when credits run out?', a: 'Your agent pauses until you top up or your next billing cycle. No surprises, no overcharges.' },
 ];
 
-/* ═══════════════════════════════════════════════════════════════ */
+/* - */
 export default function LandingPage() {
   const site = useSiteContent();
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -194,7 +194,7 @@ export default function LandingPage() {
   return (
     <div className="relative min-h-screen bg-[#0A0A0F] overflow-x-hidden">
 
-      {/* ═══ NAV ═══ */}
+      {/* - NAV - */}
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-[#0A0A0F]/90 backdrop-blur-xl border-b border-white/[0.04]' : ''}`}>
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 flex items-center justify-between h-16 sm:h-20">
           <AnimatedLogo />
@@ -224,14 +224,14 @@ export default function LandingPage() {
         )}
       </nav>
 
-      {/* ═══ HERO ═══ */}
+      {/* - HERO - */}
       <section className="relative z-10 min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 text-center">
         {/* Ghost lobster background */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <LobsterIcon size={400} className="text-white/[0.015] animate-pulse-soft" />
         </div>
         <motion.div {...fadeUp(0)} className="inline-flex items-center gap-2 bg-white/[0.05] border border-white/[0.08] rounded-full px-4 py-1.5 mb-8">
-          <span className="text-sm">🦞</span>
+          <span className="text-sm"></span>
           <span className="text-[0.8125rem] text-white/50">Powered by OpenClaw</span>
         </motion.div>
         <motion.h1 {...fadeUp(0.1)} className="font-serif text-hero-mobile lg:text-hero max-w-[900px] text-white/95 tracking-tight">
@@ -255,7 +255,7 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
-      {/* ═══ SOCIAL PROOF ═══ */}
+      {/* - SOCIAL PROOF - */}
       <Section className="max-w-[1000px] mx-auto px-5 sm:px-8 py-24 sm:py-32 text-center">
         <h2 className="font-serif text-display-lg sm:text-display-xl lg:text-[4.5rem] lg:leading-[1.04] text-white/90 tracking-tight">
           People love OpenClaw.
@@ -267,7 +267,7 @@ export default function LandingPage() {
         </p>
       </Section>
 
-      {/* ═══ COMPARISON ═══ */}
+      {/* - COMPARISON - */}
       <Section id="features" className="max-w-[1000px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
         <h2 className="font-serif text-display-md sm:text-display-lg lg:text-display-xl text-white/90 tracking-tight text-center mb-16">
           Skip the <em>DevOps.</em>
@@ -291,7 +291,7 @@ export default function LandingPage() {
           {/* OpenClaw DIY column */}
           <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-8">
             <div className="flex items-center gap-3 mb-6">
-              <span className="text-lg">🦞</span>
+              <span className="text-lg"></span>
               <span className="text-lg font-semibold text-white/90">OpenClaw DIY</span>
             </div>
             <div className="space-y-4">
@@ -306,7 +306,7 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* ═══ CAPABILITIES ═══ */}
+      {/* - CAPABILITIES - */}
       <Section className="max-w-[1200px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
         <h2 className="font-serif text-display-md sm:text-display-lg lg:text-display-xl text-white/90 tracking-tight text-center mb-4">
           Everything OpenClaw can do.
@@ -327,7 +327,7 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* ═══ HOW IT WORKS ═══ */}
+      {/* - HOW IT WORKS - */}
       <Section id="how-it-works" className="max-w-[800px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
         <h2 className="font-serif text-display-md sm:text-display-lg lg:text-display-xl text-white/90 tracking-tight text-center mb-16">
           Three steps.
@@ -347,7 +347,7 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* ═══ FULL OPENCLAW POWER ═══ */}
+      {/* - FULL OPENCLAW POWER - */}
       <Section className="max-w-[900px] mx-auto px-5 sm:px-8 py-24 sm:py-32 text-center">
         <h2 className="font-serif text-display-lg sm:text-[4rem] sm:leading-[1.04] lg:text-[4.5rem] lg:leading-[1.04] text-white/90 tracking-tight mb-8">
           Full OpenClaw Power.
@@ -390,7 +390,7 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* ═══ PRICING ═══ */}
+      {/* - PRICING - */}
       <Section id="pricing" className="max-w-[1100px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
         <h2 className="font-serif text-display-md sm:text-display-lg lg:text-display-xl text-white/90 tracking-tight text-center mb-4">
           Simple, <em className="text-jarvis-accent">honest</em> pricing.
@@ -444,7 +444,7 @@ export default function LandingPage() {
         </p>
       </Section>
 
-      {/* ═══ FAQ ═══ */}
+      {/* - FAQ - */}
       <Section id="faq" className="max-w-[640px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
         <h2 className="font-serif text-display-md sm:text-display-lg text-white/90 tracking-tight text-center mb-16">
           Questions? <em>Answers.</em>
@@ -469,7 +469,7 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* ═══ FINAL CTA ═══ */}
+      {/* - FINAL CTA - */}
       <Section className="max-w-[800px] mx-auto px-5 sm:px-8 py-24 sm:py-32 text-center">
         <div className="relative">
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -491,7 +491,7 @@ export default function LandingPage() {
         </div>
       </Section>
 
-      {/* ═══ FOOTER ═══ */}
+      {/* - FOOTER - */}
       <footer className="relative z-10 border-t border-white/[0.04]">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">

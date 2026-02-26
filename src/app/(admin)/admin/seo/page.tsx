@@ -110,7 +110,7 @@ export default function SEOPage() {
             </div>
             <button onClick={() => set("seo", "sitemapEnabled", !seo.sitemapEnabled)}
               style={{ color: seo.sitemapEnabled !== false ? "var(--admin-accent)" : "var(--admin-text-muted)" }}>
-              {seo.sitemapEnabled !== false ? "✅ Enabled" : "⬜ Disabled"}
+              {seo.sitemapEnabled !== false ? " Enabled" : " Disabled"}
             </button>
           </div>
         </div>
@@ -123,7 +123,7 @@ export default function SEOPage() {
           <h2 className="font-semibold" style={{ color: "var(--admin-text)" }}>Open Graph & Social Preview</h2>
         </div>
         <div className="grid grid-cols-1 gap-4">
-          <Field label="OG Image URL" hint="1200×630px recommended. Used for link previews on Slack, WhatsApp, LinkedIn, etc.">
+          <Field label="OG Image URL" hint="1200630px recommended. Used for link previews on Slack, WhatsApp, LinkedIn, etc.">
             <Input value={seo.ogImage || branding.ogImageUrl} onChange={(v: string) => { set("seo", "ogImage", v); set("branding", "ogImageUrl", v); }} placeholder="https://jarvis.md/og-image.png" />
           </Field>
           {(seo.ogImage || branding.ogImageUrl) && (

@@ -370,7 +370,7 @@ export default function ModelsPage() {
                 <span className="text-micro text-[#9B9B9B]">Pricing (per 1M tokens)</span>
                 <label className="flex items-center gap-1.5 text-micro text-[#9B9B9B] cursor-pointer">
                   <input type="checkbox" checked={autoMarkup} onChange={e => setAutoMarkup(e.target.checked)} className="rounded" />
-                  Auto markup (2.5-3×)
+                  Auto markup (2.5-3)
                 </label>
               </div>
               <div className="grid grid-cols-2 gap-2">

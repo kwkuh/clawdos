@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "providerId, modelId, displayName required" }, { status: 400 });
     }
 
-    // Auto-calculate price if not set (2.5× markup)
+    // Auto-calculate price if not set (2.5 markup)
     const finalPriceIn = priceInput || costInput * 2.5;
     const finalPriceOut = priceOutput || costOutput * 2.5;
 

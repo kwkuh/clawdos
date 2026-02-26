@@ -44,7 +44,7 @@ export async function checkRateLimit(
   }
 }
 
-// ── Per-user concurrent session guard ──────────────────────────────────────
+// - Per-user concurrent session guard -
 // Tracks active OpenClaw sessions per user to prevent resource monopoly.
 // Call acquireSession() before starting; releaseSession() in finally.
 

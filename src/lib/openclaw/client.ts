@@ -60,7 +60,7 @@ interface SendOptions {
   message: string;
   model?: string;
   idempotencyKey?: string;
-  // ── Per-message persona injection ──
+  // - Per-message persona injection -
   // systemPrompt: injected as context.systemPrompt into chat.send params.
   // OpenClaw Protocol v3 passes this through to the agent runtime if supported.
   // Falls back gracefully (ignored) if OC version does not support it.

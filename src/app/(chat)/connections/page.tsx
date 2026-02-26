@@ -12,7 +12,7 @@ interface Toolkit {
   categories: string[];
 }
 
-/* ─── Toast ─── */
+/* - Toast - */
 function Toast({ message, onClose }: { message: string; onClose: () => void }) {
   useEffect(() => { const t = setTimeout(onClose, 6000); return () => clearTimeout(t); }, [onClose]);
   return (
@@ -25,7 +25,7 @@ function Toast({ message, onClose }: { message: string; onClose: () => void }) {
   );
 }
 
-/* ─── Telegram Bar (collapsible, dual-mode) ─── */
+/* - Telegram Bar (collapsible, dual-mode) - */
 function TelegramBar() {
   const [status, setStatus] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -155,7 +155,7 @@ function TelegramBar() {
               </div>
 
               {mode === "managed" ? (
-                /* ── Managed / shared bot ── */
+                /* - Managed / shared bot - */
                 isConnected ? (
                   <div>
                     <div className="bg-emerald-500/5 border border-emerald-500/15 rounded-lg p-3 mb-3 flex items-center gap-2">
@@ -213,7 +213,7 @@ function TelegramBar() {
                   </div>
                 )
               ) : (
-                /* ── Own bot mode ── */
+                /* - Own bot mode - */
                 <div className="space-y-3">
                   <p className="text-xs text-white/30">
                     Open Telegram -> <span className="text-white/50">@BotFather</span> -> /newbot -> copy the token below.
@@ -249,7 +249,7 @@ function TelegramBar() {
   );
 }
 
-/* ─── Apps Grid ─── */
+/* - Apps Grid - */
 function AppsGrid() {
   const [toolkits, setToolkits] = useState<Toolkit[]>([]);
   const [loading, setLoading] = useState(true);
@@ -278,7 +278,7 @@ function AppsGrid() {
     const connected = p.get("connected");
     if (connected) {
       fetchToolkits(search);
-      setToast(`✅ ${connected} connected successfully!`);
+      setToast(` ${connected} connected successfully!`);
       window.history.replaceState({}, "", window.location.pathname);
     }
   }, []);
@@ -389,7 +389,7 @@ function AppsGrid() {
   );
 }
 
-/* ─── Page ─── */
+/* - Page - */
 export default function ConnectionsPage() {
   return (
     <div className="h-full flex flex-col bg-[#0A0A0F] text-white overflow-hidden">

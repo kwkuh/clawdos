@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
             where: { id: user.id },
             data: { telegramChatId: String(chatId), telegramUsername: username, telegramLinkedAt: new Date(), telegramLinkCode: null },
           });
-          await sendTg(chatId, "🦞 *Master Claw linked!*\n\nYou now have direct admin access via Telegram. Send any message to talk to Master Claw.", botToken);
+          await sendTg(chatId, " *Master Claw linked!*\n\nYou now have direct admin access via Telegram. Send any message to talk to Master Claw.", botToken);
           return NextResponse.json({ ok: true });
         }
         await sendTg(chatId, "Invalid or expired code.", botToken);
@@ -70,18 +70,18 @@ export async function POST(req: NextRequest) {
       }
 
       if (text === "/start") {
-        await sendTg(chatId, "🦞 *Master Claw  -  Admin Bot*\n\nThis bot is restricted to the platform admin.\n\nIf you\'re the admin, link your account:\n1. Go to jarvis.md/connections\n2. Generate a link code\n3. Send `/link CODE` here", botToken);
+        await sendTg(chatId, " *Master Claw  -  Admin Bot*\n\nThis bot is restricted to the platform admin.\n\nIf you\'re the admin, link your account:\n1. Go to jarvis.md/connections\n2. Generate a link code\n3. Send `/link CODE` here", botToken);
         return NextResponse.json({ ok: true });
       }
 
       // Not admin  -  ignore
-      await sendTg(chatId, "⛔ Access denied. This bot is admin-only.", botToken);
+      await sendTg(chatId, " Access denied. This bot is admin-only.", botToken);
       return NextResponse.json({ ok: true });
     }
 
     // Admin commands
     if (text === "/start") {
-      await sendTg(chatId, "🦞 *Master Claw Online*\n\nI\'m your Jarvis.md platform admin AI. Ask me anything about the server, users, or platform.\n\nCommands:\n/status  -  Server overview\n/containers  -  Container status\n/users  -  User stats\n/help  -  All commands", botToken);
+      await sendTg(chatId, " *Master Claw Online*\n\nI\'m your Jarvis.md platform admin AI. Ask me anything about the server, users, or platform.\n\nCommands:\n/status  -  Server overview\n/containers  -  Container status\n/users  -  User stats\n/help  -  All commands", botToken);
       return NextResponse.json({ ok: true });
     }
 
@@ -95,26 +95,26 @@ export async function POST(req: NextRequest) {
 
         if (text === "/status") {
           const lines = [
-            "🦞 *Jarvis.md Status*",
+            " *Jarvis.md Status*",
             "",
-            `👥 Users: ${userCount}`,
-            `💬 Messages: ${msgCount}`,
-            `🐳 Containers: ${metrics?.containers?.length || "?"}`,
-            `💾 Memory: ${metrics?.system?.memUsed || "?"}/${metrics?.system?.memTotal || "?"}`,
-            `💿 Disk: ${metrics?.system?.diskUsed || "?"}/${metrics?.system?.diskTotal || "?"}`,
+            ` Users: ${userCount}`,
+            ` Messages: ${msgCount}`,
+            ` Containers: ${metrics?.containers?.length || "?"}`,
+            ` Memory: ${metrics?.system?.memUsed || "?"}/${metrics?.system?.memTotal || "?"}`,
+            ` Disk: ${metrics?.system?.diskUsed || "?"}/${metrics?.system?.diskTotal || "?"}`,
           ];
           await sendTg(chatId, lines.join("\n"), botToken);
         } else if (text === "/containers") {
           const containers = metrics?.containers || [];
-          const lines = ["🐳 *Containers*", ""];
+          const lines = [" *Containers*", ""];
           for (const c of containers) {
-            const icon = c.status?.toLowerCase().includes("up") ? "🟢" : "🔴";
+            const icon = c.status?.toLowerCase().includes("up") ? "" : "";
             lines.push(`${icon} *${c.name}*  -  ${c.status} | ${c.mem || "-"} | ${c.cpu || "-"}`);
           }
           await sendTg(chatId, lines.join("\n"), botToken);
         } else {
           const users = await db.user.findMany({ select: { name: true, email: true, plan: true, trialMessagesUsed: true }, take: 20 });
-          const lines = ["👥 *Users*", ""];
+          const lines = [" *Users*", ""];
           for (const u of users) {
             lines.push(`* ${u.name || "?"} (${u.email})  -  ${(u as any).plan || "trial"} | ${(u as any).trialMessagesUsed || 0} msgs`);
           }
@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (text === "/help") {
-      await sendTg(chatId, "🦞 *Master Claw Commands*\n\n/status  -  Server overview\n/containers  -  Container status\n/users  -  User list\n/help  -  This message\n\nOr just chat naturally  -  I\'ll use my full AI to help.", botToken);
+      await sendTg(chatId, " *Master Claw Commands*\n\n/status  -  Server overview\n/containers  -  Container status\n/users  -  User list\n/help  -  This message\n\nOr just chat naturally  -  I\'ll use my full AI to help.", botToken);
       return NextResponse.json({ ok: true });
     }
 

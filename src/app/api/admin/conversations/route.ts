@@ -7,7 +7,7 @@ export async function GET(req: NextRequest) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const url = new URL(req.url);
 
-  // ── Single conversation detail (with messages) ──
+  // - Single conversation detail (with messages) -
   const conversationId = url.searchParams.get("conversationId");
   if (conversationId) {
     const conversation = await db.conversation.findUnique({
@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ conversation });
   }
 
-  // ── List conversations (paginated) ──
+  // - List conversations (paginated) -
   const page = parseInt(url.searchParams.get("page") || "1");
   const limit = parseInt(url.searchParams.get("limit") || "20");
   const search = url.searchParams.get("search") || "";

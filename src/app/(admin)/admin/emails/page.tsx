@@ -104,7 +104,7 @@ export default function EmailBroadcastPage() {
         </div>
         <div className="space-y-1">
           <label className="text-xs font-medium" style={{ color: "var(--admin-text-muted)" }}>Subject</label>
-          <input value={subject} onChange={e => setSubject(e.target.value)} className="admin-input w-full" placeholder="🚀 New features in Jarvis.md this week" />
+          <input value={subject} onChange={e => setSubject(e.target.value)} className="admin-input w-full" placeholder=" New features in Jarvis.md this week" />
         </div>
         <div className="space-y-1">
           <label className="text-xs font-medium" style={{ color: "var(--admin-text-muted)" }}>HTML Body</label>

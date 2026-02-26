@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
     const botToken = settings?.telegram?.botToken;
     if (!botToken) return NextResponse.json({ ok: false });
 
-    // ── Verify Telegram webhook secret token (set via setWebhook secret_token param) ──
+    // - Verify Telegram webhook secret token (set via setWebhook secret_token param) -
     const secretToken = settings?.telegram?.webhookSecret;
     if (secretToken) {
       const incoming = req.headers.get("X-Telegram-Bot-Api-Secret-Token");
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
 
     // === /start ===
     if (text === "/start" || text.startsWith("/start ")) {
-      await sendTelegramMessage(chatId, `🦞 *Welcome to Jarvis.md!*
+      await sendTelegramMessage(chatId, ` *Welcome to Jarvis.md!*
 
 To chat with your AI agent, you need to link your Jarvis.md account first.
 
@@ -105,10 +105,10 @@ Your agent is private  -  no code, no access.`, botToken);
       const code = text.split(" ")[1]?.toUpperCase().trim();
       if (!code) { await sendTelegramMessage(chatId, "Usage: `/link YOUR_CODE`\nGet your code from jarvis.md/connections", botToken); return NextResponse.json({ ok: true }); }
       const user = await db.user.findFirst({ where: { telegramLinkCode: code } });
-      if (!user) { await sendTelegramMessage(chatId, "❌ Invalid or expired code. Get a new one from jarvis.md/connections", botToken); return NextResponse.json({ ok: true }); }
+      if (!user) { await sendTelegramMessage(chatId, " Invalid or expired code. Get a new one from jarvis.md/connections", botToken); return NextResponse.json({ ok: true }); }
       await db.user.update({ where: { id: user.id }, data: { telegramChatId: String(chatId), telegramUsername: username, telegramLinkedAt: new Date(), telegramLinkCode: null } });
       const agentName = (user as any).agentName || "Jarvis";
-      await sendTelegramMessage(chatId, `✅ *Linked!* Your Telegram is now connected to your Jarvis.md account.
+      await sendTelegramMessage(chatId, ` *Linked!* Your Telegram is now connected to your Jarvis.md account.
 
 Say hi to *${agentName}*  -  your private AI agent is ready.`, botToken);
       return NextResponse.json({ ok: true });
@@ -127,7 +127,7 @@ Say hi to *${agentName}*  -  your private AI agent is ready.`, botToken);
       const user = await db.user.findFirst({ where: { telegramChatId: String(chatId) } });
       if (user) {
         const conv = await db.conversation.create({ data: { title: "Telegram Chat", userId: user.id } });
-        await sendTelegramMessage(chatId, `✅ Started a new conversation! ID: ${conv.id.slice(-6)}`, botToken);
+        await sendTelegramMessage(chatId, ` Started a new conversation! ID: ${conv.id.slice(-6)}`, botToken);
       } else { await sendTelegramMessage(chatId, "Not linked. Send `/link CODE` to connect your account.", botToken); }
       return NextResponse.json({ ok: true });
     }
@@ -151,7 +151,7 @@ Say hi to *${agentName}*  -  your private AI agent is ready.`, botToken);
 
     if (!user) {
       await sendTelegramMessage(chatId,
-        `🔒 *This agent is private.*
+        ` *This agent is private.*
 
 Link your Jarvis.md account to continue:
 1. Go to jarvis.md/connections
@@ -162,10 +162,10 @@ Link your Jarvis.md account to continue:
       return NextResponse.json({ ok: true });
     }
 
-    // ── Rate limit: 20 Telegram messages per minute per user ──
+    // - Rate limit: 20 Telegram messages per minute per user -
     const rl = await checkRateLimit(`tg:user:${user.id}`, { limit: 20, window: 60 });
     if (!rl.ok) {
-      await sendTelegramMessage(chatId, `⏱ Too many messages. Please wait ${rl.retryAfter}s.`, botToken);
+      await sendTelegramMessage(chatId, ` Too many messages. Please wait ${rl.retryAfter}s.`, botToken);
       return NextResponse.json({ ok: true });
     }
 

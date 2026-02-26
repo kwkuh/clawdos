@@ -91,7 +91,7 @@ export default function AnnouncementsPage() {
           <label className="text-xs font-medium" style={{ color: "var(--admin-text-muted)" }}>Message</label>
           <textarea value={ann.message} onChange={e => setAnn(a => ({ ...a, message: e.target.value }))}
             rows={3} maxLength={300} className="admin-input w-full resize-none"
-            placeholder="🚀 We just launched Claw Pro  -  10% bonus credits + priority support. Upgrade now!" />
+            placeholder=" We just launched Claw Pro  -  10% bonus credits + priority support. Upgrade now!" />
           <p className="text-xs text-right" style={{ color: "var(--admin-text-muted)" }}>{ann.message.length}/300</p>
         </div>
 

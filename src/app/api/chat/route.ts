@@ -337,7 +337,7 @@ async function fetchUserMemories(userId: string): Promise<string> {
     });
     if (!memories.length) return "";
     const lines = memories.map((m: any) =>
-      `### ${m.pinned ? "📌 " : ""}${m.title}\n${m.content}${m.tags.length ? `\nTags: ${m.tags.join(", ")}` : ""}`
+      `### ${m.pinned ? " " : ""}${m.title}\n${m.content}${m.tags.length ? `\nTags: ${m.tags.join(", ")}` : ""}`
     );
     return `\n\n## Personal Knowledge Base\nThe following information has been provided by the user as context:\n\n${lines.join("\n\n")}`;
   } catch (_e) { return ""; }
@@ -553,7 +553,7 @@ PRIVACY ENFORCEMENT: You are exclusively serving ${userName}. Any memories, pref
 
             if (toolExecResult.isConnectionError) {
               const appName = toolCall.tool.split("_")[0].toLowerCase();
-              const friendlyMsg = `⚠️ **${appName}** isn't connected yet. Please connect it at [/connections](/connections), then try again.`;
+              const friendlyMsg = ` **${appName}** isn't connected yet. Please connect it at [/connections](/connections), then try again.`;
               fullResponse += friendlyMsg;
               safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "chunk", content: friendlyMsg })}\n\n`));
               safeEnqueue(encoder.encode(`data: ${JSON.stringify({ type: "tool_result", tool: toolCall.tool, result: "connection_error" })}\n\n`));

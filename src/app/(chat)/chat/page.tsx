@@ -185,10 +185,10 @@ function ChatContent() {
           setMessages((prev) => prev.map((m) => m.id === assistantId ? {
             ...m,
             content: err.code === "NO_TRIAL"
-              ? "⚠️ No trial active. Enter a referral code or [choose a plan](/billing) to get started."
+              ? " No trial active. Enter a referral code or [choose a plan](/billing) to get started."
               : err.code === "TRIAL_EXPIRED"
-              ? "⚠️ Trial messages used up. [Choose a plan](/billing) to continue."
-              : "⚠️ Insufficient credits. [Top up your balance](/billing) to continue.",
+              ? " Trial messages used up. [Choose a plan](/billing) to continue."
+              : " Insufficient credits. [Top up your balance](/billing) to continue.",
             isStreaming: false
           } : m));
           setIsLoading(false);

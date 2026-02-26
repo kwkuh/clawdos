@@ -247,7 +247,7 @@ export default function AdminsPage() {
               </div>
               {addRole === "super_admin" && (
                 <p className="text-xs mt-1.5" style={{ color: "var(--admin-amber)" }}>
-                  ⚠ Super admins have full unrestricted access to everything
+                   Super admins have full unrestricted access to everything
                 </p>
               )}
             </div>

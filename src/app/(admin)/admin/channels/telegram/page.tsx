@@ -40,7 +40,7 @@ export default function TelegramAdminPage() {
       body: JSON.stringify({ action: "test" })
     });
     const d = await r.json();
-    setMsg(d.ok ? `✅ Bot OK: @${d.botInfo?.username}` : `❌ ${d.error}`);
+    setMsg(d.ok ? ` Bot OK: @${d.botInfo?.username}` : ` ${d.error}`);
   };
 
   return (
@@ -117,7 +117,7 @@ export default function TelegramAdminPage() {
               <button onClick={test} className="admin-btn text-xs px-3 py-1.5">Test Bot</button>
             </div>
           )}
-          {msg && <div className={`mt-3 text-sm px-3 py-2 rounded-lg ${msg.startsWith("✅") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>{msg}</div>}
+          {msg && <div className={`mt-3 text-sm px-3 py-2 rounded-lg ${msg.startsWith("") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>{msg}</div>}
         </div>
       )}
 
@@ -157,7 +157,7 @@ export default function TelegramAdminPage() {
             Save
           </button>
         </div>
-        {msg && <div className={`mt-3 text-sm px-3 py-2 rounded-lg ${msg.startsWith("✅") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>{msg}</div>}
+        {msg && <div className={`mt-3 text-sm px-3 py-2 rounded-lg ${msg.startsWith("") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>{msg}</div>}
       </div>
     </div>
   );

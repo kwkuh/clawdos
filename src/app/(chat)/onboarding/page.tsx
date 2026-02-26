@@ -43,7 +43,7 @@ function buildDeployLogs(agentName: string, personality: string, useCase: string
     `[${ts()}] Connecting to OpenClaw gateway...`,
     `[${ts()}] Gateway handshake: OK (ed25519)`,
     `[${ts()}] Agent container: READY`,
-    `[${ts()}] ✓ ${agentName} is online and waiting for you`,
+    `[${ts()}]  ${agentName} is online and waiting for you`,
   ];
 }
 
@@ -243,7 +243,7 @@ export default function OnboardingPage() {
                       transition={{ duration: 0.2 }}
                       className={i === logIdx - 1 && !done ? "text-white/80" : "text-white/40"}
                     >
-                      {line.includes("✓") ? (
+                      {line.includes("") ? (
                         <span className="text-emerald-400">{line}</span>
                       ) : line.includes("ENABLED") || line.includes(": OK") || line.includes(": READY") ? (
                         <span>{line.split(": ")[0]}: <span className="text-emerald-400">{line.split(": ").slice(1).join(": ")}</span></span>

@@ -203,7 +203,7 @@ export default function SchedulesPage() {
                           </span>
                           {t.runCount > 0 && (
                             <span className="text-[10px] text-jarvis-text-muted flex items-center gap-0.5">
-                              <Play className="w-2.5 h-2.5" /> {t.runCount}×
+                              <Play className="w-2.5 h-2.5" /> {t.runCount}
                             </span>
                           )}
                         </div>
