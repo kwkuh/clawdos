@@ -93,7 +93,7 @@ export default function GetStartedPage() {
   const [loading, setLoading] = useState(false);
 
   const [planLoading, setPlanLoading] = useState<string | null>(null);
-  // Trial code removed — direct plan selection only
+  // Trial code removed  -  direct plan selection only
 
   const canNext = () => {
     if (step === 0) return agentName.trim().length > 0;
@@ -173,7 +173,7 @@ export default function GetStartedPage() {
           </span>
         </Link>
 
-        {/* Progress dots — steps 0–5 only */}
+        {/* Progress dots  -  steps 0-5 only */}
         {step < 6 && (
           <div className="flex items-center gap-1.5 mb-8 justify-center">
             {steps.slice(0, 6).map((s, i) => (
@@ -423,7 +423,7 @@ export default function GetStartedPage() {
               </div>
             )}
 
-            {/* Step 6: Choose Plan — conversion-first layout */}
+            {/* Step 6: Choose Plan  -  conversion-first layout */}
             {step === 6 && (
               <div>
                 {/* Header */}
@@ -438,7 +438,7 @@ export default function GetStartedPage() {
                   </p>
                 </div>
 
-                {/* Plan cards — full width, stacked, conversion-first */}
+                {/* Plan cards  -  full width, stacked, conversion-first */}
                 <div className="space-y-2.5">
                   {plans.map((plan) => {
                     const isLoading = planLoading === plan.slug;
@@ -507,14 +507,14 @@ export default function GetStartedPage() {
 
                 
               </div>
-            )}">Code applied — activating your trial…</p>}
+            )}">Code applied  -  activating your trial…</p>}
                 </div>
               </div>
             )}
           </div>
         
 
-        {/* Nav — steps 0–4 */}
+        {/* Nav  -  steps 0-4 */}
         {step < 5 && (
           <div className="flex justify-between mt-8">
             <button
