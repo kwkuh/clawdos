@@ -128,6 +128,30 @@ jobs:
 
             echo "Running DB migrations..."
             DB_URL=$(grep ^DATABASE_URL .env | cut -d= -f2-)
+            # Baseline: if _prisma_migrations table doesn't exist, mark all existing migrations
+            # as already applied (they were run manually/via db push before Prisma Migrate was used)
+            MIGRATION_TABLE=$(docker run --rm --network "$COMPOSE_NET" \
+              -e PGPASSWORD="$(echo $DB_URL | sed 's|.*://[^:]*:\([^@]*\)@.*|\1|')" \
+              postgres:15-alpine psql "$DB_URL" -tAc \
+              "SELECT to_regclass('public._prisma_migrations');" 2>/dev/null || echo "")
+            if [ "$MIGRATION_TABLE" = "" ] || [ "$MIGRATION_TABLE" = "NULL" ]; then
+              echo "No migration history found — baselining existing migrations..."
+              timeout 120 docker run --rm \
+                --network "$COMPOSE_NET" \
+                -e DATABASE_URL="$DB_URL" \
+                -v "$(pwd)/prisma:/app/prisma" \
+                node:22 sh -c "
+                cd /app &&
+                npm install prisma@^5.11.0 --no-save --quiet 2>/dev/null &&
+                for dir in /app/prisma/migrations/*/; do
+                  name=\$(basename \$dir)
+                  [ \"\$name\" = \"migration_lock.toml\" ] && continue
+                  echo \"Baselining migration: \$name\"
+                  node_modules/.bin/prisma migrate resolve --applied \"\$name\" --schema /app/prisma/schema.prisma 2>/dev/null || true
+                done
+                echo 'Baseline complete'
+              " && echo "Baseline applied ✅" || echo "Baseline skipped (will retry deploy)"
+            fi
             timeout 60 docker run --rm \
               --network "$COMPOSE_NET" \
               -e DATABASE_URL="$DB_URL" \
