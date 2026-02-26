@@ -25,7 +25,7 @@ COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/next.config.mjs ./next.config.mjs
-RUN chown -R nextjs:nodejs /app
+RUN chown -R nextjs:nodejs /app/.next /app/public /app/prisma /app/package.json /app/next.config.mjs
 USER nextjs
 EXPOSE 3000
 CMD ["sh", "-c", "npx prisma db push --skip-generate && npm start"]
