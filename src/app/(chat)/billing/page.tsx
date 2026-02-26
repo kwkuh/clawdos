@@ -49,6 +49,7 @@ export default function BillingPage() {
   const [loading, setLoading] = useState<string | null>(null);
   const [couponCode, setCouponCode] = useState("");
   const [coupon, setCoupon] = useState<CouponState>({ status: "idle" });
+  const [currentPlan, setCurrentPlan] = useState<string | null>(null);
 
   // Auto top-up state
   const [autoEnabled, setAutoEnabled] = useState(false);
@@ -63,7 +64,9 @@ export default function BillingPage() {
       setAutoEnabled(d.autoTopupEnabled || false);
       setAutoThreshold(d.autoTopupThreshold || 2);
       setAutoAmount(d.autoTopupAmount || "claw");
-      setIsPaidPlan(d.plan !== "trial");
+      const plan = d.plan || null;
+      setCurrentPlan(plan);
+      setIsPaidPlan(plan && plan !== "trial" && plan !== "free");
     }).catch(() => {});
   }, []);
 
@@ -186,16 +189,25 @@ export default function BillingPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {plans.map((plan) => {
             const Icon = plan.icon;
+            const isActive = currentPlan === plan.id;
             return (
               <div
                 key={plan.id}
                 className={`relative rounded-2xl border p-6 flex flex-col transition-all ${
-                  plan.highlight
-                    ? "bg-jarvis-accent/[0.06] border-jarvis-accent/30"
-                    : "bg-white/[0.02] border-white/10 hover:border-white/20"
+                  isActive
+                    ? "bg-jarvis-accent/[0.08] border-jarvis-accent/50 ring-1 ring-jarvis-accent/30"
+                    : plan.highlight
+                      ? "bg-jarvis-accent/[0.06] border-jarvis-accent/30"
+                      : "bg-white/[0.02] border-white/10 hover:border-white/20"
                 }`}
               >
-                {plan.highlight && (
+                {/* Badges */}
+                {isActive && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-3 py-1 rounded-full bg-jarvis-accent text-white">
+                    Current plan
+                  </span>
+                )}
+                {!isActive && plan.highlight && (
                   <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-3 py-1 rounded-full bg-jarvis-accent text-white">
                     Most Popular
                   </span>
@@ -203,9 +215,9 @@ export default function BillingPage() {
 
                 <div className="mb-4">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${
-                    plan.highlight ? "bg-jarvis-accent/20" : "bg-white/5"
+                    isActive || plan.highlight ? "bg-jarvis-accent/20" : "bg-white/5"
                   }`}>
-                    <Icon className={`w-5 h-5 ${plan.highlight ? "text-jarvis-accent" : "text-jarvis-text-secondary"}`} />
+                    <Icon className={`w-5 h-5 ${isActive || plan.highlight ? "text-jarvis-accent" : "text-jarvis-text-secondary"}`} />
                   </div>
                   <div className="text-lg font-semibold text-jarvis-text-primary">{plan.name}</div>
                   <div className="text-xs text-jarvis-text-muted mt-0.5">{plan.desc}</div>
@@ -228,18 +240,25 @@ export default function BillingPage() {
                   ))}
                 </ul>
 
-                <button
-                  onClick={() => handleUpgrade(plan.id)}
-                  disabled={loading !== null}
-                  className={`w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all ${
-                    plan.highlight
-                      ? "btn-primary"
-                      : "bg-white/5 border border-white/10 text-jarvis-text-primary hover:bg-white/10 hover:border-white/20"
-                  }`}
-                >
-                  {loading === plan.id ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                  {loading === plan.id ? "Redirecting..." : "Get started"}
-                </button>
+                {isActive ? (
+                  <div className="w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 bg-jarvis-accent/10 border border-jarvis-accent/30 text-jarvis-accent">
+                    <Check className="w-4 h-4" />
+                    Active
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => handleUpgrade(plan.id)}
+                    disabled={loading !== null}
+                    className={`w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all ${
+                      plan.highlight
+                        ? "btn-primary"
+                        : "bg-white/5 border border-white/10 text-jarvis-text-primary hover:bg-white/10 hover:border-white/20"
+                    }`}
+                  >
+                    {loading === plan.id ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                    {loading === plan.id ? "Redirecting..." : "Get started"}
+                  </button>
+                )}
               </div>
             );
           })}
