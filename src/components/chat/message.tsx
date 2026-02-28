@@ -34,8 +34,28 @@ interface ChatMessageProps {
   isStreaming?: boolean;
 }
 
+function TypingIndicator() {
+  return (
+    <span className="inline-flex items-center gap-1.5 py-1">
+      <span
+        className="w-2 h-2 bg-jarvis-accent rounded-full animate-typing-dot"
+        style={{ animationDelay: "0ms" }}
+      />
+      <span
+        className="w-2 h-2 bg-jarvis-accent rounded-full animate-typing-dot"
+        style={{ animationDelay: "180ms" }}
+      />
+      <span
+        className="w-2 h-2 bg-jarvis-accent rounded-full animate-typing-dot"
+        style={{ animationDelay: "360ms" }}
+      />
+    </span>
+  );
+}
+
 export function ChatMessage({ role, content, model, isStreaming }: ChatMessageProps) {
   const isUser = role === "user";
+  const isWaiting = isStreaming && !content;
 
   return (
     <motion.div
@@ -73,36 +93,41 @@ export function ChatMessage({ role, content, model, isStreaming }: ChatMessagePr
         )}>
           {isUser ? (
             <p className="whitespace-pre-wrap">{content}</p>
+          ) : isWaiting ? (
+            <TypingIndicator />
           ) : (
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              components={{
-                code({ node, className, children, ...props }) {
-                  const match = /language-(\w+)/.exec(className || "");
-                  const codeStr = String(children).replace(/\n$/, "");
+            <>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  code({ node, className, children, ...props }) {
+                    const match = /language-(\w+)/.exec(className || "");
+                    const codeStr = String(children).replace(/
+$/, "");
 
-                  if (match) {
+                    if (match) {
+                      return (
+                        <CodeBlock language={match[1]} code={codeStr} />
+                      );
+                    }
                     return (
-                      <CodeBlock language={match[1]} code={codeStr} />
+                      <code className="bg-white/[0.08] px-1.5 py-0.5 rounded-md text-sm font-mono text-emerald-300" {...props}>
+                        {children}
+                      </code>
                     );
-                  }
-                  return (
-                    <code className="bg-white/[0.08] px-1.5 py-0.5 rounded-md text-sm font-mono text-emerald-300" {...props}>
-                      {children}
-                    </code>
-                  );
-                },
-              }}
-            >
-              {content}
-            </ReactMarkdown>
-          )}
-          {isStreaming && (
-            <span className="inline-flex gap-1 ml-1 align-middle">
-              <span className="typing-dot w-1.5 h-1.5 bg-jarvis-accent rounded-full" />
-              <span className="typing-dot w-1.5 h-1.5 bg-jarvis-accent rounded-full" />
-              <span className="typing-dot w-1.5 h-1.5 bg-jarvis-accent rounded-full" />
-            </span>
+                  },
+                }}
+              >
+                {content}
+              </ReactMarkdown>
+              {isStreaming && (
+                <span className="inline-flex gap-1 ml-1 align-middle">
+                  <span className="w-1.5 h-1.5 bg-jarvis-accent rounded-full animate-typing-dot" style={{ animationDelay: "0ms" }} />
+                  <span className="w-1.5 h-1.5 bg-jarvis-accent rounded-full animate-typing-dot" style={{ animationDelay: "180ms" }} />
+                  <span className="w-1.5 h-1.5 bg-jarvis-accent rounded-full animate-typing-dot" style={{ animationDelay: "360ms" }} />
+                </span>
+              )}
+            </>
           )}
         </div>
       </div>
