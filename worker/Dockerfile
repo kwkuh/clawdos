@@ -1,5 +1,8 @@
 FROM node:22-alpine
 
+# Fix: Prisma client compiled for OpenSSL 1.1.x but alpine ships OpenSSL 3.x
+RUN apk add --no-cache openssl1.1-compat
+
 WORKDIR /app
 
 # Copy package files
