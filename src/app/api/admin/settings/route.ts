@@ -39,7 +39,7 @@ const DEFAULTS = {
   },
   content: {
     heroTitle: "Your AI Agent, Always On",
-    heroSubtitle: "Deploy your personal AI agent in seconds.",
+    heroSubtitle: "Deploy your personal AI agent in seconds. It handles email, calendar, research  -  while you focus on what matters.",
     ctaText: "Get Started",
     announcementBanner: "",
     announcementBannerActive: false,
@@ -49,7 +49,7 @@ const DEFAULTS = {
   features: {
     registration: true,
     byok: true,
-    billing: false,
+    billing: true,
     rateLimit: true,
     emailNotifications: false,
     maintenance: false,
