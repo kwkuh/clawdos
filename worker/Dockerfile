@@ -1,4 +1,7 @@
-FROM node:18-alpine
+FROM node:20-alpine
+
+# Install OpenSSL 3 (required by Prisma 5.x query engine on Alpine)
+RUN apk add --no-cache openssl
 
 WORKDIR /app
 
@@ -6,13 +9,13 @@ WORKDIR /app
 COPY package.json ./
 RUN npm install --production=false
 
-# Copy prisma schema
+# Copy prisma schema and generate client (with correct binary target)
 COPY prisma ./prisma
+RUN ./node_modules/.bin/prisma generate
 
 # Copy source and build
 COPY tsconfig.json ./
 COPY src ./src
 RUN npm run build
 
-# Generate prisma client at runtime using local prisma CLI (pinned v5, avoids npx pulling v7)
-CMD ["sh", "-c", "./node_modules/.bin/prisma generate && node dist/index.js"]
+CMD ["node", "dist/index.js"]
