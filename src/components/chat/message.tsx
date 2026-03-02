@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 import { Copy, Check, User, Sparkles } from "lucide-react";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
@@ -58,11 +57,8 @@ export function ChatMessage({ role, content, model, isStreaming }: ChatMessagePr
   const isWaiting = isStreaming && !content;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-      className={cn("group flex gap-4 px-4 py-6 max-w-4xl mx-auto", isUser && "flex-row-reverse")}
+    <div
+      className={cn("group flex gap-4 px-4 py-6 max-w-4xl mx-auto animate-fade-in", isUser && "flex-row-reverse")}
     >
       {/* Avatar */}
       <div className={cn(
@@ -101,9 +97,9 @@ export function ChatMessage({ role, content, model, isStreaming }: ChatMessagePr
                 remarkPlugins={[remarkGfm]}
                 components={{
                   code({ node, className, children, ...props }) {
-                    const match = /language-(\w+)/.exec(className || "");
+                    const match = /language-(\w+)/.exec(className || '');
                     const codeStr = String(children).replace(/
-$/, "");
+$/, '');
 
                     if (match) {
                       return (
@@ -131,7 +127,7 @@ $/, "");
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
