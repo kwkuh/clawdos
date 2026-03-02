@@ -23,10 +23,6 @@ primary_region = "sin"
   source = "agents_data"
   destination = "/data/agents"
 
-[[mounts]]
-  source = "openclaw_main"
-  destination = "/openclaw"
-
 [checks]
   [checks.health]
     port = 3001
