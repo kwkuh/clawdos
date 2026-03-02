@@ -216,7 +216,7 @@ function TelegramBar() {
                 /* - Own bot mode - */
                 <div className="space-y-3">
                   <p className="text-xs text-white/30">
-                    Open Telegram -> <span className="text-white/50">@BotFather</span> -> /newbot -> copy the token below.
+                    Open Telegram {'→'} <span className="text-white/50">@BotFather</span> {'→'} /newbot {'→'} copy the token below.
                   </p>
                   <div>
                     <label className="text-[10px] text-white/30 uppercase tracking-widest block mb-1.5">Bot Token</label>
