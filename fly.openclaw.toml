@@ -1,0 +1,25 @@
+# fly.toml — jarvis-openclaw (main/admin OpenClaw agent)
+# Internal-only: accessible via ws://jarvis-openclaw.internal:18790
+# NO [[services]] = not exposed publicly
+
+app = "jarvis-openclaw"
+primary_region = "sin"
+
+[build]
+  dockerfile = "openclaw/Dockerfile"
+
+[env]
+  ENABLE_SOCAT = "true"
+
+[[mounts]]
+  source = "openclaw_identity"
+  destination = "/root/.openclaw"
+  # Holds: device-identity.json, openclaw.json, agents/, workspace/
+
+[checks]
+  [checks.ws]
+    port = 18790
+    type = "tcp"
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "30s"

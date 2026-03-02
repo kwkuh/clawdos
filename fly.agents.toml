@@ -1,0 +1,18 @@
+# fly.toml — jarvis-agents (empty "app shell" for per-user Fly Machines)
+#
+# This app holds NO persistent services/processes.
+# It's just a container for dynamically-created Fly Machines (per-user agents).
+# Orchestrator calls Fly Machines API to create/start/stop machines under this app.
+#
+# The image used: registry.fly.io/jarvis-openclaw:latest
+# Each machine gets:
+#   - Fly Volume: agent_data_<agentId> -> /root/.openclaw
+#   - ENABLE_SOCAT=true (WS bridge on :18790)
+#   - 512MB RAM, 1 shared CPU
+#   - Accessible internally: <machineId>.vm.jarvis-agents.internal:18790
+
+app = "jarvis-agents"
+primary_region = "sin"
+
+# No build needed -- machines use jarvis-openclaw image from registry
+# No [[services]] -- machines are internal only
