@@ -109,7 +109,7 @@ export default function AnnouncementsPage() {
             <div className="rounded-xl p-3 flex items-center gap-3" style={{ background: typeObj.color + "12", border: `1px solid ${typeObj.color}30` }}>
               <typeObj.icon className="w-4 h-4 flex-shrink-0" style={{ color: typeObj.color }} />
               <p className="text-sm flex-1" style={{ color: "var(--admin-text)" }}>{ann.message}</p>
-              {ann.link && <a href={ann.link} className="text-xs font-medium px-2 py-1 rounded-lg" style={{ background: typeObj.color, color: "white" }}>View -></a>}
+              {ann.link && <a href={ann.link} className="text-xs font-medium px-2 py-1 rounded-lg" style={{ background: typeObj.color, color: "white" }}>View {'->'}</a>}
               <X className="w-4 h-4 flex-shrink-0 cursor-pointer" style={{ color: "var(--admin-text-muted)" }} />
             </div>
           </div>
