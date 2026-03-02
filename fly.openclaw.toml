@@ -6,8 +6,7 @@ app = "jarvis-openclaw"
 primary_region = "sin"
 
 [build]
-  dockerfile = "openclaw/Dockerfile"
-  build_context = "openclaw"
+  image = "registry.fly.io/jarvis-openclaw:latest"
 
 [env]
   ENABLE_SOCAT = "true"
