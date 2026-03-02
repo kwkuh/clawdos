@@ -394,7 +394,7 @@ export default function SettingsPage() {
                 className="input-glass w-full mb-1"
                 placeholder="1234567890:ABCdefGHI..."
               />
-              <p className="text-micro text-jarvis-text-muted">Open Telegram -> @BotFather -> /newbot -> paste token here.</p>
+              <p className="text-micro text-jarvis-text-muted">Open Telegram {'→'} @BotFather {'→'} /newbot {'→'} paste token here.</p>
             </div>
           )}
           <button
