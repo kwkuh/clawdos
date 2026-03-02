@@ -98,8 +98,7 @@ export function ChatMessage({ role, content, model, isStreaming }: ChatMessagePr
                 components={{
                   code({ node, className, children, ...props }) {
                     const match = /language-(\w+)/.exec(className || '');
-                    const codeStr = String(children).replace(/
-$/, '');
+                    const codeStr = String(children).replace(/\n$/, '');
 
                     if (match) {
                       return (
