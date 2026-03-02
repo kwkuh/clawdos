@@ -187,7 +187,7 @@ export default function UsagePage() {
               </div>
             </div>
             <Link href="/billing" className="text-xs text-jarvis-accent hover:text-jarvis-accent-hover transition-colors font-medium">
-              Configure ->
+              Configure {'→'}
             </Link>
           </div>
         )}
