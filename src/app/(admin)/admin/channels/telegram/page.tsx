@@ -127,8 +127,8 @@ export default function TelegramAdminPage() {
           {data?.configured ? "Update Bot Token" : "Configure Bot Token"}
         </div>
         <div className="text-xs text-[#6B7280] mb-4">
-          1. Open Telegram -> search <strong>@BotFather</strong><br />
-          2. Send <code>/newbot</code> -> follow prompts to create a bot<br />
+          1. Open Telegram {'→'} search <strong>@BotFather</strong><br />
+          2. Send <code>/newbot</code> {'→'} follow prompts to create a bot<br />
           3. Copy the bot token and paste below<br />
           4. Click Save  -  OpenClaw restarts automatically
         </div>
