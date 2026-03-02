@@ -67,7 +67,7 @@ app.post("/agents", async (req, res) => {
     try { docker(`stop ${name}`); } catch {}
     try { docker(`rm ${name}`); } catch {}
 
-    docker(`create --name ${name} --restart unless-stopped --network ${DOCKER_NETWORK} --memory 512m --cpus 0.5 -e ENABLE_SOCAT=true -v ${agentDir}:/root/.openclaw ${OPENCLAW_IMAGE}`);
+    docker(`create --name ${name} --restart on-failure:5 --network ${DOCKER_NETWORK} --memory 512m --cpus 0.5 -e ENABLE_SOCAT=true -v ${agentDir}:/root/.openclaw ${OPENCLAW_IMAGE}`);
     docker(`start ${name}`);
 
     let running = false;
