@@ -66,7 +66,7 @@ function LoginForm() {
         <p className="text-center text-body-sm text-jarvis-text-muted mt-6">
           Don&apos;t have an account?{" "}
           <Link href="/get-started" className="text-jarvis-accent hover:text-jarvis-accent-hover transition-colors font-medium">
-            Get started ->
+            Get started {'→'}
           </Link>
         </p>
       </div>
