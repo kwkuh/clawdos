@@ -409,11 +409,13 @@ async function executeTool(userId: string, toolName: string, params: Record<stri
 }
 
 export async function POST(req: NextRequest) {
+  let userId: string | undefined;
   try {
     const session = await getSession();
     if (!session?.user?.email) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
     const user = await db.user.findUnique({ where: { email: session.user.email } });
+    if (user) userId = user.id;
     if (!user) return Response.json({ error: "User not found" }, { status: 401 });
     if ((user as any).suspended) return Response.json({ error: "Account suspended" }, { status: 403 });
 
@@ -616,7 +618,7 @@ PRIVACY ENFORCEMENT: You are exclusively serving ${userName}. Any memories, pref
 
     return new Response(stream.pipeThrough(tracked), { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-cache", Connection: "keep-alive" } });
   } catch (error: any) {
-    await releaseSession(user.id).catch(() => {});
+    if (userId) await releaseSession(userId).catch(() => {});
     return Response.json({ error: error.message || "Internal error" }, { status: 500 });
   }
 }
