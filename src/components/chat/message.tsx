@@ -96,7 +96,7 @@ export function ChatMessage({ role, content, model, isStreaming }: ChatMessagePr
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
-                  code({ node, className, children, ...props }) {
+                  code({ className, children, ...props }) {
                     const match = /language-(\w+)/.exec(className || '');
                     const codeStr = String(children).replace(/\n$/, '');
 
@@ -113,7 +113,7 @@ export function ChatMessage({ role, content, model, isStreaming }: ChatMessagePr
                   },
                 }}
               >
-                {content}
+               {content}
               </ReactMarkdown>
               {isStreaming && (
                 <span className="inline-flex gap-1 ml-1 align-middle">
