@@ -236,7 +236,7 @@ export class OpenClawClient {
   }
 
   private flushPending(err: Error) {
-    for (const [, p] of this.pendingRequests) p.reject(err);
+    this.pendingRequests.forEach((p) => p.reject(err));
     this.pendingRequests.clear();
   }
 
