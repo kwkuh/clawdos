@@ -96,7 +96,7 @@ export function ChatMessage({ role, content, model, isStreaming }: ChatMessagePr
               <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
-                  code({ className, children, ...props }) {
+                  code({ className, children, ...props }: React.ComponentProps<'code'>) {
                     const match = /language-(\w+)/.exec(className || '');
                     const codeStr = String(children).replace(/\n$/, '');
 
