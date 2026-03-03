@@ -112,7 +112,7 @@ export function AdminSidebar({ adminRole }: AdminSidebarProps) {
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-4 py-4 flex-shrink-0" style={{ borderBottom: "1px solid var(--admin-border)" }}>
         <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: "var(--admin-accent)" }}>
-          <LobsterIcon size={14} color="white" />
+          <LobsterIcon size={14} className="text-white" />
         </div>
         <div>
           <p className="text-xs font-bold tracking-wide" style={{ color: "var(--admin-text)" }}>JARVIS.MD</p>
