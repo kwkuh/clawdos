@@ -198,11 +198,11 @@ async function fetchSuperpowersBlock(userId: string): Promise<string> {
 
     const lines: string[] = ["", "## Development Methodology Skills (Superpowers)", "The following development methodology skills are active. Apply them automatically when relevant."];
 
-    for (const skillId of installedIds) {
+    installedIds.forEach(skillId => {
       const spId = skillId.replace("sp_", "").replace(/_/g, "-");
       const content = SUPERPOWERS_SKILL_CONTENT[spId];
       if (content) lines.push("", content);
-    }
+    });
 
     return lines.join("\n");
   } catch (_e) {
