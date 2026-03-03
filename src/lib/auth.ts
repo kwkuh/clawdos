@@ -79,9 +79,9 @@ export const authOptions: NextAuthOptions = {
 
           try {
             await provisionAgent(user.id, {
-              agentName: user.agentName,
-              personality: user.agentPersonality,
-              useCase: user.agentUseCase,
+              agentName: user.agentName ?? "Jarvis",
+              personality: user.agentPersonality ?? "friendly",
+              useCase: user.agentUseCase ?? "general",
               aiMode: credentials.aiMode || "managed",
               apiKey: credentials.apiKey,
             });
