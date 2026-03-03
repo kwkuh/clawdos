@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
           orderBy: { createdAt: "asc" },
           select: {
             id: true, role: true, content: true, createdAt: true,
-            model: true, inputTokens: true, outputTokens: true, cost: true,
+            model: true, inputTokens: true, outputTokens: true, tokenCost: true, creditCharged: true,
           },
         },
       },
