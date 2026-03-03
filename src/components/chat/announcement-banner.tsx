@@ -45,7 +45,7 @@ export function AnnouncementBanner() {
       {banner.link && (
         <a href={banner.link} className="text-xs font-medium px-2.5 py-1 rounded-lg flex-shrink-0"
           style={{ background: style.text, color: "white" }}>
-          View ->
+          View -{'>'}
         </a>
       )}
       <button onClick={dismiss} className="flex-shrink-0 opacity-50 hover:opacity-100 transition-opacity">
