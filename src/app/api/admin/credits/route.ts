@@ -57,18 +57,22 @@ export async function POST(req: NextRequest) {
   const { userId, amount, description } = await req.json();
   if (!userId || !amount) return NextResponse.json({ error: "Missing fields" }, { status: 400 });
 
+  const parsedAmount = parseFloat(amount);
+
+  const updatedUser = await db.user.update({
+    where: { id: userId },
+    data: { creditBalance: { increment: parsedAmount } },
+    select: { creditBalance: true },
+  });
+
   const tx = await db.creditTransaction.create({
     data: {
       userId,
-      amount: parseFloat(amount),
-      type: amount > 0 ? "admin_credit" : "admin_debit",
+      amount: parsedAmount,
+      balance: updatedUser.creditBalance,
+      type: parsedAmount > 0 ? "admin_credit" : "admin_debit",
       description: description || "Admin adjustment",
     },
-  });
-
-  await db.user.update({
-    where: { id: userId },
-    data: { creditBalance: { increment: parseFloat(amount) } },
   });
 
   return NextResponse.json(tx);
