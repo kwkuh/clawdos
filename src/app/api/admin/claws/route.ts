@@ -49,11 +49,11 @@ export async function GET() {
   }
 
   const duplicateTelegramIds = new Set<string>();
-  for (const [, userIds] of telegramMap) {
+  telegramMap.forEach((userIds) => {
     if (userIds.length > 1) {
-      for (const uid of userIds) duplicateTelegramIds.add(uid);
+      userIds.forEach((uid) => duplicateTelegramIds.add(uid));
     }
-  }
+  });
 
   const claws = users.map((u) => ({
     id: u.id,
