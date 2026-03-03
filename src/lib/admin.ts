@@ -29,10 +29,10 @@ export type AdminPermission = typeof ALL_PERMISSIONS[number];
 async function getSessionUserId(): Promise<string | null> {
   try {
     const session = await getServerSession(authOptions);
-    if ((session?.user as any)?.id) return (session.user as any).id;
+    if ((session?.user as any)?.id) return (session!.user as any).id;
     if (session?.user?.email) {
       const user = await db.user.findUnique({
-        where: { email: session.user.email },
+        where: { email: session!.user!.email },
         select: { id: true },
       });
       return user?.id ?? null;
@@ -85,7 +85,7 @@ export async function getAdminRecord(): Promise<{
   };
 }
 
-// Returns true if current user is any admin (super or regular)
+// Returns true if current user is any admin (super or legular)
 export async function isAdmin(): Promise<boolean> {
   const record = await getAdminRecord();
   return !!record;
