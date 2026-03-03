@@ -244,7 +244,7 @@ export function ShellIcon({ className = "", size = 24 }: P) {
       <ellipse cx="24" cy="22" rx="10" ry="3" stroke="currentColor" strokeWidth="0.6" opacity="0.15" />
       <ellipse cx="24" cy="30" rx="9" ry="3" stroke="currentColor" strokeWidth="0.6" opacity="0.15" />
       {/* Pearl / center accent */}
-      <circle cx="24" cy="20" r="3" fill="currentColor" opacity="0.08" stroke="currentColor" strokeWidth="0.8" opacity="0.2" />
+      <circle cx="24" cy="20" r="3" fill="currentColor" stroke="currentColor" strokeWidth="0.8" opacity="0.2" />
       <circle cx="23" cy="19" r="0.8" fill="currentColor" opacity="0.2" />
       {/* Texture dots along ridges */}
       <circle cx="10" cy="20" r="0.5" fill="currentColor" opacity="0.15" />
