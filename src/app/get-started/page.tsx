@@ -3,6 +3,7 @@
 import { useState, FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import {
   Shell, ArrowRight, ArrowLeft, Heart, Briefcase, Palette, Code,
@@ -187,7 +188,7 @@ export default function GetStartedPage() {
         )}
 
         
-          <div
+          <motion.div
             key={step}
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -320,7 +321,7 @@ export default function GetStartedPage() {
                 </div>
 
                 {channel === "telegram-own" && (
-                  <div
+                  <motion.div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     className="mt-4"
@@ -337,7 +338,7 @@ export default function GetStartedPage() {
                     <p className="text-xs text-jarvis-text-muted mt-1.5">
                       Open Telegram {'→'} <span className="text-jarvis-text-secondary">@BotFather</span> {'→'} /newbot {'→'} paste the token here.
                     </p>
-                  </div>
+                  </motion.div>
                 )}
               </div>
             )}
@@ -377,7 +378,7 @@ export default function GetStartedPage() {
                   })}
                 </div>
                 {aiMode === "byok" && (
-                  <div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="mt-4">
+                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="mt-4">
                     <label className="text-micro text-jarvis-text-muted block mb-1.5">API Key</label>
                     <input
                       type="password"
@@ -387,7 +388,7 @@ export default function GetStartedPage() {
                       placeholder="sk-..."
                     />
                     <p className="text-xs text-jarvis-text-muted mt-1.5">Your key is encrypted and never shared.</p>
-                  </div>
+                  </motion.div>
                 )}
               </div>
             )}
@@ -508,7 +509,7 @@ export default function GetStartedPage() {
                 
               </div>
             )}
-          </div>
+          </motion.div>
         
 
         {/* Nav  -  steps 0-4 */}
