@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
-    if (user.creditBalance < TOOL_COST && user.plan !== "team") {
+    if (Number(user.creditBalance) < TOOL_COST && user.plan !== "team") {
       return NextResponse.json(
         { error: "Insufficient credits", code: "INSUFFICIENT_CREDITS" },
         { status: 402 }
@@ -86,6 +86,7 @@ export async function POST(req: NextRequest) {
           userId: session.user.id,
           type: "deduction",
           amount: TOOL_COST,
+          balance: Number(user.creditBalance) - TOOL_COST,
           description: `Tool: ${toolSlug}`,
         },
       }),
