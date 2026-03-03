@@ -45,7 +45,7 @@ export async function GET() {
     true,                   // Root login (deploy script handles this)
     ufwActive,              // Firewall active
     !dockerSocketExposed,   // Docker socket not exposed to app
-    appUser !== "root",     // App runs as non-root
+    (appUser as string) !== "root",     // App runs as non-root
     soulHardened,           // SOUL.md exists
   ].filter(Boolean).length;
 
