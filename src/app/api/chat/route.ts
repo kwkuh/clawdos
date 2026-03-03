@@ -303,7 +303,7 @@ async function fetchUserTools(userId: string): Promise<any[]> {
     const accounts = await listConnectedAccounts(cId);
     if (!accounts.length) return [];
 
-    const slugs = [...new Set(accounts.map((a: any) => a.toolkit?.slug || a.appName || "").filter(Boolean))] as string[];
+    const slugs = Array.from(new Set(accounts.map((a: any) => a.toolkit?.slug || a.appName || "").filter(Boolean))) as string[];
 
     const results = await Promise.allSettled(
       slugs.slice(0, 3).map(async (slug: string) => {
