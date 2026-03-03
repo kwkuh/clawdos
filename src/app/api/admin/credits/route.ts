@@ -26,14 +26,14 @@ export async function GET(req: NextRequest) {
       take: limit,
     }),
     db.creditTransaction.count({ where }),
-    db.$queryRaw`
+    db.$queryRaw<{ totalAdded: number; totalSpent: number; totalTransactions: number; uniqueUsers: number }[]>`
       SELECT 
         COALESCE(SUM(CASE WHEN amount > 0 THEN amount ELSE 0 END), 0)::float as "totalAdded",
         COALESCE(SUM(CASE WHEN amount < 0 THEN ABS(amount) ELSE 0 END), 0)::float as "totalSpent",
         COUNT(*)::int as "totalTransactions",
         COUNT(DISTINCT "userId")::int as "uniqueUsers"
       FROM "CreditTransaction"
-    ` as any[],
+    `,
   ]);
 
   const userBalances = await db.user.findMany({
