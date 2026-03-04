@@ -35,7 +35,7 @@ jobs:
         run: flyctl deploy --config fly.openclaw.toml --app jarvis-openclaw --remote-only --wait-timeout 300
 
       - name: Deploy app
-        run: flyctl deploy --config fly.app.toml --app jarvis-app --remote-only --wait-timeout 600
+        run: flyctl deploy --config fly.app.toml --app jarvis-app --remote-only --wait-timeout 600 --strategy immediate
 
       - name: Run DB migrations
         run: |
