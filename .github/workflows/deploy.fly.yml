@@ -37,11 +37,11 @@ jobs:
       - name: Deploy app
         run: flyctl deploy --config fly.app.toml --app jarvis-app --remote-only --wait-timeout 600 --strategy immediate
         # DB migrations run automatically via [deploy] release_command in fly.app.toml
-        # This ensures migrations execute inside the Fly private network with access to jarvis-postgres.flycast
+        # Migrations execute inside the Fly private network with access to jarvis-postgres.internal
 
       - name: Health check
         run: |
-          APP_URL=$(flyctl info --app jarvis-app --json | jq -r '.Hostname')
+          APP_URL=jarvis-app.fly.dev
           for i in $(seq 1 12); do
             STATUS=$(curl -sf -o /dev/null -w "%{http_code}" "https://${APP_URL}/api/health" || echo "000")
             if [ "$STATUS" = "200" ] || [ "$STATUS" = "503" ]; then
