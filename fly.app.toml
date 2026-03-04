@@ -14,39 +14,27 @@ primary_region = "sin"
   # REDIS_URL → set via fly secrets (see FLY_CREDENTIALS.md)
   # DATABASE_URL, NEXTAUTH_SECRET etc. → fly secrets set
 
-[[services]]
-  protocol = "tcp"
+[http_service]
   internal_port = 3000
+  force_https = true
   auto_stop_machines = false
   auto_start_machines = true
   min_machines_running = 1
 
-  [[services.ports]]
-    port = 80
-    handlers = ["http"]
-    force_https = true
-
-  [[services.ports]]
-    port = 443
-    handlers = ["tls", "http"]
-
-  [services.concurrency]
+  [http_service.concurrency]
     type = "connections"
     hard_limit = 100
     soft_limit = 80
 
-  [[services.http_checks]]
-    interval = "15s"
-    timeout = "5s"
-    grace_period = "30s"
-    method = "GET"
-    path = "/api/health"
-    protocol = "http"
+[[http_service.checks]]
+  interval = "15s"
+  timeout = "5s"
+  grace_period = "30s"
+  method = "GET"
+  path = "/api/health"
+  protocol = "http"
 
 [[mounts]]
   source = "openclaw_data"
   destination = "/var/openclaw"
   # Holds: device-identity.json, jarvis-settings.json, workspace/
-
-[http_options]
-  h2_backend = true
