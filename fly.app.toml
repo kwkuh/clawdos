@@ -10,9 +10,15 @@ primary_region = "sin"
 [env]
   NODE_ENV = "production"
   PORT = "3000"
+  NODE_OPTIONS = "--max-old-space-size=400"
   ORCHESTRATOR_URL = "http://jarvis-orchestrator.internal:3001"
-  # REDIS_URL → set via fly secrets (see FLY_CREDENTIALS.md)
-  # DATABASE_URL, NEXTAUTH_SECRET etc. → fly secrets set
+  # REDIS_URL -> set via fly secrets (see FLY_CREDENTIALS.md)
+  # DATABASE_URL, NEXTAUTH_SECRET etc. -> fly secrets set
+
+[vm]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
 
 [http_service]
   internal_port = 3000
@@ -28,8 +34,8 @@ primary_region = "sin"
 
 [[http_service.checks]]
   interval = "15s"
-  timeout = "5s"
-  grace_period = "30s"
+  timeout = "10s"
+  grace_period = "60s"
   method = "GET"
   path = "/api/health"
   protocol = "http"
