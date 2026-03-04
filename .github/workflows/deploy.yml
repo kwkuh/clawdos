@@ -185,7 +185,7 @@ jobs:
             sleep 5
 
             # Rebuild app + worker images
-            docker builder prune -f
+            docker system prune -af --volumes
             DOCKER_BUILDKIT=0 docker compose build --no-cache app worker
 
             # Bring up ALL services
