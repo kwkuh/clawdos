@@ -40,8 +40,7 @@ jobs:
       - name: Run DB migrations
         run: |
           flyctl ssh console --app jarvis-app --command \
-            "cd /app && npx prisma migrate deploy --schema /app/prisma/schema.prisma" \
-            --wait-timeout 120
+            "cd /app && npx prisma migrate deploy --schema /app/prisma/schema.prisma"
 
       - name: Health check
         run: |
