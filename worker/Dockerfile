@@ -5,13 +5,12 @@ RUN apk add --no-cache openssl
 
 WORKDIR /app
 
-# Copy package files
+# Copy package files and prisma schema BEFORE npm install
+# (postinstall runs `prisma generate` which needs schema.prisma)
 COPY package.json ./
-RUN npm install --production=false
-
-# Copy prisma schema and generate client (with correct binary target)
 COPY prisma ./prisma
-RUN ./node_modules/.bin/prisma generate
+
+RUN npm install --production=false
 
 # Copy source and build
 COPY tsconfig.json ./

@@ -6,9 +6,6 @@ primary_region = "sin"
 
 [build]
   dockerfile = "worker/Dockerfile"
-  # Build context is worker/ so COPY commands in Dockerfile resolve correctly
-  # (worker/package.json, worker/prisma/, worker/src/)
-  context = "worker"
 
 [env]
   NODE_ENV = "production"
