@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Sidebar } from "@/components/chat/sidebar";
 import { AnnouncementBanner } from "@/components/chat/announcement-banner";
 
@@ -9,6 +9,7 @@ interface Conversation { id: string; title: string; updatedAt: string; pinned?: 
 export function ChatShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeId, setActiveId] = useState<string | undefined>();
@@ -25,10 +26,10 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     loadConversations();
-    // Set active conversation from URL
-    const match = pathname.match(/\/chat\/([^/]+)/);
-    setActiveId(match?.[1]);
-  }, [pathname, loadConversations]);
+    // Read active conversation from query string ?c=<id>
+    const c = searchParams.get("c");
+    setActiveId(c ?? undefined);
+  }, [pathname, searchParams, loadConversations]);
 
   const handleNew = useCallback(() => {
     router.push("/chat");
@@ -36,7 +37,7 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   const handleSelect = useCallback((id: string) => {
-    router.push(`/chat/${id}`);
+    router.push(`/chat?c=${id}`);
     setActiveId(id);
   }, [router]);
 
