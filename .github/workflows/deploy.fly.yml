@@ -37,6 +37,20 @@ jobs:
       - name: Deploy app
         run: flyctl deploy --config fly.app.toml --app jarvis-app --remote-only --wait-timeout 600 --strategy immediate
 
+      - name: Wait for jarvis-app VM to be ready
+        run: |
+          echo "Waiting for jarvis-app VM to start..."
+          for i in $(seq 1 20); do
+            STATUS=$(flyctl status --app jarvis-app --json 2>/dev/null | jq -r '.Machines[0].state // empty' || echo "")
+            echo "Attempt $i: machine state = ${STATUS:-unknown}"
+            if [ "$STATUS" = "started" ]; then
+              echo "VM is started, proceeding."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "VM did not reach started state in time — proceeding anyway"
+
       - name: Run DB migrations
         run: |
           flyctl ssh console --app jarvis-app --command \
