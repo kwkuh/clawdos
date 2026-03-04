@@ -1,0 +1,20 @@
+# fly.worker.toml — jarvis-worker (BullMQ background worker)
+# Deploy with: flyctl deploy --config fly.worker.toml --app jarvis-worker
+
+app = "jarvis-worker"
+primary_region = "sin"
+
+[build]
+  dockerfile = "worker/Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+
+[vm]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+# No HTTP service — this is a background worker process.
+# Health is checked indirectly via Redis heartbeat key (worker:heartbeat).
+# /api/health on jarvis-app reads this key to confirm worker liveness.

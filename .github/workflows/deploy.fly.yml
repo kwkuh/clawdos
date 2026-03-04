@@ -39,6 +39,9 @@ jobs:
         # DB migrations run automatically via [deploy] release_command in fly.app.toml
         # Migrations execute inside the Fly private network with access to jarvis-postgres.internal
 
+      - name: Deploy worker
+        run: flyctl deploy --config fly.worker.toml --app jarvis-worker --remote-only --wait-timeout 300
+
       - name: Health check
         run: |
           APP_URL=jarvis-app.fly.dev
