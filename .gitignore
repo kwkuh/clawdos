@@ -30,3 +30,31 @@ Thumbs.db
 # Misc
 *.log
 *.zip
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Deployment
+.vscode/
+.idea/
+*.log
+
+# Runtime
+.next/
+node_modules/
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Deployment
+.vscode/
+.idea/
+*.log
+
+# Runtime
+.next/
+node_modules/
