@@ -18,6 +18,7 @@
 <p align="center">
   <a href="#features">Features</a> ·
   <a href="#architecture">Architecture</a> ·
+  <a href="#tech-stack--providers">Tech Stack</a> ·
   <a href="#quick-start-docker-compose">Quick Start</a> ·
   <a href="#local-development">Local Dev</a> ·
   <a href="#deploy-on-flyio">Fly.io</a> ·
@@ -72,6 +73,41 @@
 | `db` | `clawdos-db` | PostgreSQL 16 database managed with Prisma ORM |
 | `redis` | `clawdos-redis` | Redis 7 for BullMQ queues and caching |
 | `nginx` | `clawdos-nginx` | Reverse proxy with TLS termination (`:80` / `:443`) |
+
+---
+
+## Tech Stack & Providers
+
+### Core Stack
+
+<table>
+  <tr>
+    <td align="center" width="112"><a href="https://openclaw.ai"><img src="assets/stack/openclaw.png" width="44" height="44" alt="OpenClaw" /></a><br/><strong>OpenClaw</strong><br/><sub>Agent Runtime</sub></td>
+    <td align="center" width="112"><a href="https://nextjs.org"><img src="assets/stack/nextjs.png" width="44" height="44" alt="Next.js" /></a><br/><strong>Next.js 14</strong><br/><sub>App Router</sub></td>
+    <td align="center" width="112"><a href="https://www.typescriptlang.org"><img src="assets/stack/typescript.png" width="44" height="44" alt="TypeScript" /></a><br/><strong>TypeScript</strong><br/><sub>Type Safety</sub></td>
+    <td align="center" width="112"><a href="https://tailwindcss.com"><img src="assets/stack/tailwindcss.png" width="44" height="44" alt="Tailwind CSS" /></a><br/><strong>Tailwind</strong><br/><sub>UI Styling</sub></td>
+    <td align="center" width="112"><a href="https://www.postgresql.org"><img src="assets/stack/postgresql.png" width="44" height="44" alt="PostgreSQL" /></a><br/><strong>PostgreSQL</strong><br/><sub>Database</sub></td>
+    <td align="center" width="112"><a href="https://www.prisma.io"><img src="assets/stack/prisma.png" width="44" height="44" alt="Prisma" /></a><br/><strong>Prisma</strong><br/><sub>ORM</sub></td>
+    <td align="center" width="112"><a href="https://redis.io"><img src="assets/stack/redis.png" width="44" height="44" alt="Redis" /></a><br/><strong>Redis</strong><br/><sub>BullMQ Queue</sub></td>
+    <td align="center" width="112"><a href="https://www.docker.com"><img src="assets/stack/docker.png" width="44" height="44" alt="Docker" /></a><br/><strong>Docker</strong><br/><sub>Containers</sub></td>
+  </tr>
+</table>
+
+### AI Models, Channels & Ecosystem Providers
+
+<table>
+  <tr>
+    <td align="center" width="100"><a href="https://openai.com"><img src="assets/stack/openai.png" width="44" height="44" alt="OpenAI" /></a><br/><strong>OpenAI</strong><br/><sub>GPT Models</sub></td>
+    <td align="center" width="100"><a href="https://www.anthropic.com"><img src="assets/stack/claude.png" width="44" height="44" alt="Claude" /></a><br/><strong>Claude</strong><br/><sub>Anthropic</sub></td>
+    <td align="center" width="100"><a href="https://kimi.ai"><img src="assets/stack/kimi.png" width="44" height="44" alt="Kimi" /></a><br/><strong>Kimi</strong><br/><sub>Moonshot AI</sub></td>
+    <td align="center" width="100"><a href="https://core.telegram.org/bots"><img src="assets/stack/telegram.png" width="44" height="44" alt="Telegram" /></a><br/><strong>Telegram</strong><br/><sub>Bot Channel</sub></td>
+    <td align="center" width="100"><a href="https://composio.dev"><img src="assets/stack/composio.png" width="44" height="44" alt="Composio" /></a><br/><strong>Composio</strong><br/><sub>800+ Tools</sub></td>
+    <td align="center" width="100"><a href="https://fly.io"><img src="assets/stack/flyio.png" width="44" height="44" alt="Fly.io" /></a><br/><strong>Fly.io</strong><br/><sub>Cloud Deploy</sub></td>
+    <td align="center" width="100"><a href="https://stripe.com"><img src="assets/stack/stripe.png" width="44" height="44" alt="Stripe" /></a><br/><strong>Stripe</strong><br/><sub>Payments</sub></td>
+    <td align="center" width="100"><a href="https://polar.sh"><img src="assets/stack/polar.png" width="44" height="44" alt="Polar" /></a><br/><strong>Polar</strong><br/><sub>MoR Billing</sub></td>
+    <td align="center" width="100"><a href="https://resend.com"><img src="assets/stack/resend.png" width="44" height="44" alt="Resend" /></a><br/><strong>Resend</strong><br/><sub>Email</sub></td>
+  </tr>
+</table>
 
 ---
 
