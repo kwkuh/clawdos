@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="316" viewBox="0 0 900 316" role="img" aria-label="ClawdOS System Architecture">
+  <defs>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="#ff4d4d"/>
+    </marker>
+    <marker id="arrCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="#00e5cc"/>
+    </marker>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 1 L10 5 L0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="899" height="315" rx="18" fill="#0d1117" stroke="#262c36"/>
+  <text x="28" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.2" fill="#94a3b8">SYSTEM ARCHITECTURE</text>
+
+  <!-- Column 1: Channels -->
+  <rect x="28" y="56" width="184" height="84" rx="14" fill="#141922" stroke="#262c36"/>
+  <rect x="28" y="72" width="3.5" height="52" rx="2" fill="#00e5cc"/>
+  <text x="46" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc">Web Chat &amp; Admin</text>
+  <text x="46" y="108" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">SSE Streaming UI</text>
+  <text x="46" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">/chat · /admin</text>
+
+  <rect x="28" y="160" width="184" height="84" rx="14" fill="#141922" stroke="#262c36"/>
+  <rect x="28" y="176" width="3.5" height="52" rx="2" fill="#00e5cc"/>
+  <text x="46" y="192" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc">Telegram Channels</text>
+  <text x="46" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">User Bots &amp; Webhooks</text>
+  <text x="46" y="228" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">Master Claw Admin Bot</text>
+
+  <!-- Arrows Col 1 -> Col 2 -->
+  <path d="M212 98 H266" stroke="#00e5cc" stroke-width="2" marker-end="url(#arrCyan)"/>
+  <path d="M212 202 H242 V132 H266" fill="none" stroke="#00e5cc" stroke-width="2" marker-end="url(#arrCyan)"/>
+
+  <!-- Column 2: Control Plane + Data -->
+  <rect x="272" y="56" width="276" height="110" rx="14" fill="#141922" stroke="#ff4d4d" stroke-width="1.5"/>
+  <text x="292" y="86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="17" font-weight="800" fill="#f8fafc">Clawd<tspan fill="#ff4d4d">OS</tspan> Control Plane</text>
+  <text x="292" y="108" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#94a3b8">Next.js 14 App Router · NextAuth</text>
+  <text x="292" y="128" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#94a3b8">Billing · Credits · Model Routing</text>
+  <text x="292" y="148" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#94a3b8">Composio REST (800+ tools)</text>
+
+  <!-- Postgres + Redis under Control Plane -->
+  <rect x="272" y="198" width="130" height="90" rx="12" fill="#141922" stroke="#262c36"/>
+  <text x="288" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">PostgreSQL 16</text>
+  <text x="288" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">Prisma ORM</text>
+  <text x="288" y="264" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">Users · Chats</text>
+
+  <rect x="418" y="198" width="130" height="90" rx="12" fill="#141922" stroke="#262c36"/>
+  <text x="434" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">Redis + BullMQ</text>
+  <text x="434" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">Async Worker</text>
+  <text x="434" y="264" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">Alerts · Cron</text>
+
+  <!-- Vertical links Control Plane <-> DB/Redis -->
+  <path d="M337 166 V192" stroke="#475569" stroke-width="1.8" marker-end="url(#arrMuted)"/>
+  <path d="M483 166 V192" stroke="#475569" stroke-width="1.8" marker-end="url(#arrMuted)"/>
+
+  <!-- Arrow Col 2 -> Col 3 -->
+  <path d="M548 111 H604" stroke="#ff4d4d" stroke-width="2.2" marker-end="url(#arrRed)"/>
+  <text x="576" y="102" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" font-weight="600" fill="#ff4d4d">WS v3</text>
+
+  <!-- Column 3: OpenClaw Runtime -->
+  <rect x="610" y="56" width="262" height="106" rx="14" fill="#141922" stroke="#262c36"/>
+  <rect x="610" y="72" width="3.5" height="74" rx="2" fill="#ff4d4d"/>
+  <text x="628" y="88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="16" font-weight="750" fill="#f8fafc">OpenClaw Gateway</text>
+  <text x="628" y="109" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#94a3b8">WebSocket Gateway :18790</text>
+  <text x="628" y="129" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#94a3b8">Multi-LLM Router (BYOK / Managed)</text>
+  <text x="628" y="147" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" fill="#94a3b8">Container Orchestrator</text>
+
+  <path d="M741 162 V192" stroke="#ff4d4d" stroke-width="2" marker-end="url(#arrRed)"/>
+
+  <rect x="610" y="198" width="262" height="90" rx="14" fill="#141922" stroke="#262c36"/>
+  <rect x="610" y="214" width="3.5" height="58" rx="2" fill="#00e5cc"/>
+  <text x="628" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#f8fafc">Isolated Agent Workspaces</text>
+  <text x="628" y="247" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">Per-User Container &amp; Volume</text>
+  <text x="628" y="266" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#94a3b8">Persistent Memory · Skills · Cron</text>
+</svg>

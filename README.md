@@ -1,10 +1,24 @@
-# ClawdOS
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/clawdos-hero-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/clawdos-hero-light.svg" />
+    <img src="assets/clawdos-hero-light.svg" alt="ClawdOS: Open-source control plane and multi-tenant agent runtime for OpenClaw" width="100%" />
+  </picture>
+</p>
 
-Open-source, self-hosted control plane and multi-tenant agent runtime for [OpenClaw](https://openclaw.ai).
-
-Run your own AI agent hosting platform with per-user isolated agent workspaces, real-time streaming chat, Telegram and Web channels, scheduled jobs, memory, tool integrations, credits and billing, and a full admin command center.
+Run your own AI agent hosting platform on [OpenClaw](https://openclaw.ai) with per-user isolated agent workspaces, real-time streaming chat, Telegram and Web channels, scheduled jobs, persistent memory, tool integrations, credits and billing, and a full admin command center.
 
 ---
+
+## Architecture
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/clawdos-arch-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="assets/clawdos-arch-light.svg" />
+    <img src="assets/clawdos-arch-light.svg" alt="ClawdOS System Architecture" width="100%" />
+  </picture>
+</p>
 
 ## What is included
 
@@ -15,25 +29,12 @@ Run your own AI agent hosting platform with per-user isolated agent workspaces, 
 - **Background Worker**: Redis + BullMQ worker for async jobs, usage metering, low-balance alerts, and billing webhooks.
 - **Tool Integrations**: Ready for 800+ external app connections via Composio REST API and multi-provider LLM routing (BYOK or managed credits).
 
-## Architecture
-
-```text
-Browser / Telegram
-       │
-       ▼
-Next.js App (Auth, Chat UI, Admin, Billing, API)
-  ├── PostgreSQL 16 (Prisma ORM)
-  ├── Redis 7 + BullMQ Worker
-  └── OpenClaw WebSocket Gateway (Protocol v3)
-         └── Per-user Orchestrator & Agent Runtime
-```
-
 ## Tech Stack
 
 - **Web & API**: Next.js 14 (App Router), TypeScript, Tailwind CSS, NextAuth
 - **Database**: PostgreSQL 16 + Prisma ORM
 - **Queue & Cache**: Redis 7 + BullMQ
-- **Agent Runtime**: OpenClaw WebSocket Gateway
+- **Agent Runtime**: OpenClaw WebSocket Gateway (Protocol v3)
 - **Deployment**: Docker Compose or Fly.io (`fly.*.toml` configs included)
 
 ## Quick Start (Docker Compose)
