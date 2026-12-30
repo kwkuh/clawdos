@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
   // Write per-user SOUL.md to OpenClaw workspace
   try {
     const userName = user.name || session.user.email?.split("@")[0] || "User";
-    const soulContent = buildSoulMd(agentName || "Jarvis", agentPersonality || "professional", agentUseCase || "general", userName);
+    const soulContent = buildSoulMd(agentName || "ClawdOS", agentPersonality || "professional", agentUseCase || "general", userName);
     const workspaceDir = path.join(OPENCLAW_DIR, "workspace", "users", user.id);
     fs.mkdirSync(workspaceDir, { recursive: true });
     fs.writeFileSync(path.join(workspaceDir, "SOUL.md"), soulContent, "utf8");

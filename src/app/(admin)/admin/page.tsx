@@ -184,7 +184,7 @@ export default function AdminOverviewPage() {
                 ) : instances.slice(0, 8).map((inst: any) => (
                   <tr key={inst.id}>
                     <td>
-                      <div className="font-medium text-[13px]">{inst.agentName || "Jarvis"}</div>
+                      <div className="font-medium text-[13px]">{inst.agentName || "ClawdOS"}</div>
                       <div className="text-[11px]" style={{ color: "var(--admin-text-muted)" }}>{inst.email}</div>
                     </td>
                     <td>

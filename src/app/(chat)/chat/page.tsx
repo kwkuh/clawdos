@@ -253,7 +253,7 @@ function ChatContent() {
             <span className="text-[11px] text-white/30 font-medium">Online</span>
           </div>
           <div className="w-px h-3 bg-white/[0.06]" />
-          <span className="text-[13px] text-white/60 font-medium">Jarvis.md</span>
+          <span className="text-[13px] text-white/60 font-medium">ClawdOS</span>
         </div>
         <ModelSelector selected={model} onSelect={setModel} />
       </div>

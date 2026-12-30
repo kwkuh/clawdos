@@ -117,16 +117,16 @@ export default function CreatingAgentPage() {
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          className="w-7 h-7 rounded-full bg-jarvis-accent/20 border border-jarvis-accent/40 flex items-center justify-center"
+          className="w-7 h-7 rounded-full bg-clawdos-accent/20 border border-clawdos-accent/40 flex items-center justify-center"
         >
-          <Check className="w-3.5 h-3.5 text-jarvis-accent" />
+          <Check className="w-3.5 h-3.5 text-clawdos-accent" />
         </motion.div>
       );
     }
     if (status === "active") {
       return (
         <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
-          <Loader2 className="w-3.5 h-3.5 text-jarvis-text-secondary animate-spin" />
+          <Loader2 className="w-3.5 h-3.5 text-clawdos-text-secondary animate-spin" />
         </div>
       );
     }
@@ -145,18 +145,18 @@ export default function CreatingAgentPage() {
   };
 
   return (
-    <div className="min-h-screen bg-jarvis-bg flex flex-col items-center justify-center relative overflow-hidden noise">
+    <div className="min-h-screen bg-clawdos-bg flex flex-col items-center justify-center relative overflow-hidden noise">
       <div className="absolute top-[-30%] left-[-10%] w-[600px] h-[600px] bg-white/40 rounded-full blur-[200px]" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-jarvis-accent/[0.04] rounded-full blur-[160px]" />
+      <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-clawdos-accent/[0.04] rounded-full blur-[160px]" />
 
       <div className="w-full max-w-[440px] mx-auto px-6 relative z-10">
         {/* Logo */}
         <Link href="/" className="flex items-center justify-center gap-2.5 mb-10">
-          <div className="w-9 h-9 rounded-xl bg-jarvis-accent/15 border border-jarvis-accent/25 flex items-center justify-center">
-            <Shell className="w-4.5 h-4.5 text-jarvis-accent" />
+          <div className="w-9 h-9 rounded-xl bg-clawdos-accent/15 border border-clawdos-accent/25 flex items-center justify-center">
+            <Shell className="w-4.5 h-4.5 text-clawdos-accent" />
           </div>
-          <span className="font-semibold text-lg tracking-tight text-jarvis-text-primary">
-            Jarvis<span className="text-jarvis-accent">.md</span>
+          <span className="font-semibold text-lg tracking-tight text-clawdos-text-primary">
+            ClawdOS<span className="text-clawdos-accent">.md</span>
           </span>
         </Link>
 
@@ -173,7 +173,7 @@ export default function CreatingAgentPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="text-body-sm text-jarvis-text-secondary"
+            className="text-body-sm text-clawdos-text-secondary"
           >
             Your personal AI agent is coming online
           </motion.p>
@@ -196,14 +196,14 @@ export default function CreatingAgentPage() {
                   isActive
                     ? "bg-white/[0.04] border-white/15"
                     : isDone
-                    ? "bg-jarvis-accent/[0.04] border-jarvis-accent/15"
+                    ? "bg-clawdos-accent/[0.04] border-clawdos-accent/15"
                     : "bg-white/[0.02] border-white/5"
                 }`}
               >
                 {getStepIcon(step.id)}
                 <div className="flex-1 min-w-0">
                   <p className={`text-sm font-medium leading-tight ${
-                    isDone ? "text-jarvis-accent" : isActive ? "text-jarvis-text-primary" : "text-jarvis-text-secondary"
+                    isDone ? "text-clawdos-accent" : isActive ? "text-clawdos-text-primary" : "text-clawdos-text-secondary"
                   }`}>
                     {step.label}
                   </p>
@@ -211,7 +211,7 @@ export default function CreatingAgentPage() {
                     <motion.p
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
-                      className="text-xs text-jarvis-text-secondary mt-0.5 leading-snug"
+                      className="text-xs text-clawdos-text-secondary mt-0.5 leading-snug"
                     >
                       {step.description}
                     </motion.p>
@@ -227,7 +227,7 @@ export default function CreatingAgentPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5 }}
-          className="text-center text-xs text-jarvis-text-secondary mt-8"
+          className="text-center text-xs text-clawdos-text-secondary mt-8"
         >
           Usually takes under 10 seconds
         </motion.p>

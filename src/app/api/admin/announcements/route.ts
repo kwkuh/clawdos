@@ -5,7 +5,7 @@ import fs from "fs";
 import path from "path";
 
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
-const SETTINGS_PATH = path.join(OPENCLAW_DIR, "jarvis-settings.json");
+const SETTINGS_PATH = path.join(OPENCLAW_DIR, "clawdos-settings.json");
 
 function writeSettings(s: any) {
   const dir = path.dirname(SETTINGS_PATH);

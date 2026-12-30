@@ -133,12 +133,12 @@ export default function BillingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-jarvis-bg noise">
+    <div className="min-h-screen bg-clawdos-bg noise">
       <div className="max-w-4xl mx-auto px-6 py-16">
         {/* Header */}
         <div className="text-center mb-12">
           <h1 className="text-display-sm text-gradient-subtle mb-3">Choose your plan</h1>
-          <p className="text-body-sm text-jarvis-text-secondary">
+          <p className="text-body-sm text-clawdos-text-secondary">
             Have a referral or discount code? Apply it below.
           </p>
         </div>
@@ -147,7 +147,7 @@ export default function BillingPage() {
         <div className="max-w-sm mx-auto mb-10">
           <div className="flex gap-2 items-center">
             <div className="relative flex-1">
-              <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-jarvis-text-muted" />
+              <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-clawdos-text-muted" />
               <input
                 type="text"
                 value={couponCode}
@@ -160,7 +160,7 @@ export default function BillingPage() {
             </div>
             {coupon.status === "valid" ? (
               <button onClick={clearCoupon} className="p-2.5 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 transition-colors">
-                <X className="w-4 h-4 text-jarvis-text-muted" />
+                <X className="w-4 h-4 text-clawdos-text-muted" />
               </button>
             ) : (
               <button
@@ -195,37 +195,37 @@ export default function BillingPage() {
                 key={plan.id}
                 className={`relative rounded-2xl border p-6 flex flex-col transition-all ${
                   isActive
-                    ? "bg-jarvis-accent/[0.08] border-jarvis-accent/50 ring-1 ring-jarvis-accent/30"
+                    ? "bg-clawdos-accent/[0.08] border-clawdos-accent/50 ring-1 ring-clawdos-accent/30"
                     : plan.highlight
-                      ? "bg-jarvis-accent/[0.06] border-jarvis-accent/30"
+                      ? "bg-clawdos-accent/[0.06] border-clawdos-accent/30"
                       : "bg-white/[0.02] border-white/10 hover:border-white/20"
                 }`}
               >
                 {/* Badges */}
                 {isActive && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-3 py-1 rounded-full bg-jarvis-accent text-white">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-3 py-1 rounded-full bg-clawdos-accent text-white">
                     Current plan
                   </span>
                 )}
                 {!isActive && plan.highlight && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-3 py-1 rounded-full bg-jarvis-accent text-white">
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-3 py-1 rounded-full bg-clawdos-accent text-white">
                     Most Popular
                   </span>
                 )}
 
                 <div className="mb-4">
                   <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${
-                    isActive || plan.highlight ? "bg-jarvis-accent/20" : "bg-white/5"
+                    isActive || plan.highlight ? "bg-clawdos-accent/20" : "bg-white/5"
                   }`}>
-                    <Icon className={`w-5 h-5 ${isActive || plan.highlight ? "text-jarvis-accent" : "text-jarvis-text-secondary"}`} />
+                    <Icon className={`w-5 h-5 ${isActive || plan.highlight ? "text-clawdos-accent" : "text-clawdos-text-secondary"}`} />
                   </div>
-                  <div className="text-lg font-semibold text-jarvis-text-primary">{plan.name}</div>
-                  <div className="text-xs text-jarvis-text-muted mt-0.5">{plan.desc}</div>
+                  <div className="text-lg font-semibold text-clawdos-text-primary">{plan.name}</div>
+                  <div className="text-xs text-clawdos-text-muted mt-0.5">{plan.desc}</div>
                 </div>
 
                 <div className="mb-5">
-                  <span className="text-3xl font-bold text-jarvis-text-primary">${plan.price}</span>
-                  <span className="text-jarvis-text-muted text-sm">/mo</span>
+                  <span className="text-3xl font-bold text-clawdos-text-primary">${plan.price}</span>
+                  <span className="text-clawdos-text-muted text-sm">/mo</span>
                   {coupon.status === "valid" && (
                     <div className="text-xs text-emerald-400 mt-1">{coupon.label} will be applied</div>
                   )}
@@ -233,15 +233,15 @@ export default function BillingPage() {
 
                 <ul className="space-y-2 flex-1 mb-6">
                   {plan.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2 text-xs text-jarvis-text-secondary">
-                      <Check className="w-3.5 h-3.5 text-jarvis-accent shrink-0 mt-0.5" />
+                    <li key={f} className="flex items-start gap-2 text-xs text-clawdos-text-secondary">
+                      <Check className="w-3.5 h-3.5 text-clawdos-accent shrink-0 mt-0.5" />
                       {f}
                     </li>
                   ))}
                 </ul>
 
                 {isActive ? (
-                  <div className="w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 bg-jarvis-accent/10 border border-jarvis-accent/30 text-jarvis-accent">
+                  <div className="w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 bg-clawdos-accent/10 border border-clawdos-accent/30 text-clawdos-accent">
                     <Check className="w-4 h-4" />
                     Active
                   </div>
@@ -252,7 +252,7 @@ export default function BillingPage() {
                     className={`w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition-all ${
                       plan.highlight
                         ? "btn-primary"
-                        : "bg-white/5 border border-white/10 text-jarvis-text-primary hover:bg-white/10 hover:border-white/20"
+                        : "bg-white/5 border border-white/10 text-clawdos-text-primary hover:bg-white/10 hover:border-white/20"
                     }`}
                   >
                     {loading === plan.id ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
@@ -270,30 +270,30 @@ export default function BillingPage() {
           <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.02] p-7 max-w-xl mx-auto">
             <div className="flex items-center gap-3 mb-5">
               <div className="w-9 h-9 rounded-xl bg-white/5 flex items-center justify-center">
-                <RefreshCw className="w-4 h-4 text-jarvis-text-secondary" />
+                <RefreshCw className="w-4 h-4 text-clawdos-text-secondary" />
               </div>
               <div>
-                <h2 className="text-body font-semibold text-jarvis-text-primary">Auto Top-up</h2>
-                <p className="text-micro text-jarvis-text-muted">Automatically refill credits when balance runs low</p>
+                <h2 className="text-body font-semibold text-clawdos-text-primary">Auto Top-up</h2>
+                <p className="text-micro text-clawdos-text-muted">Automatically refill credits when balance runs low</p>
               </div>
               <button
                 onClick={() => setAutoEnabled(!autoEnabled)}
-                className="ml-auto text-jarvis-accent hover:opacity-80 transition-opacity"
+                className="ml-auto text-clawdos-accent hover:opacity-80 transition-opacity"
               >
                 {autoEnabled
                   ? <ToggleRight className="w-8 h-8" />
-                  : <ToggleLeft className="w-8 h-8 text-jarvis-text-muted" />}
+                  : <ToggleLeft className="w-8 h-8 text-clawdos-text-muted" />}
               </button>
             </div>
 
             {autoEnabled && (
               <div className="space-y-4">
                 <div>
-                  <label className="text-micro text-jarvis-text-muted uppercase tracking-wider mb-2 block">
+                  <label className="text-micro text-clawdos-text-muted uppercase tracking-wider mb-2 block">
                     Trigger when balance below
                   </label>
                   <div className="flex items-center gap-2">
-                    <span className="text-jarvis-text-muted text-sm">$</span>
+                    <span className="text-clawdos-text-muted text-sm">$</span>
                     <input
                       type="number"
                       min={0.5}
@@ -306,7 +306,7 @@ export default function BillingPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-micro text-jarvis-text-muted uppercase tracking-wider mb-2 block">
+                  <label className="text-micro text-clawdos-text-muted uppercase tracking-wider mb-2 block">
                     Refill with plan
                   </label>
                   <div className="flex gap-2">
@@ -320,8 +320,8 @@ export default function BillingPage() {
                         onClick={() => setAutoAmount(p.id)}
                         className={`px-3 py-1.5 rounded-xl border text-xs font-medium transition-all ${
                           autoAmount === p.id
-                            ? "bg-jarvis-accent/10 border-jarvis-accent/40 text-jarvis-accent"
-                            : "border-white/10 text-jarvis-text-secondary hover:border-white/20"
+                            ? "bg-clawdos-accent/10 border-clawdos-accent/40 text-clawdos-accent"
+                            : "border-white/10 text-clawdos-text-secondary hover:border-white/20"
                         }`}
                       >
                         {p.label}
@@ -344,7 +344,7 @@ export default function BillingPage() {
         )}
 
         {/* Footer note */}
-        <p className="text-center text-xs text-jarvis-text-muted mt-8">
+        <p className="text-center text-xs text-clawdos-text-muted mt-8">
           Payments handled by Polar.sh * Global tax &amp; VAT included * Cancel anytime
         </p>
       </div>

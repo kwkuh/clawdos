@@ -1,7 +1,7 @@
 {
-  "name": "jarvis-worker",
+  "name": "clawdos-worker",
   "version": "1.0.0",
-  "description": "BullMQ worker for Jarvis.md scheduled agent tasks",
+  "description": "BullMQ worker for ClawdOS scheduled agent tasks",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

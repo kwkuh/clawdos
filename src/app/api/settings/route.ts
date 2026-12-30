@@ -12,7 +12,7 @@ export async function GET() {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   return NextResponse.json({
-    agentName: (user as any).agentName || "Jarvis",
+    agentName: (user as any).agentName || "ClawdOS",
     agentPersonality: (user as any).agentPersonality || "friendly",
     agentUseCase: (user as any).agentUseCase || "general",
     channel: (user as any).channel || "web",

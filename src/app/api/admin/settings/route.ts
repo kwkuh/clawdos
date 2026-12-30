@@ -4,26 +4,26 @@ import fs from "fs";
 import path from "path";
 
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
-const SETTINGS_PATH = path.join(OPENCLAW_DIR, "jarvis-settings.json");
+const SETTINGS_PATH = path.join(OPENCLAW_DIR, "clawdos-settings.json");
 
 const DEFAULTS = {
   platform: {
-    name: "Jarvis.md",
-    domain: "jarvis.md",
-    adminEmail: "kuhlaksana@gmail.com",
+    name: "ClawdOS",
+    domain: "clawdos.com",
+    adminEmail: process.env.SUPER_ADMIN_EMAIL || "admin@clawdos.com",
     tagline: "AI Agents Without Infrastructure",
     supportUrl: "",
     privacyUrl: "",
     termsUrl: "",
   },
   seo: {
-    title: "Jarvis.md  -  Your AI Agent, Always On",
+    title: "ClawdOS  -  Your AI Agent, Always On",
     description: "Deploy your personal AI agent in seconds. It handles email, calendar, research  -  while you focus on what matters.",
-    keywords: "AI agent, personal assistant, automation, Jarvis",
+    keywords: "AI agent, personal assistant, automation, ClawdOS",
     ogImage: "",
     twitterCard: "summary_large_image",
     twitterSite: "",
-    canonicalUrl: "https://jarvis.md",
+    canonicalUrl: "https://clawdos.com",
     robots: "index, follow",
     sitemapEnabled: true,
     googleSiteVerification: "",
@@ -35,7 +35,7 @@ const DEFAULTS = {
     faviconUrl: "",
     ogImageUrl: "",
     brandFont: "Instrument Serif",
-    footerText: "(c) 2026 Jarvis.md. All rights reserved.",
+    footerText: "(c) 2026 ClawdOS. All rights reserved.",
   },
   content: {
     heroTitle: "Your AI Agent, Always On",

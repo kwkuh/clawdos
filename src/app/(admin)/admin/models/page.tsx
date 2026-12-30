@@ -138,7 +138,7 @@ export default function ModelsPage() {
           <p className="text-body-sm text-[#9B9B9B] mt-1">Configure LLM providers, models, and routing chain.</p>
         </div>
         <button onClick={syncToOpenClaw} disabled={syncing}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-jarvis-accent text-white text-body-sm font-medium hover:bg-jarvis-accent/90 disabled:opacity-50">
+          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-clawdos-accent text-white text-body-sm font-medium hover:bg-clawdos-accent/90 disabled:opacity-50">
           <RefreshCw className={cn("w-4 h-4", syncing && "animate-spin")} /> {syncing ? "Syncing..." : "Sync to OpenClaw"}
         </button>
       </div>
@@ -155,7 +155,7 @@ export default function ModelsPage() {
             <div className="px-6 py-4 border-b border-black/[0.08]">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                  <Server className="w-5 h-5 text-jarvis-accent" />
+                  <Server className="w-5 h-5 text-clawdos-accent" />
                   <h2 className="text-lg font-semibold text-[#1A1A1A]">{p.displayName}</h2>
                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-black/[0.04] text-[#9B9B9B] font-mono">{p.apiType}</span>
                 </div>
@@ -170,7 +170,7 @@ export default function ModelsPage() {
                   <label className="text-micro text-[#9B9B9B] block mb-1">Endpoint URL</label>
                   <input defaultValue={p.baseUrl}
                     onBlur={e => { if (e.target.value !== p.baseUrl) updateProvider(p, { baseUrl: e.target.value }); }}
-                    className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-jarvis-accent/50" />
+                    className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-clawdos-accent/50" />
                 </div>
 
                 {/* API Key */}
@@ -184,7 +184,7 @@ export default function ModelsPage() {
                       <input type={showKey[p.id] ? "text" : "password"}
                         defaultValue={p.apiKey || ""} placeholder="sk-..."
                         onBlur={e => { if (e.target.value && e.target.value !== p.apiKey) updateProvider(p, { apiKey: e.target.value }); }}
-                        className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-jarvis-accent/50 pr-10" />
+                        className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-clawdos-accent/50 pr-10" />
                       <button onClick={() => setShowKey(k => ({ ...k, [p.id]: !k[p.id] }))}
                         className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#9B9B9B] hover:text-[#6B6B6B]">
                         {showKey[p.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -198,7 +198,7 @@ export default function ModelsPage() {
                   <label className="text-micro text-[#9B9B9B] block mb-1">API Type</label>
                   <select defaultValue={p.apiType}
                     onChange={e => updateProvider(p, { apiType: e.target.value })}
-                    className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] focus:outline-none focus:border-jarvis-accent/50">
+                    className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] focus:outline-none focus:border-clawdos-accent/50">
                     {API_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                   </select>
                   <p className="text-[10px] text-[#9B9B9B] mt-1">OpenAI Compatible works with OpenRouter, Together, Groq, vLLM, Ollama, etc.</p>
@@ -223,7 +223,7 @@ export default function ModelsPage() {
                   const isPrimary = primaryRule?.modelId === m.id;
                   return (
                     <div key={m.id} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl border transition-all",
-                      isPrimary ? "border-jarvis-accent/30 bg-jarvis-accent/[0.04]" : "border-white/[0.04] bg-white/[0.01] hover:bg-black/[0.03]",
+                      isPrimary ? "border-clawdos-accent/30 bg-clawdos-accent/[0.04]" : "border-white/[0.04] bg-white/[0.01] hover:bg-black/[0.03]",
                       !m.isActive && "opacity-40"
                     )}>
                       {/* Model info */}
@@ -231,7 +231,7 @@ export default function ModelsPage() {
                         <div className="flex items-center gap-2">
                           <span className="text-body-sm font-medium text-[#1A1A1A]">{m.displayName}</span>
                           <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full font-medium", tierBg(m.tier))}>{m.tier}</span>
-                          {isPrimary && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#E23D28]/[0.06] text-jarvis-accent font-medium">PRIMARY</span>}
+                          {isPrimary && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[#E23D28]/[0.06] text-clawdos-accent font-medium">PRIMARY</span>}
                           {inRouting && !isPrimary && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-black/[0.04] text-[#9B9B9B] font-medium">FALLBACK</span>}
                         </div>
                         <div className="text-[11px] text-[#9B9B9B] font-mono mt-0.5">{m.modelId}</div>
@@ -249,8 +249,8 @@ export default function ModelsPage() {
 
                       {/* Actions */}
                       <div className="flex items-center gap-1 flex-shrink-0">
-                        {!inRouting && <button onClick={() => addToRouting(m.id)} title="Add to routing" className="px-2 py-1 rounded-lg text-[10px] bg-[#E23D28]/[0.06] text-jarvis-accent hover:bg-[#E23D28]/[0.1]">Route</button>}
-                        {inRouting && !isPrimary && <button onClick={() => setAsPrimary(m.id)} className="px-2 py-1 rounded-lg text-[10px] bg-[#E23D28]/[0.06] text-jarvis-accent hover:bg-[#E23D28]/[0.1]">Set Primary</button>}
+                        {!inRouting && <button onClick={() => addToRouting(m.id)} title="Add to routing" className="px-2 py-1 rounded-lg text-[10px] bg-[#E23D28]/[0.06] text-clawdos-accent hover:bg-[#E23D28]/[0.1]">Route</button>}
+                        {inRouting && !isPrimary && <button onClick={() => setAsPrimary(m.id)} className="px-2 py-1 rounded-lg text-[10px] bg-[#E23D28]/[0.06] text-clawdos-accent hover:bg-[#E23D28]/[0.1]">Set Primary</button>}
                         {inRouting && <button onClick={() => removeFromRouting(m.id)} title="Remove from routing" className="p-1 rounded-lg hover:bg-black/[0.05] text-[#9B9B9B]"><X className="w-3 h-3" /></button>}
                         <button onClick={() => toggleModel(m)} className="p-1 rounded-lg hover:bg-black/[0.05]">
                           {m.isActive ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <EyeOff className="w-3.5 h-3.5 text-red-600" />}
@@ -277,7 +277,7 @@ export default function ModelsPage() {
                 <span className="w-6 h-6 rounded-md bg-black/[0.05] flex items-center justify-center text-micro font-bold text-[#9B9B9B]">{i + 1}</span>
                 <span className="text-body-sm text-[#1A1A1A] font-medium">{r.displayName}</span>
                 <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full font-medium", tierBg(r.tier))}>{r.tier}</span>
-                {r.isPrimary && <Zap className="w-3.5 h-3.5 text-jarvis-accent" />}
+                {r.isPrimary && <Zap className="w-3.5 h-3.5 text-clawdos-accent" />}
                 <span className="text-micro text-[#9B9B9B] ml-auto">{r.providerName}</span>
               </div>
             ))}
@@ -288,7 +288,7 @@ export default function ModelsPage() {
       {/* ====== Add Provider Button ====== */}
       {!showAddProvider ? (
         <button onClick={() => setShowAddProvider(true)}
-          className="w-full py-3 rounded-2xl border border-dashed border-black/[0.08] text-body-sm text-[#9B9B9B] hover:border-jarvis-accent/30 hover:text-jarvis-accent transition-all flex items-center justify-center gap-2">
+          className="w-full py-3 rounded-2xl border border-dashed border-black/[0.08] text-body-sm text-[#9B9B9B] hover:border-clawdos-accent/30 hover:text-clawdos-accent transition-all flex items-center justify-center gap-2">
           <Plus className="w-4 h-4" /> Add Another Provider
         </button>
       ) : (
@@ -301,33 +301,33 @@ export default function ModelsPage() {
             <div>
               <label className="text-micro text-[#9B9B9B] block mb-1">Name (slug)</label>
               <input value={newProv.name} onChange={e => setNewProv(p => ({ ...p, name: e.target.value }))} placeholder="openai"
-                className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-jarvis-accent/50" />
+                className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-clawdos-accent/50" />
             </div>
             <div>
               <label className="text-micro text-[#9B9B9B] block mb-1">Display Name</label>
               <input value={newProv.displayName} onChange={e => setNewProv(p => ({ ...p, displayName: e.target.value }))} placeholder="OpenAI"
-                className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] focus:outline-none focus:border-jarvis-accent/50" />
+                className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] focus:outline-none focus:border-clawdos-accent/50" />
             </div>
           </div>
           <div>
             <label className="text-micro text-[#9B9B9B] block mb-1">Base URL</label>
             <input value={newProv.baseUrl} onChange={e => setNewProv(p => ({ ...p, baseUrl: e.target.value }))} placeholder="https://api.openai.com/v1"
-              className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-jarvis-accent/50" />
+              className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-clawdos-accent/50" />
           </div>
           <div>
             <label className="text-micro text-[#9B9B9B] block mb-1">API Key</label>
             <input type="password" value={newProv.apiKey} onChange={e => setNewProv(p => ({ ...p, apiKey: e.target.value }))} placeholder="sk-..."
-              className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-jarvis-accent/50" />
+              className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] font-mono focus:outline-none focus:border-clawdos-accent/50" />
           </div>
           <div>
             <label className="text-micro text-[#9B9B9B] block mb-1">API Type</label>
             <select value={newProv.apiType} onChange={e => setNewProv(p => ({ ...p, apiType: e.target.value }))}
-              className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] focus:outline-none focus:border-jarvis-accent/50">
+              className="w-full bg-black/[0.04] border border-black/[0.08] rounded-lg px-3 py-2.5 text-body-sm text-[#1A1A1A] focus:outline-none focus:border-clawdos-accent/50">
               {API_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
             </select>
           </div>
           <button onClick={addProvider}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-jarvis-accent text-white text-body-sm font-medium hover:bg-jarvis-accent/90">
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-clawdos-accent text-white text-body-sm font-medium hover:bg-clawdos-accent/90">
             <Save className="w-4 h-4" /> Save Provider
           </button>
         </div>
@@ -433,7 +433,7 @@ export default function ModelsPage() {
 
             <div className="flex justify-end gap-2 pt-2">
               <button onClick={() => setShowAddModel(false)} className="px-4 py-2 rounded-lg text-body-sm text-[#9B9B9B] hover:bg-black/[0.04]">Cancel</button>
-              <button onClick={addModel} className="px-4 py-2 rounded-lg bg-jarvis-accent text-white text-body-sm font-medium hover:bg-jarvis-accent/90">
+              <button onClick={addModel} className="px-4 py-2 rounded-lg bg-clawdos-accent text-white text-body-sm font-medium hover:bg-clawdos-accent/90">
                 <Save className="w-3.5 h-3.5 inline mr-1.5" /> Add Model
               </button>
             </div>

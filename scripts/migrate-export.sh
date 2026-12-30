@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# Jarvis.md Migration — EXPORT (run on OLD server)
+# ClawdOS Migration — EXPORT (run on OLD server)
 # ============================================================
 # Usage: ./scripts/migrate-export.sh [/path/to/export]
 # Creates a complete portable migration bundle
@@ -12,31 +12,31 @@ log() { echo -e "${GREEN}[EXPORT]${NC} $1"; }
 warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
 err() { echo -e "${RED}[ERROR]${NC} $1"; exit 1; }
 
-EXPORT_DIR="${1:-/root/jarvis-migration-$(date +%Y%m%d-%H%M%S)}"
+EXPORT_DIR="${1:-/root/clawdos-migration-$(date +%Y%m%d-%H%M%S)}"
 mkdir -p "$EXPORT_DIR"
 
-log "Starting Jarvis.md migration export..."
+log "Starting ClawdOS migration export..."
 log "Export directory: $EXPORT_DIR"
 
 # --- 1. PostgreSQL Full Dump ---
 log "1/7 Dumping PostgreSQL database..."
-docker exec jarvis-db pg_dumpall -U jarvis > "$EXPORT_DIR/db-full.sql" 2>/dev/null \
-  || docker exec jarvis-db pg_dump -U jarvis -d jarvismd --clean --if-exists > "$EXPORT_DIR/db-full.sql"
+docker exec clawdos-db pg_dumpall -U clawdos > "$EXPORT_DIR/db-full.sql" 2>/dev/null \
+  || docker exec clawdos-db pg_dump -U clawdos -d clawdosmd --clean --if-exists > "$EXPORT_DIR/db-full.sql"
 gzip -f "$EXPORT_DIR/db-full.sql"
 log "  → DB dump: $(du -sh "$EXPORT_DIR/db-full.sql.gz" | cut -f1)"
 
 # --- 2. Project Source Code ---
 log "2/7 Copying project source..."
-tar czf "$EXPORT_DIR/jarvis-md-src.tar.gz" \
-  -C /root jarvis-md/ \
-  --exclude='jarvis-md/node_modules' \
-  --exclude='jarvis-md/.next' \
-  --exclude='jarvis-md/.git' 2>/dev/null
-log "  → Source: $(du -sh "$EXPORT_DIR/jarvis-md-src.tar.gz" | cut -f1)"
+tar czf "$EXPORT_DIR/clawdos-src.tar.gz" \
+  -C /root clawdos/ \
+  --exclude='clawdos/node_modules' \
+  --exclude='clawdos/.next' \
+  --exclude='clawdos/.git' 2>/dev/null
+log "  → Source: $(du -sh "$EXPORT_DIR/clawdos-src.tar.gz" | cut -f1)"
 
 # --- 3. Environment & Secrets ---
 log "3/7 Exporting environment config..."
-cp /root/jarvis-md/.env "$EXPORT_DIR/env-production"
+cp /root/clawdos/.env "$EXPORT_DIR/env-production"
 # Mask nothing — this is a secure migration bundle
 log "  → .env copied (contains secrets — keep secure!)"
 
@@ -48,7 +48,7 @@ log "  → OpenClaw: $(du -sh "$EXPORT_DIR/openclaw-full.tar.gz" | cut -f1)"
 # --- 5. Nginx + SSL ---
 log "5/7 Backing up Nginx & SSL certs..."
 tar czf "$EXPORT_DIR/nginx-ssl.tar.gz" \
-  -C /root/jarvis-md nginx/ 2>/dev/null
+  -C /root/clawdos nginx/ 2>/dev/null
 log "  → Nginx + SSL: $(du -sh "$EXPORT_DIR/nginx-ssl.tar.gz" | cut -f1)"
 
 # --- 6. Systemd Services ---

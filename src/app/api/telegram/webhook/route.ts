@@ -6,7 +6,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import fs from "fs";
 import path from "path";
 
-const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "jarvis-settings.json");
+const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "clawdos-settings.json");
 const MAX_TG_MSG_LENGTH = 4000;
 
 function getSettings() { try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch (_e) { return {}; } }
@@ -86,12 +86,12 @@ export async function POST(req: NextRequest) {
 
     // === /start ===
     if (text === "/start" || text.startsWith("/start ")) {
-      await sendTelegramMessage(chatId, ` *Welcome to Jarvis.md!*
+      await sendTelegramMessage(chatId, ` *Welcome to ClawdOS!*
 
-To chat with your AI agent, you need to link your Jarvis.md account first.
+To chat with your AI agent, you need to link your ClawdOS account first.
 
 *How to link:*
-1. Go to [jarvis.md/connections](https://jarvis.md/connections)
+1. Go to [clawdos.com/connections](https://clawdos.com/connections)
 2. Click "Connect Telegram"
 3. Copy the verification code
 4. Send it here: \`/link YOUR_CODE\`
@@ -103,12 +103,12 @@ Your agent is private  -  no code, no access.`, botToken);
     // === /link CODE ===
     if (text.startsWith("/link ")) {
       const code = text.split(" ")[1]?.toUpperCase().trim();
-      if (!code) { await sendTelegramMessage(chatId, "Usage: `/link YOUR_CODE`\nGet your code from jarvis.md/connections", botToken); return NextResponse.json({ ok: true }); }
+      if (!code) { await sendTelegramMessage(chatId, "Usage: `/link YOUR_CODE`\nGet your code from clawdos.com/connections", botToken); return NextResponse.json({ ok: true }); }
       const user = await db.user.findFirst({ where: { telegramLinkCode: code } });
-      if (!user) { await sendTelegramMessage(chatId, " Invalid or expired code. Get a new one from jarvis.md/connections", botToken); return NextResponse.json({ ok: true }); }
+      if (!user) { await sendTelegramMessage(chatId, " Invalid or expired code. Get a new one from clawdos.com/connections", botToken); return NextResponse.json({ ok: true }); }
       await db.user.update({ where: { id: user.id }, data: { telegramChatId: String(chatId), telegramUsername: username, telegramLinkedAt: new Date(), telegramLinkCode: null } });
-      const agentName = (user as any).agentName || "Jarvis";
-      await sendTelegramMessage(chatId, ` *Linked!* Your Telegram is now connected to your Jarvis.md account.
+      const agentName = (user as any).agentName || "ClawdOS";
+      await sendTelegramMessage(chatId, ` *Linked!* Your Telegram is now connected to your ClawdOS account.
 
 Say hi to *${agentName}*  -  your private AI agent is ready.`, botToken);
       return NextResponse.json({ ok: true });
@@ -118,7 +118,7 @@ Say hi to *${agentName}*  -  your private AI agent is ready.`, botToken);
     if (text === "/unlink") {
       const user = await db.user.findFirst({ where: { telegramChatId: String(chatId) } });
       if (user) { await db.user.update({ where: { id: user.id }, data: { telegramChatId: null, telegramUsername: null, telegramLinkedAt: null } }); }
-      await sendTelegramMessage(chatId, "Your Telegram has been unlinked from Jarvis.md.", botToken);
+      await sendTelegramMessage(chatId, "Your Telegram has been unlinked from ClawdOS.", botToken);
       return NextResponse.json({ ok: true });
     }
 
@@ -136,7 +136,7 @@ Say hi to *${agentName}*  -  your private AI agent is ready.`, botToken);
     if (text === "/status") {
       const user = await db.user.findFirst({ where: { telegramChatId: String(chatId) } });
       if (!user) { await sendTelegramMessage(chatId, "Not linked. Send `/link CODE` to connect your account.", botToken); return NextResponse.json({ ok: true }); }
-      const agentName = (user as any).agentName || "Jarvis";
+      const agentName = (user as any).agentName || "ClawdOS";
       await sendTelegramMessage(chatId, `*${agentName}* * ${user.name}
 *Plan:* ${(user as any).plan || "trial"}
 *Balance:* $${Number((user as any).creditBalance || 0).toFixed(2)}
@@ -153,8 +153,8 @@ Say hi to *${agentName}*  -  your private AI agent is ready.`, botToken);
       await sendTelegramMessage(chatId,
         ` *This agent is private.*
 
-Link your Jarvis.md account to continue:
-1. Go to jarvis.md/connections
+Link your ClawdOS account to continue:
+1. Go to clawdos.com/connections
 2. Get your verification code
 3. Send \`/link YOUR_CODE\` here`,
         botToken
@@ -175,9 +175,9 @@ Link your Jarvis.md account to continue:
     const trialUsed = (user as any).trialMessagesUsed || 0;
     const trialLimit = (user as any).trialMessagesLimit || 0;
     const balance = Number((user as any).creditBalance) || 0;
-    if (plan === "trial" && trialLimit === 0) { await sendTelegramMessage(chatId, "No trial active. Visit jarvis.md/billing to redeem a code or choose a plan.", botToken); return NextResponse.json({ ok: true }); }
-    if (plan === "trial" && trialUsed >= trialLimit) { await sendTelegramMessage(chatId, "Your trial messages are used up. Upgrade at jarvis.md/billing", botToken); return NextResponse.json({ ok: true }); }
-    if (plan !== "trial" && balance < 0.001) { await sendTelegramMessage(chatId, "Insufficient credits. Top up at jarvis.md/billing", botToken); return NextResponse.json({ ok: true }); }
+    if (plan === "trial" && trialLimit === 0) { await sendTelegramMessage(chatId, "No trial active. Visit clawdos.com/billing to redeem a code or choose a plan.", botToken); return NextResponse.json({ ok: true }); }
+    if (plan === "trial" && trialUsed >= trialLimit) { await sendTelegramMessage(chatId, "Your trial messages are used up. Upgrade at clawdos.com/billing", botToken); return NextResponse.json({ ok: true }); }
+    if (plan !== "trial" && balance < 0.001) { await sendTelegramMessage(chatId, "Insufficient credits. Top up at clawdos.com/billing", botToken); return NextResponse.json({ ok: true }); }
 
     let conv = await db.conversation.findFirst({ where: { userId: user.id }, orderBy: { updatedAt: "desc" } });
     if (!conv) conv = await db.conversation.create({ data: { title: text.slice(0, 50), userId: user.id } });

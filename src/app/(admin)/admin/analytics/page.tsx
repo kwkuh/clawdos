@@ -10,7 +10,7 @@ export default function AdminAnalyticsPage() {
     fetch("/api/admin/stats").then(r => r.json()).then(d => { setStats(d); setLoading(false); }).catch(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="flex-1 flex items-center justify-center p-8"><Loader2 className="w-6 h-6 text-jarvis-accent animate-spin" /></div>;
+  if (loading) return <div className="flex-1 flex items-center justify-center p-8"><Loader2 className="w-6 h-6 text-clawdos-accent animate-spin" /></div>;
 
   const totalTokens = stats?.totalTokens || 0;
   const estCost = (totalTokens / 1000000 * 3).toFixed(2);
@@ -41,7 +41,7 @@ export default function AdminAnalyticsPage() {
           <div className="space-y-3">
             {[
               { tier: "Trial", count: (stats?.totalUsers || 0) - (stats?.clawUsers || 0) - (stats?.proUsers || 0) - (stats?.teamUsers || 0), color: "bg-gray-400" },
-              { tier: "Claw", count: stats?.clawUsers || 0, color: "bg-jarvis-accent" },
+              { tier: "Claw", count: stats?.clawUsers || 0, color: "bg-clawdos-accent" },
               { tier: "Claw Pro", count: stats?.proUsers || 0, color: "bg-amber-400" },
               { tier: "Claw Team", count: stats?.teamUsers || 0, color: "bg-purple-400" },
             ].map(t => (
@@ -61,7 +61,7 @@ export default function AdminAnalyticsPage() {
             <div className="border-t border-black/[0.08]" />
             <div className="flex justify-between"><span className="text-sm text-[#6B6B6B]">Team Subscriptions ({stats?.teamUsers || 0})</span><span className="text-sm text-[#1A1A1A] font-medium">${(stats?.teamUsers || 0) * 39}/mo</span></div>
             <div className="border-t border-black/[0.08]" />
-            <div className="flex justify-between"><span className="text-sm text-[#1A1A1A] font-semibold">Total MRR</span><span className="text-sm text-jarvis-accent font-bold">${mrr}/mo</span></div>
+            <div className="flex justify-between"><span className="text-sm text-[#1A1A1A] font-semibold">Total MRR</span><span className="text-sm text-clawdos-accent font-bold">${mrr}/mo</span></div>
             <div className="border-t border-black/[0.08]" />
             <div className="flex justify-between"><span className="text-sm text-[#6B6B6B]">Est. Token Cost</span><span className="text-sm text-red-600 font-medium">-${estCost}/mo</span></div>
             <div className="flex justify-between"><span className="text-sm text-[#1A1A1A] font-semibold">Est. Gross Margin</span><span className="text-sm text-emerald-600 font-bold">${(mrr - parseFloat(estCost)).toFixed(2)}/mo</span></div>

@@ -36,7 +36,7 @@ export default function BackupsPage() {
           </div>
         </div>
         <button onClick={backupNow} disabled={backing}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#E23D28]/[0.06] text-jarvis-accent text-xs font-medium hover:bg-[#E23D28]/[0.1] disabled:opacity-50">
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#E23D28]/[0.06] text-clawdos-accent text-xs font-medium hover:bg-[#E23D28]/[0.1] disabled:opacity-50">
           {backing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />} Backup Now
         </button>
       </div>

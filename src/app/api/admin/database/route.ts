@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 
-const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
+const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://clawdos-orchestrator:3001";
 
 export async function GET() {
   try {
@@ -45,7 +45,7 @@ export async function GET() {
       const res = await fetch(`${ORCH_URL}/metrics`, { signal: AbortSignal.timeout(5000) });
       if (res.ok) {
         const data = await res.json();
-        dbContainerStats = (data.containers || []).find((c: any) => c.name === "jarvis-db");
+        dbContainerStats = (data.containers || []).find((c: any) => c.name === "clawdos-db");
       }
     } catch (_e) {}
 

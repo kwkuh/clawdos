@@ -66,16 +66,16 @@ function AnimatedLogo() {
 
   return (
     <Link href="/" className="relative flex items-center group" style={{ minWidth: 120, height: 36 }}>
-      {/* Phase 1: "Hey, I'm Jarvis." */}
+      {/* Phase 1: "Hey, I'm ClawdOS." */}
       <span
         className="absolute left-0 top-1/2 -translate-y-1/2 text-[0.9375rem] text-white/60 whitespace-nowrap transition-all duration-400"
         style={{ opacity: phase === 'intro' ? 1 : 0, transform: `translateY(-50%) ${phase !== 'intro' ? 'translateX(-6px)' : 'translateX(0)'}`, pointerEvents: 'none' }}
       >
         Hey, I&#39;m{' '}
-        <span className="text-white/90 font-medium" style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: 'italic' }}>Jarvis.</span>
+        <span className="text-white/90 font-medium" style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: 'italic' }}>ClawdOS.</span>
       </span>
 
-      {/* Phase 2: Large "Jarvis" */}
+      {/* Phase 2: Large "ClawdOS" */}
       <span
         className="absolute left-0 top-1/2 -translate-y-1/2 whitespace-nowrap transition-all duration-500"
         style={{
@@ -90,7 +90,7 @@ function AnimatedLogo() {
           pointerEvents: 'none',
         }}
       >
-        Jarvis
+        ClawdOS
       </span>
     </Link>
   );
@@ -106,10 +106,10 @@ const capabilities = [
   { icon: '', title: '100+ App Integrations', desc: 'Connect Gmail, GitHub, Slack, Notion, and 800+ more via Claw skills.' },
   { icon: '', title: 'Privacy-First', desc: 'Your data stays yours. BYOK supported for full control.' },
   { icon: '', title: 'Web + Telegram', desc: 'Meets you wherever you are  -  browser or mobile.' },
-  { icon: '', title: 'Multi-Model Routing', desc: 'Claude, GPT, Gemini, Kimi  -  switch anytime. Jarvis picks the best molt.' },
+  { icon: '', title: 'Multi-Model Routing', desc: 'Claude, GPT, Gemini, Kimi  -  switch anytime. ClawdOS picks the best molt.' },
 ];
 
-const jarvisFeatures = [
+const clawdosFeatures = [
   'Sign up and start chatting',
   'Guided 30-second setup',
   'Skills pre-installed',
@@ -168,13 +168,13 @@ const commonFeatures = [
 ];
 
 const faqs = [
-  { q: 'What is Jarvis.md?', a: 'Jarvis.md is a managed OpenClaw platform that turns Clawdbot into a personal AI assistant anyone can use. No terminal, no config  -  just a beautiful web interface.' },
-  { q: 'Is this the same as OpenClaw/Clawdbot?', a: 'Yes. Jarvis.md runs the full OpenClaw engine. Same multi-model routing, persistent memory, and skill orchestration. We just made it accessible.' },
+  { q: 'What is ClawdOS?', a: 'ClawdOS is a managed OpenClaw platform that turns Clawdbot into a personal AI assistant anyone can use. No terminal, no config  -  just a beautiful web interface.' },
+  { q: 'Is this the same as OpenClaw/Clawdbot?', a: 'Yes. ClawdOS runs the full OpenClaw engine. Same multi-model routing, persistent memory, and skill orchestration. We just made it accessible.' },
   { q: 'How do credits work?', a: '1 credit = $1. Each message costs a fraction of a credit depending on the AI model. Sonnet ~$0.15/msg, GPT-4o ~$0.20/msg, Opus ~$0.80/msg. Dashboard shows your balance in real-time.' },
   { q: 'Can I bring my own API key?', a: 'Yes. BYOK is supported on all plans. Your key, your quota  -  platform handles routing and memory.' },
   { q: "What's the difference between plans?", a: 'All plans have identical features. The only difference is credit volume and bonus percentage. Pick what fits your usage.' },
-  { q: 'What AI models are available?', a: 'Claude (Sonnet, Opus), GPT-4o, Gemini, Kimi K2.5, and more. Switch anytime  -  Jarvis handles multi-model routing and picks the best molt for each task.' },
-  { q: 'Do I need technical skills?', a: 'If you can send a text message, you can use Jarvis.md. Setup takes 30 seconds.' },
+  { q: 'What AI models are available?', a: 'Claude (Sonnet, Opus), GPT-4o, Gemini, Kimi K2.5, and more. Switch anytime  -  ClawdOS handles multi-model routing and picks the best molt for each task.' },
+  { q: 'Do I need technical skills?', a: 'If you can send a text message, you can use ClawdOS. Setup takes 30 seconds.' },
   { q: 'What happens when credits run out?', a: 'Your agent pauses until you top up or your next billing cycle. No surprises, no overcharges.' },
 ];
 
@@ -205,7 +205,7 @@ export default function LandingPage() {
           </div>
           <div className="hidden md:flex items-center gap-3">
             <Link href="/login" className="text-[0.875rem] text-white/50 hover:text-white/80 transition-colors duration-500 px-4 py-2">Sign in</Link>
-            <Link href="/get-started" className="text-[0.875rem] font-medium text-white bg-jarvis-accent hover:bg-jarvis-accent-hover rounded-full px-5 py-2.5 transition-all duration-500">{site.ctaText || 'Get Started'}</Link>
+            <Link href="/get-started" className="text-[0.875rem] font-medium text-white bg-clawdos-accent hover:bg-clawdos-accent-hover rounded-full px-5 py-2.5 transition-all duration-500">{site.ctaText || 'Get Started'}</Link>
           </div>
           <button onClick={() => setMobileMenu(!mobileMenu)} className="md:hidden text-white/60 hover:text-white/90 transition-colors">
             {mobileMenu ? <X size={24} /> : <Menu size={24} />}
@@ -218,7 +218,7 @@ export default function LandingPage() {
             ))}
             <div className="flex gap-3 pt-4">
               <Link href="/login" className="text-white/50 border border-white/10 rounded-full px-5 py-2.5 text-sm">Sign in</Link>
-              <Link href="/get-started" className="text-white bg-jarvis-accent rounded-full px-5 py-2.5 text-sm font-medium">{site.ctaText || 'Get Started'}</Link>
+              <Link href="/get-started" className="text-white bg-clawdos-accent rounded-full px-5 py-2.5 text-sm font-medium">{site.ctaText || 'Get Started'}</Link>
             </div>
           </div>
         )}
@@ -241,7 +241,7 @@ export default function LandingPage() {
           {site.heroSubtitle || 'Full OpenClaw power  -  delivered through a beautiful native interface. No terminal. No config files. Just start.'}
         </motion.p>
         <motion.div {...fadeUp(0.3)} className="flex flex-col sm:flex-row gap-3 mt-10">
-          <Link href="/get-started" className="inline-flex items-center gap-2 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-medium rounded-full px-8 py-4 text-lg transition-all duration-500 hover:translate-y-[-2px]">
+          <Link href="/get-started" className="inline-flex items-center gap-2 bg-clawdos-accent hover:bg-clawdos-accent-hover text-white font-medium rounded-full px-8 py-4 text-lg transition-all duration-500 hover:translate-y-[-2px]">
             {site.ctaText || 'Get Started'} <ArrowRight size={18} />
           </Link>
           <a href="#how-it-works" className="inline-flex items-center gap-2 border border-white/10 hover:border-white/20 text-white/60 hover:text-white/80 rounded-full px-8 py-4 text-lg transition-all duration-500">
@@ -260,7 +260,7 @@ export default function LandingPage() {
         <h2 className="font-serif text-display-lg sm:text-display-xl lg:text-[4.5rem] lg:leading-[1.04] text-white/90 tracking-tight">
           People love OpenClaw.
           <br />
-          Jarvis made it <em className="text-jarvis-accent">easier.</em>
+          ClawdOS made it <em className="text-clawdos-accent">easier.</em>
         </h2>
         <p className="mt-6 text-body-lg text-white/40 max-w-[640px] mx-auto">
           The full Claw experience  -  persistent memory, molt upgrades, multi-model routing  -  wrapped in an interface anyone can use.
@@ -273,14 +273,14 @@ export default function LandingPage() {
           Skip the <em>DevOps.</em>
         </h2>
         <div className="grid md:grid-cols-2 gap-6">
-          {/* Jarvis.md column */}
-          <div className="bg-white/[0.03] border border-white/[0.06] border-l-2 border-l-jarvis-accent rounded-2xl p-8">
+          {/* ClawdOS column */}
+          <div className="bg-white/[0.03] border border-white/[0.06] border-l-2 border-l-clawdos-accent rounded-2xl p-8">
             <div className="flex items-center gap-3 mb-6">
-              <LobsterIcon size={24} className="text-jarvis-accent" />
-              <span className="text-lg font-semibold text-white/90">Jarvis.md</span>
+              <LobsterIcon size={24} className="text-clawdos-accent" />
+              <span className="text-lg font-semibold text-white/90">ClawdOS</span>
             </div>
             <div className="space-y-4">
-              {jarvisFeatures.map(f => (
+              {clawdosFeatures.map(f => (
                 <div key={f} className="flex items-start gap-3">
                   <Check size={18} className="text-green-400 mt-0.5 shrink-0" />
                   <span className="text-body text-white/60">{f}</span>
@@ -332,7 +332,7 @@ export default function LandingPage() {
         <h2 className="font-serif text-display-md sm:text-display-lg lg:text-display-xl text-white/90 tracking-tight text-center mb-16">
           Three steps.
           <br />
-          <em className="text-jarvis-accent">That&#39;s it.</em>
+          <em className="text-clawdos-accent">That&#39;s it.</em>
         </h2>
         <div className="space-y-12">
           {steps.map((s, i) => (
@@ -352,11 +352,11 @@ export default function LandingPage() {
         <h2 className="font-serif text-display-lg sm:text-[4rem] sm:leading-[1.04] lg:text-[4.5rem] lg:leading-[1.04] text-white/90 tracking-tight mb-8">
           Full OpenClaw Power.
           <br />
-          <em className="text-jarvis-accent">Zero Setup.</em>
+          <em className="text-clawdos-accent">Zero Setup.</em>
         </h2>
         <div className="text-body-xl text-white/50 max-w-[700px] mx-auto space-y-6 text-left sm:text-center">
           <p>
-            Jarvis.md is a managed OpenClaw platform. Every Claw agent you deploy
+            ClawdOS is a managed OpenClaw platform. Every Claw agent you deploy
             runs the same engine as classic Clawdbot  -  multi-model routing,
             persistent memory, skill orchestration, molt upgrades  -  all included.
           </p>
@@ -393,7 +393,7 @@ export default function LandingPage() {
       {/* - PRICING - */}
       <Section id="pricing" className="max-w-[1100px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
         <h2 className="font-serif text-display-md sm:text-display-lg lg:text-display-xl text-white/90 tracking-tight text-center mb-4">
-          Simple, <em className="text-jarvis-accent">honest</em> pricing.
+          Simple, <em className="text-clawdos-accent">honest</em> pricing.
         </h2>
         <p className="text-body-lg text-white/40 text-center mb-16 max-w-[500px] mx-auto">
           All plans include every feature. Pick the credit volume that fits your usage.
@@ -403,11 +403,11 @@ export default function LandingPage() {
             <div
               key={i}
               className={`relative bg-white/[0.03] border rounded-2xl p-8 transition-all duration-700 hover:translate-y-[-4px] ${
-                plan.badge ? 'border-jarvis-accent/40 bg-white/[0.04]' : 'border-white/[0.06]'
+                plan.badge ? 'border-clawdos-accent/40 bg-white/[0.04]' : 'border-white/[0.06]'
               }`}
             >
               {plan.badge && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-jarvis-accent text-white text-[0.6875rem] font-bold tracking-wider rounded-full px-4 py-1">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-clawdos-accent text-white text-[0.6875rem] font-bold tracking-wider rounded-full px-4 py-1">
                   {plan.badge}
                 </div>
               )}
@@ -416,7 +416,7 @@ export default function LandingPage() {
                 <span className="text-[3rem] font-serif font-bold text-white/90">${plan.price}</span>
                 <span className="text-body-sm text-white/35">/mo</span>
               </div>
-              <p className="text-body-sm text-jarvis-accent/80 mb-6">{plan.credit}</p>
+              <p className="text-body-sm text-clawdos-accent/80 mb-6">{plan.credit}</p>
               <div className="space-y-3 mb-8">
                 {[...commonFeatures, ...plan.extras].map((f, j) => (
                   <div key={j} className="flex items-start gap-2.5">
@@ -429,7 +429,7 @@ export default function LandingPage() {
                 href="/get-started"
                 className={`block w-full text-center rounded-full py-3 text-[0.9375rem] font-medium transition-all duration-500 ${
                   plan.badge
-                    ? 'bg-jarvis-accent hover:bg-jarvis-accent-hover text-white'
+                    ? 'bg-clawdos-accent hover:bg-clawdos-accent-hover text-white'
                     : 'border border-white/10 hover:border-white/20 text-white/70 hover:text-white/90'
                 }`}
               >
@@ -478,13 +478,13 @@ export default function LandingPage() {
           <h2 className="relative font-serif text-display-lg sm:text-[4rem] sm:leading-[1.04] lg:text-[4.5rem] lg:leading-[1.04] text-white/90 tracking-tight">
             Ready to deploy your
             <br />
-            <em className="text-jarvis-accent">Claw agent?</em>
+            <em className="text-clawdos-accent">Claw agent?</em>
           </h2>
           <p className="relative mt-6 text-body-xl text-white/40">
             Start from $19/mo. No usage limits. Full OpenClaw power.
           </p>
           <div className="relative mt-10">
-            <Link href="/get-started" className="inline-flex items-center gap-2 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-medium rounded-full px-10 py-4 text-lg transition-all duration-500 hover:translate-y-[-2px]">
+            <Link href="/get-started" className="inline-flex items-center gap-2 bg-clawdos-accent hover:bg-clawdos-accent-hover text-white font-medium rounded-full px-10 py-4 text-lg transition-all duration-500 hover:translate-y-[-2px]">
               Get Started <ArrowRight size={18} />
             </Link>
           </div>
@@ -495,8 +495,8 @@ export default function LandingPage() {
       <footer className="relative z-10 border-t border-white/[0.04]">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <LobsterIcon size={20} className="text-jarvis-accent" />
-            <span className="text-body-sm text-white/30">Jarvis.md  -  Powered by OpenClaw</span>
+            <LobsterIcon size={20} className="text-clawdos-accent" />
+            <span className="text-body-sm text-white/30">ClawdOS  -  Powered by OpenClaw</span>
           </div>
           <div className="flex gap-6 text-body-sm text-white/25">
             <a href="#" className="hover:text-white/50 transition-colors duration-500">Privacy</a>

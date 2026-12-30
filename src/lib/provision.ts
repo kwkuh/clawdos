@@ -1,7 +1,7 @@
 import { readFile } from "fs/promises";
 import path from "path";
 
-const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
+const ORCHESTRATOR_URL = process.env.ORCHESTRATOR_URL || "http://clawdos-orchestrator:3001";
 const OPENCLAW_DIR = "/root/.openclaw";
 
 interface ProvisionOpts {
@@ -177,7 +177,7 @@ export async function getAgentStatus(userId: string): Promise<{
     const response = await fetch(`${ORCHESTRATOR_URL}/agents/${userId}`);
     const result = await response.json();
     if (result.status === "running" && result.ready) {
-      return { status: "running", ready: true, wsUrl: `ws://jarvis-agent-${userId.slice(0, 12)}:18790` };
+      return { status: "running", ready: true, wsUrl: `ws://clawdos-agent-${userId.slice(0, 12)}:18790` };
     }
     return { status: result.status || "unknown", ready: false };
   } catch (_e) {

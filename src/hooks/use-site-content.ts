@@ -6,7 +6,7 @@ const DEFAULTS = {
   heroSubtitle: "Deploy your personal AI agent in seconds. It handles email, calendar, research  -  while you focus on what matters.",
   ctaText: "Get Started",
   tagline: "AI Agents Without Infrastructure",
-  platformName: "Jarvis.md",
+  platformName: "ClawdOS",
   accentColor: "#E23D28",
   loginPageNote: "",
   announcementBannerActive: false,

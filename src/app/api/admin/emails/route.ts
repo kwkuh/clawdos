@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       const r = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: process.env.EMAIL_FROM || "noreply@jarvis.md", to: [testEmail], subject: `[TEST] ${subject}`, html, text }),
+        body: JSON.stringify({ from: process.env.EMAIL_FROM || "noreply@clawdos.com", to: [testEmail], subject: `[TEST] ${subject}`, html, text }),
       });
       const data = await r.json();
       return NextResponse.json({ success: r.ok, data, test: true });
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
       const batch = users.slice(i, i + batchSize);
       try {
         const batchPayload = batch.map(u => ({
-          from: process.env.EMAIL_FROM || "noreply@jarvis.md",
+          from: process.env.EMAIL_FROM || "noreply@clawdos.com",
           to: [u.email],
           subject,
           html: html?.replace(/\{\{name\}\}/g, u.name || u.email.split("@")[0]),

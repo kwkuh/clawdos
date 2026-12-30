@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     }
 
     const entityId = composioUserId(session.user.id);
-    const baseUrl = process.env.NEXTAUTH_URL || "https://jarvis.md";
+    const baseUrl = process.env.NEXTAUTH_URL || "https://clawdos.com";
     const callbackUrl = `${baseUrl}/connections?connected=${encodeURIComponent(toolkit)}`;
 
     console.log(`[composio/connect] toolkit="${toolkit}" entity=${entityId} callback=${callbackUrl}`);

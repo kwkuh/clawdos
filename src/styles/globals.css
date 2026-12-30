@@ -5,13 +5,13 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;450;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @layer base {
-  * { @apply border-jarvis-border; }
+  * { @apply border-clawdos-border; }
   html { scroll-behavior: smooth; }
   body {
-    @apply bg-jarvis-bg text-jarvis-text-primary font-sans antialiased;
+    @apply bg-clawdos-bg text-clawdos-text-primary font-sans antialiased;
     font-feature-settings: "cv01", "cv02", "cv03", "cv04", "cv11";
   }
-  ::selection { @apply bg-jarvis-accent/30 text-white; }
+  ::selection { @apply bg-clawdos-accent/30 text-white; }
   ::-webkit-scrollbar { @apply w-1.5; }
   ::-webkit-scrollbar-track { @apply bg-transparent; }
   ::-webkit-scrollbar-thumb { @apply bg-white/[0.08] rounded-full hover:bg-white/[0.15]; }
@@ -37,34 +37,34 @@
 
   /* ── Buttons — Bold lobster red ── */
   .btn-primary {
-    @apply px-6 py-3 bg-jarvis-accent hover:bg-jarvis-accent-hover text-white font-bold
+    @apply px-6 py-3 bg-clawdos-accent hover:bg-clawdos-accent-hover text-white font-bold
            rounded-lg transition-all duration-200 text-[15px] tracking-[-0.01em]
            hover:translate-y-[-1px] active:translate-y-0 hover:shadow-[0_8px_32px_rgba(226,61,40,0.25)];
   }
   .btn-secondary {
-    @apply px-6 py-3 bg-white/[0.05] hover:bg-white/[0.08] text-jarvis-text-primary font-semibold
+    @apply px-6 py-3 bg-white/[0.05] hover:bg-white/[0.08] text-clawdos-text-primary font-semibold
            rounded-lg border border-white/[0.08] hover:border-white/[0.14] transition-all duration-200
            text-[15px] tracking-[-0.01em];
   }
   .btn-ghost {
-    @apply px-4 py-2 text-jarvis-text-secondary hover:text-jarvis-text-primary hover:bg-white/[0.04]
+    @apply px-4 py-2 text-clawdos-text-secondary hover:text-clawdos-text-primary hover:bg-white/[0.04]
            rounded-lg transition-all duration-200;
   }
 
   /* ── Badge ── */
   .badge {
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full
-           bg-jarvis-accent/10 border border-jarvis-accent/20 text-jarvis-accent text-micro font-medium;
+           bg-clawdos-accent/10 border border-clawdos-accent/20 text-clawdos-accent text-micro font-medium;
   }
   .badge-sea {
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full
-           bg-jarvis-sea/10 border border-jarvis-sea/20 text-jarvis-sea text-micro font-medium;
+           bg-clawdos-sea/10 border border-clawdos-sea/20 text-clawdos-sea text-micro font-medium;
   }
 
   /* ── Cards ── */
   .card-feature {
     @apply relative p-6 rounded-xl bg-white/[0.02] border border-white/[0.06]
-           hover:border-jarvis-accent/20 hover:bg-white/[0.03] transition-all duration-300;
+           hover:border-clawdos-accent/20 hover:bg-white/[0.03] transition-all duration-300;
   }
 
   /* ── Gradient bar (red → sea blue) ── */
@@ -76,8 +76,8 @@
   /* ── Inputs ── */
   .input-glass {
     @apply w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-4 py-3
-           text-jarvis-text-primary placeholder:text-jarvis-text-muted
-           focus:outline-none focus:border-jarvis-accent/40 focus:ring-1 focus:ring-jarvis-accent/15
+           text-clawdos-text-primary placeholder:text-clawdos-text-muted
+           focus:outline-none focus:border-clawdos-accent/40 focus:ring-1 focus:ring-clawdos-accent/15
            transition-all duration-200 text-body-sm;
   }
 }
@@ -85,10 +85,10 @@
 .marquee-track { display: flex; gap: 2rem; animation: marquee 40s linear infinite; }
 .marquee-track:hover { animation-play-state: paused; }
 
-.prose-jarvis { @apply text-jarvis-text-primary leading-relaxed; }
-.prose-jarvis h1, .prose-jarvis h2, .prose-jarvis h3 { @apply font-semibold mt-6 mb-3 tracking-tight; }
-.prose-jarvis p { @apply mb-4; }
-.prose-jarvis a { @apply text-jarvis-accent hover:text-jarvis-accent-hover underline underline-offset-2; }
+.prose-clawdos { @apply text-clawdos-text-primary leading-relaxed; }
+.prose-clawdos h1, .prose-clawdos h2, .prose-clawdos h3 { @apply font-semibold mt-6 mb-3 tracking-tight; }
+.prose-clawdos p { @apply mb-4; }
+.prose-clawdos a { @apply text-clawdos-accent hover:text-clawdos-accent-hover underline underline-offset-2; }
 
 /* ── Glass effects ── */
 .glass {
@@ -186,10 +186,10 @@
   border-color: var(--admin-border);
 }
 
-/* Override Tailwind jarvis dark text classes */
-.admin-light .text-jarvis-text-primary,
-.admin-light .text-jarvis-text-secondary,
-.admin-light .text-jarvis-text-muted,
+/* Override Tailwind clawdos dark text classes */
+.admin-light .text-clawdos-text-primary,
+.admin-light .text-clawdos-text-secondary,
+.admin-light .text-clawdos-text-muted,
 .admin-light .text-white,
 .admin-light .text-white\/90,
 .admin-light .text-white\/80,
@@ -203,10 +203,10 @@
 .admin-light .bg-\[\#050707\],
 .admin-light .bg-\[\#050505\],
 .admin-light .bg-\[\#0a0a0a\],
-.admin-light .bg-jarvis-bg,
-.admin-light .bg-jarvis-surface,
-.admin-light .bg-jarvis-card,
-.admin-light .bg-jarvis-bg-secondary {
+.admin-light .bg-clawdos-bg,
+.admin-light .bg-clawdos-surface,
+.admin-light .bg-clawdos-card,
+.admin-light .bg-clawdos-bg-secondary {
   background: var(--admin-bg) !important;
 }
 

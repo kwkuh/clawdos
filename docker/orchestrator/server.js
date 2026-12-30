@@ -2,8 +2,8 @@
  * orchestrator/server.js -- Fly.io version
  *
  * Replaces docker CLI calls with Fly Machines API.
- * Each user agent = one Fly Machine (app: jarvis-agents).
- * Internal WS URL: ws://<machine-id>.vm.jarvis-agents.internal:18790
+ * Each user agent = one Fly Machine (app: clawdos-agents).
+ * Internal WS URL: ws://<machine-id>.vm.clawdos-agents.internal:18790
  */
 
 const express = require("express");
@@ -18,10 +18,10 @@ const AGENTS_BASE = "/data/agents";
 const OPENCLAW_DIR = "/openclaw";
 
 const FLY_API_TOKEN = process.env.FLY_API_TOKEN;
-const FLY_AGENTS_APP = process.env.FLY_AGENTS_APP || "jarvis-agents";
+const FLY_AGENTS_APP = process.env.FLY_AGENTS_APP || "clawdos-agents";
 const FLY_REGION = process.env.FLY_REGION || "sin";
 const FLY_API_BASE = "https://api.machines.dev/v1";
-const OPENCLAW_IMAGE = process.env.OPENCLAW_IMAGE || "registry.fly.io/jarvis-openclaw:latest";
+const OPENCLAW_IMAGE = process.env.OPENCLAW_IMAGE || "registry.fly.io/clawdos-openclaw:latest";
 const AGENT_VOLUME_PREFIX = process.env.AGENT_VOLUME_PREFIX || "agent_data_";
 
 async function flyAPI(method, endpoint, body) {
@@ -172,9 +172,9 @@ app.post("/agents/:agentId/restart", async (req, res) => {
 
 app.post("/agents/openclaw/restart", async (req, res) => {
   try {
-    const machines = await flyAPI("GET", "/apps/jarvis-openclaw/machines");
+    const machines = await flyAPI("GET", "/apps/clawdos-openclaw/machines");
     if (machines && machines.length > 0) {
-      await flyAPI("POST", `/apps/jarvis-openclaw/machines/${machines[0].id}/restart`);
+      await flyAPI("POST", `/apps/clawdos-openclaw/machines/${machines[0].id}/restart`);
     }
     res.json({ success: true });
   } catch (err) { res.status(500).json({ error: err.message }); }
@@ -216,7 +216,7 @@ app.get("/logs", async (req, res) => {
   try {
     const service = req.query.service || "all";
     const search = (req.query.search || "").toLowerCase();
-    const apps = ["jarvis-app", "jarvis-openclaw", "jarvis-orchestrator"];
+    const apps = ["clawdos-app", "clawdos-openclaw", "clawdos-orchestrator"];
     const targets = service === "all" ? apps : apps.filter(a => a.includes(service));
     const logs = {};
     for (const appName of targets) {

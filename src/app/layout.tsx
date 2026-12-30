@@ -18,10 +18,10 @@ export async function generateMetadata(): Promise<Metadata> {
     platform = settings.platform || {};
   } catch (_e) {}
 
-  const title = seo.title || "Jarvis.md  -  Your AI Agent, Always On";
+  const title = seo.title || "ClawdOS  -  Your AI Agent, Always On";
   const description = seo.description || "Deploy your personal AI agent in seconds. It handles email, calendar, research  -  while you focus on what matters.";
-  const url = seo.canonicalUrl || platform.domain ? `https://${platform.domain}` : "https://jarvis.md";
-  const siteName = platform.name || "Jarvis.md";
+  const url = seo.canonicalUrl || platform.domain ? `https://${platform.domain}` : "https://clawdos.com";
+  const siteName = platform.name || "ClawdOS";
   const ogImage = seo.ogImage || seo.ogImageUrl || "";
 
   return {
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
-      <body className="min-h-screen bg-jarvis-bg">
+      <body className="min-h-screen bg-clawdos-bg">
         <Providers>{children}</Providers>
       </body>
     </html>

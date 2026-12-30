@@ -51,7 +51,7 @@ export default function ActivityPage() {
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a"); a.href = url;
-    a.download = `jarvis-activity-${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    a.download = `clawdos-activity-${new Date().toISOString().slice(0,10)}.csv`; a.click();
     URL.revokeObjectURL(url);
   }
 

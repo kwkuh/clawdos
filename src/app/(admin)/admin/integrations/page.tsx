@@ -58,16 +58,16 @@ export default function IntegrationsPage() {
     {
       name: "GitHub CI/CD", desc: "Auto-deploy on push to main branch",
       icon: Settings, color: "text-[#9B9B9B]", bg: "bg-black/[0.04]",
-      connected: true, detail: "github.com/kwkuh/jarvis-md \u2192 deploy on push",
-      configUrl: "https://github.com/kwkuh/jarvis-md/actions", actionLabel: "View Runs", external: true,
+      connected: true, detail: "github.com/kwkuh/clawdos \u2192 deploy on push",
+      configUrl: "https://github.com/kwkuh/clawdos/actions", actionLabel: "View Runs", external: true,
     },
   ];
 
   return (
     <div className="p-8 max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-          <Plug className="w-5 h-5 text-jarvis-accent" />
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-clawdos-accent/20 to-clawdos-accent/5 flex items-center justify-center">
+          <Plug className="w-5 h-5 text-clawdos-accent" />
         </div>
         <div>
           <h1 className="text-xl font-bold" style={{ color: "var(--admin-text)" }}>Integrations</h1>

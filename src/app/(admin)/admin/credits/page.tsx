@@ -58,14 +58,14 @@ export default function CreditsPage() {
           </div>
         </div>
         <button onClick={() => setShowAdjust(!showAdjust)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E23D28]/[0.06] text-jarvis-accent text-xs font-medium hover:bg-[#E23D28]/[0.1]">
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E23D28]/[0.06] text-clawdos-accent text-xs font-medium hover:bg-[#E23D28]/[0.1]">
           <Plus className="w-3.5 h-3.5" /> Adjust Credits
         </button>
       </div>
 
       {/* Adjust Credits Form */}
       {showAdjust && (
-        <div className="bg-jarvis-accent/[0.03] border border-jarvis-accent/10 rounded-2xl p-5 space-y-3">
+        <div className="bg-clawdos-accent/[0.03] border border-clawdos-accent/10 rounded-2xl p-5 space-y-3">
           <h3 className="text-sm font-semibold text-[#1A1A1A]">Credit Adjustment</h3>
           <div className="grid grid-cols-3 gap-3">
             <div>
@@ -92,7 +92,7 @@ export default function CreditsPage() {
           <div className="flex justify-end gap-2">
             <button onClick={() => setShowAdjust(false)} className="px-3 py-1.5 text-xs text-[#9B9B9B] hover:bg-black/[0.04] rounded-lg">Cancel</button>
             <button onClick={adjustCredits} disabled={adjusting || !adjustForm.userId || !adjustForm.amount}
-              className="px-4 py-1.5 text-xs bg-jarvis-accent text-white rounded-lg hover:bg-jarvis-accent/90 disabled:opacity-40">
+              className="px-4 py-1.5 text-xs bg-clawdos-accent text-white rounded-lg hover:bg-clawdos-accent/90 disabled:opacity-40">
               {adjusting ? "Processing..." : "Apply"}
             </button>
           </div>
@@ -120,7 +120,7 @@ export default function CreditsPage() {
         {["", "usage", "topup", "admin_credit", "admin_debit"].map(f => (
           <button key={f} onClick={() => { setFilter(f); setPage(1); }}
             className={cn("px-3 py-1.5 rounded-lg text-[11px] font-medium capitalize",
-              filter === f ? "bg-[#E23D28]/[0.06] text-jarvis-accent" : "text-[#9B9B9B] hover:bg-black/[0.04]")}>
+              filter === f ? "bg-[#E23D28]/[0.06] text-clawdos-accent" : "text-[#9B9B9B] hover:bg-black/[0.04]")}>
             {f || "All"}
           </button>
         ))}

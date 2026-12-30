@@ -199,7 +199,7 @@ export class OpenClawClient {
         maxProtocol: PROTOCOL_VERSION,
         client: {
           id: "gateway-client",
-          displayName: "Jarvis.md",
+          displayName: "ClawdOS",
           version: "0.1.0",
           platform: process.platform,
           mode: "backend",
@@ -297,7 +297,7 @@ export class OpenClawClient {
     });
   }
 
-  async getOrCreateSession(userId: string): Promise<string> { return `jarvis_${userId}`; }
+  async getOrCreateSession(userId: string): Promise<string> { return `clawdos_${userId}`; }
   async resetSession(sessionId: string): Promise<void> { await this.ensureConnected(); try { await this.request("sessions.reset", { session: sessionId }); } catch (_e) {} }
   async getHistory(sessionId: string): Promise<any[]> { await this.ensureConnected(); try { const r = await this.request("chat.history", { session: sessionId }); return r?.messages || []; } catch (_e) { return []; } }
   disconnect() { if (this.reconnectTimer) clearTimeout(this.reconnectTimer); this.ws?.close(); this.connected = false; this.handshakeComplete = false; }

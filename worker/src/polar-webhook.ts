@@ -4,7 +4,7 @@ const prisma = new PrismaClient();
 const POLAR_API = "https://api.polar.sh";
 const POLAR_TOKEN = process.env.POLAR_ACCESS_TOKEN || "";
 const POLAR_ORG_ID = process.env.POLAR_ORGANIZATION_ID || "";
-const APP_URL = process.env.NEXTAUTH_URL || process.env.APP_URL || "https://jarvis.md";
+const APP_URL = process.env.NEXTAUTH_URL || process.env.APP_URL || "https://clawdos.com";
 
 const WEBHOOK_URL = `${APP_URL}/api/billing/webhook`;
 const EVENTS = [

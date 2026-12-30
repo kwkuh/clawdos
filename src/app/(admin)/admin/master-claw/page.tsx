@@ -168,7 +168,7 @@ export default function MasterClawPage() {
           <input
             value={input}
             onChange={e => setInput(e.target.value)}
-            placeholder={status?.running ? "Ask Master Claw anything about jarvis.md..." : "Master Claw is offline  -  start the container first"}
+            placeholder={status?.running ? "Ask Master Claw anything about clawdos.com..." : "Master Claw is offline  -  start the container first"}
             disabled={sending || !status?.running}
             className="flex-1 admin-input px-4 py-2 text-sm rounded-xl"
           />

@@ -8,7 +8,7 @@ import { startLowBalanceMonitor } from "./low-balance";
 import { ensurePolarWebhook } from "./polar-webhook";
 import { startHeartbeat } from "./heartbeat";
 
-console.log("[jarvis-worker] Starting...");
+console.log("[clawdos-worker] Starting...");
 console.log(`  REDIS_URL:          ${process.env.REDIS_URL || "redis://localhost:6379"}`);
 console.log(`  DATABASE_URL:       ${process.env.DATABASE_URL ? "set ✅" : "NOT SET ⚠️"}`);
 console.log(`  OPENCLAW_WS_URL:    ${process.env.OPENCLAW_WS_URL || "ws://host.docker.internal:18790"}`);
@@ -31,14 +31,14 @@ startLowBalanceMonitor();
 // Start heartbeat (writes to Redis every 2 min for health check)
 const stopHeartbeat = startHeartbeat(process.env.REDIS_URL || "redis://localhost:6379");
 
-console.log("[jarvis-worker] All services running ✅");
+console.log("[clawdos-worker] All services running ✅");
 
 // ── Graceful shutdown ───────────────────────────────────────────────────────
 async function shutdown(signal: string) {
-  console.log(`[jarvis-worker] ${signal} received — draining jobs...`);
+  console.log(`[clawdos-worker] ${signal} received — draining jobs...`);
   stopHeartbeat();
   await drainAndClose(30_000);
-  console.log("[jarvis-worker] Shutdown complete.");
+  console.log("[clawdos-worker] Shutdown complete.");
   process.exit(0);
 }
 

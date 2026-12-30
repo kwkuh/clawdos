@@ -91,7 +91,7 @@ export default function MemoryPage() {
     !search || m.title.toLowerCase().includes(search.toLowerCase()) || m.content.toLowerCase().includes(search.toLowerCase())
   );
 
-  if (loading) return <div className="flex-1 flex items-center justify-center"><Loader2 className="w-6 h-6 text-jarvis-accent animate-spin" /></div>;
+  if (loading) return <div className="flex-1 flex items-center justify-center"><Loader2 className="w-6 h-6 text-clawdos-accent animate-spin" /></div>;
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -99,7 +99,7 @@ export default function MemoryPage() {
 
         {/* Toast */}
         {toast && (
-          <div className="fixed bottom-6 right-6 z-50 bg-jarvis-accent text-white text-sm px-4 py-2.5 rounded-xl shadow-xl">
+          <div className="fixed bottom-6 right-6 z-50 bg-clawdos-accent text-white text-sm px-4 py-2.5 rounded-xl shadow-xl">
             {toast}
           </div>
         )}
@@ -108,11 +108,11 @@ export default function MemoryPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white/[0.06] flex items-center justify-center">
-              <Brain className="w-5 h-5 text-jarvis-text-secondary" />
+              <Brain className="w-5 h-5 text-clawdos-text-secondary" />
             </div>
             <div>
-              <h1 className="text-display-sm text-jarvis-text-primary">Memory</h1>
-              <p className="text-micro text-jarvis-text-muted">{memories.length} {memories.length === 1 ? "entry" : "entries"} * auto-loaded in every chat</p>
+              <h1 className="text-display-sm text-clawdos-text-primary">Memory</h1>
+              <p className="text-micro text-clawdos-text-muted">{memories.length} {memories.length === 1 ? "entry" : "entries"} * auto-loaded in every chat</p>
             </div>
           </div>
           <button onClick={() => setShowAdd(!showAdd)} className="btn-primary text-sm flex items-center gap-1.5 px-4 py-2">
@@ -122,7 +122,7 @@ export default function MemoryPage() {
         {/* Integration notice */}
         <div className="rounded-xl bg-emerald-500/[0.06] border border-emerald-500/15 px-4 py-3 flex items-start gap-3">
           <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 mt-1.5 shrink-0 animate-pulse" />
-          <p className="text-body-sm text-jarvis-text-secondary">
+          <p className="text-body-sm text-clawdos-text-secondary">
             <span className="font-medium text-emerald-400">Automatically active.</span>{" "}
             Every memory here is injected into your agent&apos;s context at the start of each conversation.
           </p>
@@ -132,7 +132,7 @@ export default function MemoryPage() {
         {/* Search */}
         {memories.length > 3 && (
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-jarvis-text-muted" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-clawdos-text-muted" />
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search memories..."
               className="input-glass pl-9 w-full text-sm" />
           </div>
@@ -140,13 +140,13 @@ export default function MemoryPage() {
 
         {/* Add form */}
         {showAdd && (
-          <div className="rounded-2xl border border-jarvis-accent/25 bg-jarvis-accent/[0.04] p-5 space-y-3">
+          <div className="rounded-2xl border border-clawdos-accent/25 bg-clawdos-accent/[0.04] p-5 space-y-3">
             <input value={addTitle} onChange={e => setAddTitle(e.target.value)} placeholder="Title (e.g. My API keys, Company context)"
               className="input-glass w-full text-sm" maxLength={120} />
             <textarea value={addContent} onChange={e => setAddContent(e.target.value)} placeholder="Content  -  your agent will know this in every conversation"
               className="input-glass w-full text-sm resize-none" rows={4} maxLength={4000} />
             <div className="relative">
-              <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-jarvis-text-muted" />
+              <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-clawdos-text-muted" />
               <input value={addTags} onChange={e => setAddTags(e.target.value)} placeholder="Tags: work, personal, context (comma-separated)"
                 className="input-glass pl-9 w-full text-sm" />
             </div>
@@ -164,8 +164,8 @@ export default function MemoryPage() {
         {/* Empty state */}
         {filtered.length === 0 && !showAdd && (
           <div className="text-center py-16">
-            <Brain className="w-10 h-10 text-jarvis-text-muted mx-auto mb-4 opacity-40" />
-            <p className="text-body-sm text-jarvis-text-muted">
+            <Brain className="w-10 h-10 text-clawdos-text-muted mx-auto mb-4 opacity-40" />
+            <p className="text-body-sm text-clawdos-text-muted">
               {search ? "No memories match your search" : "No memories yet. Add anything your agent should always know  -  it'll be available in every conversation."}
             </p>
           </div>
@@ -178,7 +178,7 @@ export default function MemoryPage() {
             const isDeleting = deleteId === m.id;
             return (
               <div key={m.id} className={`rounded-2xl border p-5 transition-all ${
-                m.pinned ? "border-jarvis-accent/20 bg-jarvis-accent/[0.03]" : "border-white/[0.06] bg-white/[0.02]"
+                m.pinned ? "border-clawdos-accent/20 bg-clawdos-accent/[0.03]" : "border-white/[0.06] bg-white/[0.02]"
               }`}>
                 {isEditing ? (
                   <div className="space-y-3">
@@ -187,7 +187,7 @@ export default function MemoryPage() {
                     <textarea value={editContent} onChange={e => setEditContent(e.target.value)}
                       className="input-glass w-full text-sm resize-none" rows={4} maxLength={4000} />
                     <div className="relative">
-                      <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-jarvis-text-muted" />
+                      <Tag className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-clawdos-text-muted" />
                       <input value={editTags} onChange={e => setEditTags(e.target.value)}
                         className="input-glass pl-9 w-full text-sm" placeholder="Tags (comma-separated)" />
                     </div>
@@ -206,25 +206,25 @@ export default function MemoryPage() {
                     <div className="flex items-start gap-2">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          {m.pinned && <Pin className="w-3 h-3 text-jarvis-accent flex-shrink-0" />}
-                          <h3 className="text-body-sm font-semibold text-jarvis-text-primary truncate">{m.title}</h3>
+                          {m.pinned && <Pin className="w-3 h-3 text-clawdos-accent flex-shrink-0" />}
+                          <h3 className="text-body-sm font-semibold text-clawdos-text-primary truncate">{m.title}</h3>
                         </div>
-                        <p className="text-body-sm text-jarvis-text-secondary line-clamp-3 whitespace-pre-wrap">{m.content}</p>
+                        <p className="text-body-sm text-clawdos-text-secondary line-clamp-3 whitespace-pre-wrap">{m.content}</p>
                         {m.tags.length > 0 && (
                           <div className="flex flex-wrap gap-1 mt-2">
                             {m.tags.map(t => (
-                              <span key={t} className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-jarvis-text-muted">{t}</span>
+                              <span key={t} className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-clawdos-text-muted">{t}</span>
                             ))}
                           </div>
                         )}
-                        <p className="text-micro text-jarvis-text-muted mt-2">{new Date(m.updatedAt).toLocaleString()}</p>
+                        <p className="text-micro text-clawdos-text-muted mt-2">{new Date(m.updatedAt).toLocaleString()}</p>
                       </div>
                       <div className="flex gap-1 flex-shrink-0 ml-2">
                         <button onClick={() => handlePin(m)} title={m.pinned ? "Unpin" : "Pin"} className="p-1.5 rounded-lg hover:bg-white/5 transition-colors">
-                          {m.pinned ? <PinOff className="w-3.5 h-3.5 text-jarvis-accent" /> : <Pin className="w-3.5 h-3.5 text-jarvis-text-muted" />}
+                          {m.pinned ? <PinOff className="w-3.5 h-3.5 text-clawdos-accent" /> : <Pin className="w-3.5 h-3.5 text-clawdos-text-muted" />}
                         </button>
                         <button onClick={() => startEdit(m)} className="p-1.5 rounded-lg hover:bg-white/5 transition-colors">
-                          <Edit2 className="w-3.5 h-3.5 text-jarvis-text-muted" />
+                          <Edit2 className="w-3.5 h-3.5 text-clawdos-text-muted" />
                         </button>
                         <button onClick={() => setDeleteId(isDeleting ? null : m.id)} className="p-1.5 rounded-lg hover:bg-white/5 transition-colors">
                           <Trash2 className="w-3.5 h-3.5 text-red-400/70" />
@@ -233,9 +233,9 @@ export default function MemoryPage() {
                     </div>
                     {isDeleting && (
                       <div className="mt-3 pt-3 border-t border-white/[0.06] flex items-center gap-3">
-                        <p className="text-xs text-jarvis-text-muted flex-1">Delete this memory?</p>
+                        <p className="text-xs text-clawdos-text-muted flex-1">Delete this memory?</p>
                         <button onClick={() => handleDelete(m.id)} className="text-xs text-red-400 hover:text-red-300 transition-colors font-medium">Delete</button>
-                        <button onClick={() => setDeleteId(null)} className="text-xs text-jarvis-text-muted hover:text-jarvis-text-secondary transition-colors">Cancel</button>
+                        <button onClick={() => setDeleteId(null)} className="text-xs text-clawdos-text-muted hover:text-clawdos-text-secondary transition-colors">Cancel</button>
                       </div>
                     )}
                   </>
@@ -245,7 +245,7 @@ export default function MemoryPage() {
           })}
         </div>
 
-        <p className="text-center text-micro text-jarvis-text-muted pt-2">
+        <p className="text-center text-micro text-clawdos-text-muted pt-2">
           All memories are injected into your agent's context at the start of each conversation.
         </p>
       </div>

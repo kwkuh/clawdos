@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
       .toLowerCase()
       .slice(0, 12);
     const result = await provisionAgent(user.id, {
-      agentName: (user as any).agentName || "Jarvis",
+      agentName: (user as any).agentName || "ClawdOS",
       personality: (user as any).agentPersonality || "friendly",
       useCase: (user as any).agentUseCase || "general",
       aiMode: (user as any).aiMode || "managed",

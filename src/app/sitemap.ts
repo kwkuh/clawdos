@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  let base = "https://jarvis.md";
+  let base = "https://clawdos.com";
   try {
     const { readSettings } = require("@/app/api/admin/settings/route");
     const s = readSettings();

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
-const INTERNAL_KEY = process.env.INTERNAL_API_KEY || "jarvis-internal";
+const INTERNAL_KEY = process.env.INTERNAL_API_KEY || "clawdos-internal";
 
 // Simple email sender via a Resend-compatible API (or disable if not configured)
 async function sendEmail(to: string, subject: string, html: string) {
@@ -10,7 +10,7 @@ async function sendEmail(to: string, subject: string, html: string) {
     console.log("[notify] No RESEND_API_KEY set, skipping email to:", to);
     return;
   }
-  const from = process.env.EMAIL_FROM || "Jarvis.md <noreply@jarvis.md>";
+  const from = process.env.EMAIL_FROM || "ClawdOS <noreply@clawdos.com>";
   await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { "Authorization": `Bearer ${resendKey}`, "Content-Type": "application/json" },
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
         <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px">
           <h2 style="color:#E23D28;margin-bottom:8px">Low balance warning</h2>
           <p style="color:#666;font-size:15px">
-            Your Jarvis.md balance is <strong>$${data.balance}</strong>.
+            Your ClawdOS balance is <strong>$${data.balance}</strong>.
             Top up now to keep your agent running without interruption.
           </p>
           <a href="${data.topUpUrl}" style="display:inline-block;margin-top:20px;padding:12px 24px;background:#E23D28;color:white;text-decoration:none;border-radius:8px;font-weight:600">
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
           </p>
         </div>
       `;
-      await sendEmail(email, "Your Jarvis.md credits are running low", html);
+      await sendEmail(email, "Your ClawdOS credits are running low", html);
       break;
     }
     default:

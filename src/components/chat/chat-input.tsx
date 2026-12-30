@@ -39,7 +39,7 @@ export function ChatInput({ onSend, isLoading, disabled }: ChatInputProps) {
     <div className="w-full max-w-3xl mx-auto px-4 pb-6">
       <div className={cn(
         "relative glass-strong transition-all duration-300",
-        "focus-within:border-jarvis-accent/30 focus-within:shadow-lg focus-within:shadow-emerald-500/5",
+        "focus-within:border-clawdos-accent/30 focus-within:shadow-lg focus-within:shadow-emerald-500/5",
         "rounded-2xl"
       )}>
         <textarea
@@ -47,13 +47,13 @@ export function ChatInput({ onSend, isLoading, disabled }: ChatInputProps) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Message Jarvis..."
+          placeholder="Message ClawdOS..."
           disabled={disabled}
           rows={1}
           className={cn(
             "w-full bg-transparent resize-none border-none outline-none",
-            "px-5 pt-4 pb-14 text-[15px] text-jarvis-text-primary",
-            "placeholder:text-jarvis-text-muted",
+            "px-5 pt-4 pb-14 text-[15px] text-clawdos-text-primary",
+            "placeholder:text-clawdos-text-muted",
             "disabled:opacity-50"
           )}
         />
@@ -61,10 +61,10 @@ export function ChatInput({ onSend, isLoading, disabled }: ChatInputProps) {
         {/* Bottom toolbar */}
         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
           <div className="flex items-center gap-1">
-            <button className="p-2 rounded-lg text-jarvis-text-muted hover:text-jarvis-text-secondary hover:bg-white/[0.06] transition-all">
+            <button className="p-2 rounded-lg text-clawdos-text-muted hover:text-clawdos-text-secondary hover:bg-white/[0.06] transition-all">
               <Paperclip className="w-4 h-4" />
             </button>
-            <button className="p-2 rounded-lg text-jarvis-text-muted hover:text-jarvis-text-secondary hover:bg-white/[0.06] transition-all">
+            <button className="p-2 rounded-lg text-clawdos-text-muted hover:text-clawdos-text-secondary hover:bg-white/[0.06] transition-all">
               <Mic className="w-4 h-4" />
             </button>
           </div>
@@ -75,8 +75,8 @@ export function ChatInput({ onSend, isLoading, disabled }: ChatInputProps) {
             className={cn(
               "p-2 rounded-xl transition-all duration-200",
               value.trim() && !isLoading
-                ? "bg-jarvis-accent text-black hover:bg-jarvis-accent-hover shadow-lg shadow-emerald-500/20"
-                : "bg-white/[0.06] text-jarvis-text-muted cursor-not-allowed"
+                ? "bg-clawdos-accent text-black hover:bg-clawdos-accent-hover shadow-lg shadow-emerald-500/20"
+                : "bg-white/[0.06] text-clawdos-text-muted cursor-not-allowed"
             )}
           >
             {isLoading ? (
@@ -91,8 +91,8 @@ export function ChatInput({ onSend, isLoading, disabled }: ChatInputProps) {
         </div>
       </div>
 
-      <p className="text-center text-[11px] text-jarvis-text-muted mt-3">
-        Jarvis can make mistakes. Verify important information.
+      <p className="text-center text-[11px] text-clawdos-text-muted mt-3">
+        ClawdOS can make mistakes. Verify important information.
       </p>
     </div>
   );

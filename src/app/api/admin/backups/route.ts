@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin";
 import path from "path";
 
-const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
+const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://clawdos-orchestrator:3001";
 
 async function fetchOrch(endpoint: string, opts?: RequestInit) {
   try {
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({
       success: false,
-      error: "Orchestrator backup endpoint not available. Run manually: docker exec jarvis-db pg_dump -U jarvis -d jarvismd | gzip > /root/backups/manual-$(date +%Y%m%d-%H%M%S).sql.gz"
+      error: "Orchestrator backup endpoint not available. Run manually: docker exec clawdos-db pg_dump -U clawdos -d clawdosmd | gzip > /root/backups/manual-$(date +%Y%m%d-%H%M%S).sql.gz"
     }, { status: 503 });
   }
 

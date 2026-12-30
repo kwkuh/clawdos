@@ -4,7 +4,7 @@ import fs from "fs";
 import path from "path";
 
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
-const SETTINGS_PATH = path.join(OPENCLAW_DIR, "jarvis-settings.json");
+const SETTINGS_PATH = path.join(OPENCLAW_DIR, "clawdos-settings.json");
 const GATEWAY_URL = process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
 const SESSION_KEY = "agent:admin:master-claw:main";
 
@@ -27,9 +27,9 @@ function getMasterClawSoul(): string {
   } catch (_e) {}
   // Fallback if SOUL.md is missing
   return [
-    "# Master Claw  -  Jarvis.md Admin Agent",
+    "# Master Claw  -  ClawdOS Admin Agent",
     "",
-    "You are **Master Claw**, the supreme admin agent for Jarvis.md.",
+    "You are **Master Claw**, the supreme admin agent for ClawdOS.",
     "You have full context about the platform: architecture, users, billing, containers, deployments.",
     "You speak to the platform owner/admin. Be direct, technical, and helpful.",
     "If you lack specific real-time data, say so and suggest checking the admin dashboard.",
@@ -77,13 +77,13 @@ export async function POST(req: NextRequest) {
 
     // Handle commands
     if (text === "/start") {
-      await sendTg(chatId, "Master Claw Online\n\nI'm your dedicated admin agent for Jarvis.md. I have full platform context  -  server, containers, users, billing, everything.\n\nJust message me anything.", botToken);
+      await sendTg(chatId, "Master Claw Online\n\nI'm your dedicated admin agent for ClawdOS. I have full platform context  -  server, containers, users, billing, everything.\n\nJust message me anything.", botToken);
       return NextResponse.json({ ok: true });
     }
 
     if (text === "/status") {
       try {
-        const orchUrl = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
+        const orchUrl = process.env.ORCHESTRATOR_URL || "http://clawdos-orchestrator:3001";
         const metricsRes = await fetch(`${orchUrl}/metrics`);
         const metrics = await metricsRes.json();
         const containers = metrics.containers || [];

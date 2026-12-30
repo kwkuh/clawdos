@@ -42,7 +42,7 @@ async function getSessionUserId(): Promise<string | null> {
   try {
     const cookieStore = cookies();
     const tokenCookie =
-      cookieStore.get("jarvis.session-token") ||
+      cookieStore.get("clawdos.session-token") ||
       cookieStore.get("__Secure-next-auth.session-token") ||
       cookieStore.get("next-auth.session-token");
     if (tokenCookie) {

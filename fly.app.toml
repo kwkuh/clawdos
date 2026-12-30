@@ -1,7 +1,7 @@
-# fly.toml — jarvis-app (Next.js + BullMQ worker process)
-# Deploy with: fly deploy --config fly.app.toml --app jarvis-app
+# fly.toml — clawdos-app (Next.js + BullMQ worker process)
+# Deploy with: fly deploy --config fly.app.toml --app clawdos-app
 
-app = "jarvis-app"
+app = "clawdos-app"
 primary_region = "sin"
 
 [build]
@@ -14,7 +14,7 @@ primary_region = "sin"
   NODE_ENV = "production"
   PORT = "3000"
   NODE_OPTIONS = "--max-old-space-size=896"
-  ORCHESTRATOR_URL = "http://jarvis-orchestrator.internal:3001"
+  ORCHESTRATOR_URL = "http://clawdos-orchestrator.internal:3001"
   # REDIS_URL -> set via fly secrets (see FLY_CREDENTIALS.md)
   # DATABASE_URL, NEXTAUTH_SECRET etc. -> fly secrets set
 
@@ -46,4 +46,4 @@ primary_region = "sin"
 [[mounts]]
   source = "openclaw_data"
   destination = "/var/openclaw"
-  # Holds: device-identity.json, jarvis-settings.json, workspace/
+  # Holds: device-identity.json, clawdos-settings.json, workspace/

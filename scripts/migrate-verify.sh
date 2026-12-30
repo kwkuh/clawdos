@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# Jarvis.md — Post-Migration Health Check
+# ClawdOS — Post-Migration Health Check
 # ============================================================
 # Run anytime to verify system integrity
 # ============================================================
@@ -30,12 +30,12 @@ warn_check() {
 }
 
 echo ""
-echo -e "${CYAN}Jarvis.md Health Check${NC}"
+echo -e "${CYAN}ClawdOS Health Check${NC}"
 echo -e "${CYAN}$(date)${NC}"
 echo ""
 
 echo -e "${CYAN}[Containers]${NC}"
-for c in jarvis-app jarvis-db jarvis-redis jarvis-nginx jarvis-openclaw; do
+for c in clawdos-app clawdos-db clawdos-redis clawdos-nginx clawdos-openclaw; do
   check "$c running" "[ \$(docker inspect -f '{{.State.Status}}' $c 2>/dev/null) = 'running' ]"
 done
 
@@ -53,21 +53,21 @@ HTTPS=$(curl -sk -o /dev/null -w '%{http_code}' https://localhost 2>/dev/null)
 check "HTTPS responds (got: $HTTPS)" "[ '$HTTPS' = '200' ] || [ '$HTTPS' = '301' ] || [ '$HTTPS' = '302' ]"
 
 echo -e "\n${CYAN}[Database]${NC}"
-check "PostgreSQL healthy" "docker exec jarvis-db pg_isready -U jarvis -d jarvismd"
+check "PostgreSQL healthy" "docker exec clawdos-db pg_isready -U clawdos -d clawdosmd"
 
-UC=$(docker exec jarvis-db psql -U jarvis -d jarvismd -t -c "SELECT count(*) FROM \"User\"" 2>/dev/null | tr -d ' ')
-CC=$(docker exec jarvis-db psql -U jarvis -d jarvismd -t -c "SELECT count(*) FROM \"Conversation\"" 2>/dev/null | tr -d ' ')
-MC=$(docker exec jarvis-db psql -U jarvis -d jarvismd -t -c "SELECT count(*) FROM \"Message\"" 2>/dev/null | tr -d ' ')
+UC=$(docker exec clawdos-db psql -U clawdos -d clawdosmd -t -c "SELECT count(*) FROM \"User\"" 2>/dev/null | tr -d ' ')
+CC=$(docker exec clawdos-db psql -U clawdos -d clawdosmd -t -c "SELECT count(*) FROM \"Conversation\"" 2>/dev/null | tr -d ' ')
+MC=$(docker exec clawdos-db psql -U clawdos -d clawdosmd -t -c "SELECT count(*) FROM \"Message\"" 2>/dev/null | tr -d ' ')
 echo -e "  📊 Users: $UC | Conversations: $CC | Messages: $MC"
 
 check "Users exist (count: $UC)" "[ '$UC' -gt 0 ] 2>/dev/null"
 
 echo -e "\n${CYAN}[Redis]${NC}"
-check "Redis healthy" "docker exec jarvis-redis redis-cli ping | grep -q PONG"
+check "Redis healthy" "docker exec clawdos-redis redis-cli ping | grep -q PONG"
 
 echo -e "\n${CYAN}[OpenClaw]${NC}"
 check "Config exists" "[ -f /root/.openclaw/openclaw.json ]"
-check "Settings exists" "[ -f /root/.openclaw/jarvis-settings.json ]"
+check "Settings exists" "[ -f /root/.openclaw/clawdos-settings.json ]"
 check "Agents dir exists" "[ -d /root/.openclaw/agents ]"
 warn_check "Bridge service active" "systemctl is-active openclaw-bridge"
 
@@ -96,9 +96,9 @@ else
 fi
 
 echo -e "\n${CYAN}[Git]${NC}"
-if [ -d /root/jarvis-md/.git ]; then
-  BRANCH=$(cd /root/jarvis-md && git branch --show-current 2>/dev/null)
-  REMOTE=$(cd /root/jarvis-md && git remote get-url origin 2>/dev/null)
+if [ -d /root/clawdos/.git ]; then
+  BRANCH=$(cd /root/clawdos && git branch --show-current 2>/dev/null)
+  REMOTE=$(cd /root/clawdos && git remote get-url origin 2>/dev/null)
   echo -e "  ✅ Git repo: branch=$BRANCH remote=$REMOTE"
   ((PASS++))
 else

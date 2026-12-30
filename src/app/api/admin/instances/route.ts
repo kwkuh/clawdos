@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 
-const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
+const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://clawdos-orchestrator:3001";
 
 export async function GET() {
   try {

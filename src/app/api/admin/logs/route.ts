@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 
-const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
+const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://clawdos-orchestrator:3001";
 
 async function fetchOrch(path: string) {
   const res = await fetch(`${ORCH_URL}${path}`, { signal: AbortSignal.timeout(15000) });

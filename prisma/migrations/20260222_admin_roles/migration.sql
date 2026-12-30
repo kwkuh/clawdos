@@ -17,9 +17,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS "AdminUser_userId_key" ON "AdminUser"("userId"
 ALTER TABLE "AdminUser" ADD CONSTRAINT "AdminUser_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
--- Seed super admin (kuhlaksana@gmail.com)
+-- Seed super admin (admin@clawdos.com)
 INSERT INTO "AdminUser" ("id", "userId", "role", "permissions", "addedBy")
 SELECT gen_random_uuid()::text, u."id", 'super_admin', '[]'::jsonb, NULL
 FROM "User" u
-WHERE u."email" = 'kuhlaksana@gmail.com'
+WHERE u."email" = 'admin@clawdos.com'
 ON CONFLICT ("userId") DO NOTHING;

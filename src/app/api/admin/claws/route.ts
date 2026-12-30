@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-const ADMIN_EMAILS = ["kuhlaksana@gmail.com"];
+const ADMIN_EMAILS = [process.env.SUPER_ADMIN_EMAIL || "admin@clawdos.com"];
 
 export async function GET() {
   const session = await getServerSession(authOptions);

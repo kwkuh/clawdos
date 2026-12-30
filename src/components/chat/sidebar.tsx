@@ -82,7 +82,7 @@ export function Sidebar({ conversations, activeId, isOpen, onToggle, onSelect, o
     setEditingId(null);
   };
 
-  const isAdmin = session?.user?.email === "kuhlaksana@gmail.com";
+  const isAdmin = Boolean(process.env.NEXT_PUBLIC_ADMIN_EMAIL && session?.user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL);
   const activeNav = navItems.find(n => pathname.startsWith(n.href))?.id || "chat";
 
   // Collapsed sidebar  -  icon only
@@ -111,7 +111,7 @@ export function Sidebar({ conversations, activeId, isOpen, onToggle, onSelect, o
         <Link href="/" className="flex items-center gap-2.5 group">
           <LobsterIcon size={22} className="text-[#E23D28] transition-transform duration-700 group-hover:rotate-12" />
           <div className="flex items-baseline gap-1.5">
-            <span className="font-semibold text-sm text-white/90 tracking-tight">Jarvis<span className="text-[#E23D28]">.md</span></span>
+            <span className="font-semibold text-sm text-white/90 tracking-tight">ClawdOS<span className="text-[#E23D28]">.md</span></span>
             <span className="text-[9px] text-white/20 uppercase tracking-widest">beta</span>
           </div>
         </Link>

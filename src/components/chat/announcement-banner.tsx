@@ -15,7 +15,7 @@ export function AnnouncementBanner() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    const dismissedKey = "jarvis_announcement_dismissed";
+    const dismissedKey = "clawdos_announcement_dismissed";
     fetch("/api/admin/announcements")
       .then(r => r.json())
       .then(d => {
@@ -29,7 +29,7 @@ export function AnnouncementBanner() {
   }, []);
 
   const dismiss = () => {
-    if (banner?.message) localStorage.setItem("jarvis_announcement_dismissed", banner.message);
+    if (banner?.message) localStorage.setItem("clawdos_announcement_dismissed", banner.message);
     setDismissed(true);
   };
 

@@ -1,12 +1,12 @@
-# fly.toml — jarvis-openclaw (main/admin OpenClaw agent)
-# Internal-only: accessible via ws://jarvis-openclaw.internal:18790
+# fly.toml — clawdos-openclaw (main/admin OpenClaw agent)
+# Internal-only: accessible via ws://clawdos-openclaw.internal:18790
 # NO [[services]] = not exposed publicly
 
-app = "jarvis-openclaw"
+app = "clawdos-openclaw"
 primary_region = "sin"
 
 [build]
-  image = "registry.fly.io/jarvis-openclaw:latest"
+  image = "registry.fly.io/clawdos-openclaw:latest"
 
 [env]
   ENABLE_SOCAT = "true"

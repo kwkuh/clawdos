@@ -8,7 +8,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 
-const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || "kuhlaksana@gmail.com";
+const SUPER_ADMIN_EMAIL = process.env.SUPER_ADMIN_EMAIL || "admin@clawdos.com";
 
 export async function POST() {
   try {
@@ -64,7 +64,7 @@ export async function GET() {
       bootstrapped: false,
       message: "No admins exist. POST to this endpoint while logged in as the super_admin email.",
       loggedInAs: session?.user?.email || null,
-      superAdminEmail: process.env.SUPER_ADMIN_EMAIL || "kuhlaksana@gmail.com",
+      superAdminEmail: process.env.SUPER_ADMIN_EMAIL || "admin@clawdos.com",
     });
   } catch (e: any) {
     return NextResponse.json({ error: e.message }, { status: 500 });

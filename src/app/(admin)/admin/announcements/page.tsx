@@ -99,7 +99,7 @@ export default function AnnouncementsPage() {
         <div className="space-y-1">
           <label className="text-xs font-medium" style={{ color: "var(--admin-text-muted)" }}>CTA Link (optional)</label>
           <input value={ann.link} onChange={e => setAnn(a => ({ ...a, link: e.target.value }))}
-            className="admin-input w-full" placeholder="https://jarvis.md/billing or /billing" />
+            className="admin-input w-full" placeholder="https://clawdos.com/billing or /billing" />
         </div>
 
         {/* Live Preview */}

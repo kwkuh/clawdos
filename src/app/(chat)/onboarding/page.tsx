@@ -51,7 +51,7 @@ export default function OnboardingPage() {
   const { data: session } = useSession();
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [agentName, setAgentName] = useState("Jarvis");
+  const [agentName, setAgentName] = useState("ClawdOS");
   const [personality, setPersonality] = useState("");
   const [useCase, setUseCase] = useState("");
   const [deploying, setDeploying] = useState(false);
@@ -108,11 +108,11 @@ export default function OnboardingPage() {
   const canProceed = step === 0 ? agentName.trim().length > 0 : step === 1 ? !!personality : step === 2 ? !!useCase : true;
 
   return (
-    <div className="min-h-screen bg-jarvis-bg flex items-center justify-center relative overflow-hidden">
+    <div className="min-h-screen bg-clawdos-bg flex items-center justify-center relative overflow-hidden">
       {/* Ambient */}
       <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-[-20%] left-[10%] w-[600px] h-[600px] bg-jarvis-bg-secondary/40 rounded-full blur-[200px]" />
-        <div className="absolute bottom-[-20%] right-[-5%] w-[500px] h-[500px] bg-jarvis-accent/[0.04] rounded-full blur-[160px]" />
+        <div className="absolute top-[-20%] left-[10%] w-[600px] h-[600px] bg-clawdos-bg-secondary/40 rounded-full blur-[200px]" />
+        <div className="absolute bottom-[-20%] right-[-5%] w-[500px] h-[500px] bg-clawdos-accent/[0.04] rounded-full blur-[160px]" />
       </div>
 
       <div className="w-full max-w-xl mx-auto px-6 relative z-10">
@@ -121,8 +121,8 @@ export default function OnboardingPage() {
           <div className="flex items-center justify-center gap-2 mb-12">
             {[0, 1, 2, 3].map(i => (
               <div key={i} className="flex items-center gap-2">
-                <div className={`w-2.5 h-2.5 rounded-full transition-all duration-500 ${step >= i ? "bg-jarvis-accent scale-110" : "bg-white/[0.1]"}`} />
-                {i < 3 && <div className={`w-8 h-px transition-all duration-500 ${step > i ? "bg-jarvis-accent" : "bg-white/[0.08]"}`} />}
+                <div className={`w-2.5 h-2.5 rounded-full transition-all duration-500 ${step >= i ? "bg-clawdos-accent scale-110" : "bg-white/[0.1]"}`} />
+                {i < 3 && <div className={`w-8 h-px transition-all duration-500 ${step > i ? "bg-clawdos-accent" : "bg-white/[0.08]"}`} />}
               </div>
             ))}
           </div>
@@ -132,22 +132,22 @@ export default function OnboardingPage() {
           {/* STEP 0: Name */}
           {step === 0 && (
             <motion.div key="name" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.4 }} className="text-center">
-              <div className="w-16 h-16 rounded-2xl bg-jarvis-accent/15 border border-jarvis-accent/25 flex items-center justify-center mx-auto mb-6">
-                <Bot className="w-8 h-8 text-jarvis-accent" />
+              <div className="w-16 h-16 rounded-2xl bg-clawdos-accent/15 border border-clawdos-accent/25 flex items-center justify-center mx-auto mb-6">
+                <Bot className="w-8 h-8 text-clawdos-accent" />
               </div>
               <h1 className="text-display-sm text-gradient-subtle mb-2">Name your AI agent</h1>
-              <p className="text-body-sm text-jarvis-text-secondary mb-8">This is your private agent. Give it a name that feels right.</p>
+              <p className="text-body-sm text-clawdos-text-secondary mb-8">This is your private agent. Give it a name that feels right.</p>
               <div className="max-w-xs mx-auto">
                 <input
                   type="text" value={agentName} onChange={e => setAgentName(e.target.value)}
-                  placeholder="e.g. Jarvis, Atlas, Nova..."
+                  placeholder="e.g. ClawdOS, Atlas, Nova..."
                   className="input-glass text-center text-lg font-medium"
                   autoFocus
                 />
                 <div className="flex flex-wrap gap-2 justify-center mt-4">
-                  {["Jarvis", "Atlas", "Nova", "Sage", "Pixel", "Rex"].map(n => (
+                  {["ClawdOS", "Atlas", "Nova", "Sage", "Pixel", "Rex"].map(n => (
                     <button key={n} onClick={() => setAgentName(n)}
-                      className={`px-3 py-1 rounded-full text-body-sm transition-all ${agentName === n ? "bg-jarvis-accent/20 text-jarvis-accent border border-jarvis-accent/30" : "bg-white/[0.04] text-jarvis-text-muted border border-white/[0.06] hover:border-white/[0.12]"}`}>
+                      className={`px-3 py-1 rounded-full text-body-sm transition-all ${agentName === n ? "bg-clawdos-accent/20 text-clawdos-accent border border-clawdos-accent/30" : "bg-white/[0.04] text-clawdos-text-muted border border-white/[0.06] hover:border-white/[0.12]"}`}>
                       {n}
                     </button>
                   ))}
@@ -160,14 +160,14 @@ export default function OnboardingPage() {
           {step === 1 && (
             <motion.div key="personality" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.4 }} className="text-center">
               <h1 className="text-display-sm text-gradient-subtle mb-2">Choose a personality</h1>
-              <p className="text-body-sm text-jarvis-text-secondary mb-8">How should <span className="text-jarvis-accent font-medium">{agentName}</span> communicate with you?</p>
+              <p className="text-body-sm text-clawdos-text-secondary mb-8">How should <span className="text-clawdos-accent font-medium">{agentName}</span> communicate with you?</p>
               <div className="grid grid-cols-2 gap-3 max-w-lg mx-auto">
                 {personalities.map(p => (
                   <button key={p.id} onClick={() => setPersonality(p.id)}
-                    className={`text-left p-4 rounded-xl border transition-all duration-300 ${personality === p.id ? "border-jarvis-accent/40 bg-jarvis-accent/[0.06]" : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12]"}`}>
+                    className={`text-left p-4 rounded-xl border transition-all duration-300 ${personality === p.id ? "border-clawdos-accent/40 bg-clawdos-accent/[0.06]" : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12]"}`}>
                     <p.icon className={`w-5 h-5 mb-2 ${p.color}`} />
-                    <div className="text-body-sm font-medium text-jarvis-text-primary">{p.name}</div>
-                    <div className="text-micro text-jarvis-text-muted mt-0.5">{p.desc}</div>
+                    <div className="text-body-sm font-medium text-clawdos-text-primary">{p.name}</div>
+                    <div className="text-micro text-clawdos-text-muted mt-0.5">{p.desc}</div>
                   </button>
                 ))}
               </div>
@@ -178,14 +178,14 @@ export default function OnboardingPage() {
           {step === 2 && (
             <motion.div key="usecase" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.4 }} className="text-center">
               <h1 className="text-display-sm text-gradient-subtle mb-2">Primary use case</h1>
-              <p className="text-body-sm text-jarvis-text-secondary mb-8">Pick the primary focus. <span className="text-jarvis-accent font-medium">{agentName}</span> can do everything, but this optimizes responses.</p>
+              <p className="text-body-sm text-clawdos-text-secondary mb-8">Pick the primary focus. <span className="text-clawdos-accent font-medium">{agentName}</span> can do everything, but this optimizes responses.</p>
               <div className="grid grid-cols-2 gap-3 max-w-lg mx-auto">
                 {useCases.map(u => (
                   <button key={u.id} onClick={() => setUseCase(u.id)}
-                    className={`text-left p-4 rounded-xl border transition-all duration-300 ${useCase === u.id ? "border-jarvis-accent/40 bg-jarvis-accent/[0.06]" : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12]"}`}>
-                    <u.icon className="w-5 h-5 mb-2 text-jarvis-text-secondary" />
-                    <div className="text-body-sm font-medium text-jarvis-text-primary">{u.name}</div>
-                    <div className="text-micro text-jarvis-text-muted mt-0.5">{u.desc}</div>
+                    className={`text-left p-4 rounded-xl border transition-all duration-300 ${useCase === u.id ? "border-clawdos-accent/40 bg-clawdos-accent/[0.06]" : "border-white/[0.06] bg-white/[0.02] hover:border-white/[0.12]"}`}>
+                    <u.icon className="w-5 h-5 mb-2 text-clawdos-text-secondary" />
+                    <div className="text-body-sm font-medium text-clawdos-text-primary">{u.name}</div>
+                    <div className="text-micro text-clawdos-text-muted mt-0.5">{u.desc}</div>
                   </button>
                 ))}
               </div>
@@ -195,19 +195,19 @@ export default function OnboardingPage() {
           {/* STEP 3: Review + Deploy */}
           {step === 3 && !deploying && (
             <motion.div key="deploy" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} transition={{ duration: 0.4 }} className="text-center">
-              <div className="w-16 h-16 rounded-2xl bg-jarvis-accent/15 border border-jarvis-accent/25 flex items-center justify-center mx-auto mb-6">
-                <Rocket className="w-8 h-8 text-jarvis-accent" />
+              <div className="w-16 h-16 rounded-2xl bg-clawdos-accent/15 border border-clawdos-accent/25 flex items-center justify-center mx-auto mb-6">
+                <Rocket className="w-8 h-8 text-clawdos-accent" />
               </div>
               <h1 className="text-display-sm text-gradient-subtle mb-2">Ready to deploy</h1>
-              <p className="text-body-sm text-jarvis-text-secondary mb-8">Your agent is configured and private  -  only you can access it.</p>
+              <p className="text-body-sm text-clawdos-text-secondary mb-8">Your agent is configured and private  -  only you can access it.</p>
               <div className="max-w-sm mx-auto rounded-2xl border border-white/[0.06] bg-white/[0.02] p-6 text-left space-y-4 mb-8">
-                <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Agent Name</span><span className="text-body-sm text-jarvis-text-primary font-medium">{agentName}</span></div>
+                <div className="flex justify-between"><span className="text-body-sm text-clawdos-text-muted">Agent Name</span><span className="text-body-sm text-clawdos-text-primary font-medium">{agentName}</span></div>
                 <div className="w-full h-px bg-white/[0.04]" />
-                <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Personality</span><span className="text-body-sm text-jarvis-text-primary font-medium">{personalities.find(p => p.id === personality)?.name}</span></div>
+                <div className="flex justify-between"><span className="text-body-sm text-clawdos-text-muted">Personality</span><span className="text-body-sm text-clawdos-text-primary font-medium">{personalities.find(p => p.id === personality)?.name}</span></div>
                 <div className="w-full h-px bg-white/[0.04]" />
-                <div className="flex justify-between"><span className="text-body-sm text-jarvis-text-muted">Primary Use</span><span className="text-body-sm text-jarvis-text-primary font-medium">{useCases.find(u => u.id === useCase)?.name}</span></div>
+                <div className="flex justify-between"><span className="text-body-sm text-clawdos-text-muted">Primary Use</span><span className="text-body-sm text-clawdos-text-primary font-medium">{useCases.find(u => u.id === useCase)?.name}</span></div>
                 <div className="w-full h-px bg-white/[0.04]" />
-                <div className="flex justify-between items-center"><span className="text-body-sm text-jarvis-text-muted">Privacy</span><span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">Private * Isolated</span></div>
+                <div className="flex justify-between items-center"><span className="text-body-sm text-clawdos-text-muted">Privacy</span><span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-2 py-0.5">Private * Isolated</span></div>
               </div>
             </motion.div>
           )}
@@ -216,11 +216,11 @@ export default function OnboardingPage() {
           {deploying && (
             <motion.div key="terminal" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="text-center">
               <div className="flex items-center gap-2 mb-4 justify-center">
-                <Terminal className="w-4 h-4 text-jarvis-accent" />
+                <Terminal className="w-4 h-4 text-clawdos-accent" />
                 <span className="text-[11px] text-white/40 uppercase tracking-widest font-medium">
                   {done ? "Deployment complete" : `Deploying ${agentName}...`}
                 </span>
-                {!done && <span className="w-1.5 h-1.5 rounded-full bg-jarvis-accent animate-pulse" />}
+                {!done && <span className="w-1.5 h-1.5 rounded-full bg-clawdos-accent animate-pulse" />}
                 {done && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
               </div>
 
@@ -231,7 +231,7 @@ export default function OnboardingPage() {
                   <div className="w-3 h-3 rounded-full bg-red-500/70" />
                   <div className="w-3 h-3 rounded-full bg-amber-500/70" />
                   <div className="w-3 h-3 rounded-full bg-emerald-500/70" />
-                  <span className="text-[11px] text-white/20 ml-2 font-mono">jarvis-deploy  -  {agentName.toLowerCase()}</span>
+                  <span className="text-[11px] text-white/20 ml-2 font-mono">clawdos-deploy  -  {agentName.toLowerCase()}</span>
                 </div>
                 {/* Log output */}
                 <div ref={logRef} className="p-4 h-52 overflow-y-auto font-mono text-[12px] leading-6 text-left">
@@ -253,7 +253,7 @@ export default function OnboardingPage() {
                     </motion.div>
                   ))}
                   {!done && logIdx < logs.length && (
-                    <span className="inline-block w-2 h-4 bg-jarvis-accent/70 animate-pulse ml-0.5" />
+                    <span className="inline-block w-2 h-4 bg-clawdos-accent/70 animate-pulse ml-0.5" />
                   )}
                 </div>
               </div>
@@ -261,7 +261,7 @@ export default function OnboardingPage() {
               {/* Progress bar */}
               <div className="mt-4 h-[2px] bg-white/[0.04] rounded-full overflow-hidden">
                 <motion.div
-                  className="h-full bg-jarvis-accent rounded-full"
+                  className="h-full bg-clawdos-accent rounded-full"
                   initial={{ width: "0%" }}
                   animate={{ width: done ? "100%" : `${Math.min(95, (logIdx / logs.length) * 100)}%` }}
                   transition={{ duration: 0.3, ease: "easeOut" }}

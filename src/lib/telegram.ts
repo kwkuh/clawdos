@@ -1,6 +1,6 @@
 import fs from "fs";
 
-const SETTINGS_PATH = "/root/.openclaw/jarvis-settings.json";
+const SETTINGS_PATH = "/root/.openclaw/clawdos-settings.json";
 
 function getSettings(): any {
   try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch (_e) { return {}; }

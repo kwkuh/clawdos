@@ -9,7 +9,7 @@ NC='\033[0m'
 
 echo -e "${CYAN}"
 echo "╔══════════════════════════════════════════╗"
-echo "║  🚀 Jarvis.md Deploy Script             ║"
+echo "║  🚀 ClawdOS Deploy Script             ║"
 echo "║  v0.2.0 — OpenClaw Backend Edition       ║"
 echo "╚══════════════════════════════════════════╝"
 echo -e "${NC}"
@@ -39,10 +39,10 @@ if [ ! -f .env ]; then
     sed -i "s|generate-with-openssl-rand-base64-32|${NEXTAUTH_SECRET}|g" .env
     sed -i "s|ENCRYPTION_KEY=|ENCRYPTION_KEY=${ENCRYPTION_KEY}|g" .env
     sed -i "s|your-secure-password|${DB_PASSWORD}|g" .env
-    sed -i "s|JARVIS_GATEWAY_TOKEN_REPLACE_ME|${GATEWAY_TOKEN}|g" .env
+    sed -i "s|CLAWDOS_GATEWAY_TOKEN_REPLACE_ME|${GATEWAY_TOKEN}|g" .env
 
     # Also update OpenClaw config with the gateway token
-    sed -i "s|JARVIS_GATEWAY_TOKEN_REPLACE_ME|${GATEWAY_TOKEN}|g" openclaw/openclaw.json
+    sed -i "s|CLAWDOS_GATEWAY_TOKEN_REPLACE_ME|${GATEWAY_TOKEN}|g" openclaw/openclaw.json
 
     echo -e "${GREEN}✅ .env created with auto-generated secrets${NC}"
     echo -e "${YELLOW}⚠️  Edit .env to add: OAuth credentials + Stripe keys + LLM API keys${NC}"
@@ -57,7 +57,7 @@ if [ ! -f nginx/ssl/fullchain.pem ]; then
     openssl req -x509 -nodes -days 30 -newkey rsa:2048 \
         -keyout nginx/ssl/privkey.pem \
         -out nginx/ssl/fullchain.pem \
-        -subj "/CN=jarvis.md" 2>/dev/null
+        -subj "/CN=clawdos.com" 2>/dev/null
     echo -e "${GREEN}✅ Self-signed cert created${NC}"
 fi
 
@@ -100,29 +100,29 @@ fi
 
 # Check Next.js app
 if curl -sf http://localhost:3000 > /dev/null 2>&1; then
-    echo -e "${GREEN}✅ Jarvis.md App: HEALTHY${NC}"
+    echo -e "${GREEN}✅ ClawdOS App: HEALTHY${NC}"
 else
-    echo -e "${YELLOW}⚠️  Jarvis.md App: starting up...${NC}"
+    echo -e "${YELLOW}⚠️  ClawdOS App: starting up...${NC}"
 fi
 
 echo ""
 echo -e "${GREEN}╔══════════════════════════════════════════╗"
-echo -e "║     ✅ Jarvis.md is LIVE!                ║"
+echo -e "║     ✅ ClawdOS is LIVE!                ║"
 echo -e "║     Backend: OpenClaw Agent Runtime      ║"
 echo -e "╚══════════════════════════════════════════╝${NC}"
 echo ""
 echo -e "  🌐 App:      http://localhost:3000"
 echo -e "  🦞 OpenClaw: http://localhost:18789 (internal)"
-echo -e "  🌐 Public:   https://jarvis.md (after DNS + SSL)"
+echo -e "  🌐 Public:   https://clawdos.com (after DNS + SSL)"
 echo ""
 echo -e "${YELLOW}Architecture:${NC}"
-echo -e "  Browser → Jarvis.md (Next.js) → OpenClaw Gateway (ws://)"
+echo -e "  Browser → ClawdOS (Next.js) → OpenClaw Gateway (ws://)"
 echo -e "         → Auth, Billing, UI       → Agent, Tools, Memory"
 echo ""
 echo -e "${YELLOW}Next steps:${NC}"
 echo -e "  1. Edit .env — add LLM API keys (ANTHROPIC_API_KEY, OPENAI_API_KEY)"
 echo -e "  2. Edit .env — add OAuth credentials (Google/GitHub)"
-echo -e "  3. Point jarvis.md DNS A record → this server IP"
+echo -e "  3. Point clawdos.com DNS A record → this server IP"
 echo -e "  4. Setup SSL: certbot (instructions in nginx config)"
 echo -e "  5. docker compose restart"
 echo ""

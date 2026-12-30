@@ -50,15 +50,15 @@ export default function ProvidersPage() {
     <div className="p-8 max-w-5xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Server className="w-5 h-5 text-jarvis-accent" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-clawdos-accent/20 to-clawdos-accent/5 flex items-center justify-center">
+            <Server className="w-5 h-5 text-clawdos-accent" />
           </div>
           <div>
             <h1 className="text-xl font-bold text-[#1A1A1A]">LLM Providers</h1>
             <p className="text-body-sm text-[#9B9B9B]">Manage API providers and endpoints</p>
           </div>
         </div>
-        <button onClick={() => setAdding(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E23D28]/[0.06] text-jarvis-accent text-xs font-medium hover:bg-[#E23D28]/[0.1]">
+        <button onClick={() => setAdding(true)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E23D28]/[0.06] text-clawdos-accent text-xs font-medium hover:bg-[#E23D28]/[0.1]">
           <Plus className="w-3.5 h-3.5" /> Add Provider
         </button>
       </div>
@@ -120,7 +120,7 @@ export default function ProvidersPage() {
               {editing === p.id && (
                 <div className="flex justify-end gap-2">
                   <button onClick={() => setEditing(null)} className="px-3 py-1.5 text-xs text-[#9B9B9B] hover:bg-black/[0.04] rounded-lg">Cancel</button>
-                  <button onClick={() => saveProvider(p.id)} className="px-3 py-1.5 text-xs bg-jarvis-accent text-white rounded-lg hover:bg-jarvis-accent/90">Save</button>
+                  <button onClick={() => saveProvider(p.id)} className="px-3 py-1.5 text-xs bg-clawdos-accent text-white rounded-lg hover:bg-clawdos-accent/90">Save</button>
                 </div>
               )}
             </div>
@@ -128,7 +128,7 @@ export default function ProvidersPage() {
 
           {/* Add provider form */}
           {adding && (
-            <div className="bg-jarvis-accent/[0.03] border border-jarvis-accent/10 rounded-2xl p-5 space-y-4">
+            <div className="bg-clawdos-accent/[0.03] border border-clawdos-accent/10 rounded-2xl p-5 space-y-4">
               <h3 className="text-sm font-semibold text-[#1A1A1A]">New Provider</h3>
               <div className="grid grid-cols-2 gap-3">
                 <input value={newForm.name} onChange={e => setNewForm({ ...newForm, name: e.target.value })} placeholder="name (e.g. openai)"
@@ -142,7 +142,7 @@ export default function ProvidersPage() {
               </div>
               <div className="flex justify-end gap-2">
                 <button onClick={() => setAdding(false)} className="px-3 py-1.5 text-xs text-[#9B9B9B] hover:bg-black/[0.04] rounded-lg">Cancel</button>
-                <button onClick={addProvider} className="px-3 py-1.5 text-xs bg-jarvis-accent text-white rounded-lg hover:bg-jarvis-accent/90">Create</button>
+                <button onClick={addProvider} className="px-3 py-1.5 text-xs bg-clawdos-accent text-white rounded-lg hover:bg-clawdos-accent/90">Create</button>
               </div>
             </div>
           )}

@@ -20,7 +20,7 @@ export async function GET() {
     });
   } catch (_e) {
     return NextResponse.json({
-      platform: { name: "Jarvis.md", tagline: "AI Agents Without Infrastructure" },
+      platform: { name: "ClawdOS", tagline: "AI Agents Without Infrastructure" },
       branding: { accentColor: "#E23D28" },
       content: {
         heroTitle: "Your AI Agent, Always On",

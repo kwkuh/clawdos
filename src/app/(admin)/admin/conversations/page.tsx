@@ -97,7 +97,7 @@ export default function ConversationsPage() {
               m.role === "user"
                 ? "bg-black/[0.03] border border-black/[0.06] ml-8"
                 : m.role === "assistant"
-                  ? "bg-jarvis-accent/[0.04] border border-jarvis-accent/[0.1] mr-8"
+                  ? "bg-clawdos-accent/[0.04] border border-clawdos-accent/[0.1] mr-8"
                   : "bg-yellow-50 border border-yellow-200/50 mx-16 text-center text-[11px]"
             )}>
               <div className="flex items-center gap-2 mb-2">
@@ -106,8 +106,8 @@ export default function ConversationsPage() {
                     <User className="w-3 h-3 text-[#6B6B6B]" />
                   </div>
                 ) : m.role === "assistant" ? (
-                  <div className="w-5 h-5 rounded-full bg-jarvis-accent/20 flex items-center justify-center">
-                    <Bot className="w-3 h-3 text-jarvis-accent" />
+                  <div className="w-5 h-5 rounded-full bg-clawdos-accent/20 flex items-center justify-center">
+                    <Bot className="w-3 h-3 text-clawdos-accent" />
                   </div>
                 ) : null}
                 <span className="text-[10px] font-semibold text-[#9B9B9B] uppercase">{m.role}</span>
@@ -136,8 +136,8 @@ export default function ConversationsPage() {
     <div className="p-8 max-w-6xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <MessageSquare className="w-5 h-5 text-jarvis-accent" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-clawdos-accent/20 to-clawdos-accent/5 flex items-center justify-center">
+            <MessageSquare className="w-5 h-5 text-clawdos-accent" />
           </div>
           <div>
             <h1 className="text-xl font-bold text-[#1A1A1A]">Conversations</h1>
@@ -156,7 +156,7 @@ export default function ConversationsPage() {
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#9B9B9B]" />
         <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
           placeholder="Search by title, user name, or email..."
-          className="w-full pl-10 pr-4 py-2.5 bg-white/[0.02] border border-black/[0.08] rounded-xl text-sm text-[#1A1A1A] focus:outline-none focus:border-jarvis-accent/30" />
+          className="w-full pl-10 pr-4 py-2.5 bg-white/[0.02] border border-black/[0.08] rounded-xl text-sm text-[#1A1A1A] focus:outline-none focus:border-clawdos-accent/30" />
       </div>
 
       {/* Table */}
@@ -200,7 +200,7 @@ export default function ConversationsPage() {
                   </div>
                 </td>
                 <td className="px-4 py-3">
-                  <span className="text-[10px] px-1.5 py-0.5 bg-jarvis-accent/10 text-jarvis-accent rounded font-medium">
+                  <span className="text-[10px] px-1.5 py-0.5 bg-clawdos-accent/10 text-clawdos-accent rounded font-medium">
                     {c.user?.agentName || " - "}
                   </span>
                 </td>
@@ -234,7 +234,7 @@ export default function ConversationsPage() {
       {/* Loading overlay for detail */}
       {detailLoading && (
         <div className="fixed inset-0 bg-white/80 flex items-center justify-center z-50">
-          <Loader2 className="w-6 h-6 animate-spin text-jarvis-accent" />
+          <Loader2 className="w-6 h-6 animate-spin text-clawdos-accent" />
         </div>
       )}
     </div>

@@ -104,7 +104,7 @@ export default function SetupPage() {
     <div className="min-h-screen bg-[#0A0A0F] flex items-center justify-center px-5">
       {/* Atmospheric background */}
       <div className="fixed inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-jarvis-accent/[0.03] rounded-full blur-[200px]" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-clawdos-accent/[0.03] rounded-full blur-[200px]" />
       </div>
 
       <motion.div
@@ -120,7 +120,7 @@ export default function SetupPage() {
             transition={{ duration: 2, repeat: status === 'loading' ? Infinity : 0, ease: 'easeInOut' }}
             className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/[0.04] border border-white/[0.08] mb-5"
           >
-            <LobsterIcon size={32} className="text-jarvis-accent" />
+            <LobsterIcon size={32} className="text-clawdos-accent" />
           </motion.div>
           <h1 className="font-serif text-[1.8rem] text-white/90 mb-2">
             {status === 'ready' ? (
@@ -155,7 +155,7 @@ export default function SetupPage() {
                 transition={{ delay: i * 0.1 + 0.3, type: 'spring', stiffness: 80, damping: 18 }}
                 className={`flex items-center gap-4 p-4 rounded-xl border transition-all duration-700 ${
                   isComplete
-                    ? 'bg-jarvis-accent/[0.04] border-jarvis-accent/[0.15]'
+                    ? 'bg-clawdos-accent/[0.04] border-clawdos-accent/[0.15]'
                     : isActive
                     ? 'bg-white/[0.03] border-white/[0.1]'
                     : 'bg-white/[0.01] border-white/[0.04]'
@@ -163,14 +163,14 @@ export default function SetupPage() {
               >
                 <div className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-all duration-700 ${
                   isComplete
-                    ? 'bg-jarvis-accent/20'
+                    ? 'bg-clawdos-accent/20'
                     : isActive
                     ? 'bg-white/[0.06]'
                     : 'bg-white/[0.02]'
                 }`}>
                   {isComplete ? (
                     <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 200 }}>
-                      <Check className="w-4 h-4 text-jarvis-accent" />
+                      <Check className="w-4 h-4 text-clawdos-accent" />
                     </motion.div>
                   ) : isActive ? (
                     <Loader2 className="w-4 h-4 text-white/50 animate-spin" />
@@ -204,7 +204,7 @@ export default function SetupPage() {
             </div>
             <button
               onClick={() => { setStatus('loading'); setCurrentStep(0); setError(''); provision(); }}
-              className="text-[13px] font-medium text-jarvis-accent hover:text-jarvis-accent-hover transition-colors"
+              className="text-[13px] font-medium text-clawdos-accent hover:text-clawdos-accent-hover transition-colors"
             >
               Try again
             </button>
@@ -215,7 +215,7 @@ export default function SetupPage() {
         {status === 'loading' && (
           <div className="w-full h-1 bg-white/[0.04] rounded-full overflow-hidden">
             <motion.div
-              className="h-full bg-jarvis-accent/40 rounded-full"
+              className="h-full bg-clawdos-accent/40 rounded-full"
               initial={{ width: '0%' }}
               animate={{ width: `${Math.min((currentStep + 1) * 25, 90)}%` }}
               transition={{ duration: 2, ease: 'easeOut' }}
@@ -225,8 +225,8 @@ export default function SetupPage() {
 
         {/* Success state */}
         {status === 'ready' && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full h-1 bg-jarvis-accent/20 rounded-full overflow-hidden">
-            <div className="h-full w-full bg-jarvis-accent/60 rounded-full" />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full h-1 bg-clawdos-accent/20 rounded-full overflow-hidden">
+            <div className="h-full w-full bg-clawdos-accent/60 rounded-full" />
           </motion.div>
         )}
       </motion.div>

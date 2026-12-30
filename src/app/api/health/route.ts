@@ -1,5 +1,5 @@
 // src/app/api/health/route.ts
-// Comprehensive health check for all Jarvis.md services.
+// Comprehensive health check for all ClawdOS services.
 // Returns 200 if all healthy, 503 if any critical service is down.
 // Safe to call from UptimeRobot / any external monitor.
 // No auth required (intentionally public).

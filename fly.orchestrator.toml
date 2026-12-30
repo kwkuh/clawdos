@@ -1,8 +1,8 @@
-# fly.toml — jarvis-orchestrator
+# fly.toml — clawdos-orchestrator
 # Internal-only service (not exposed to internet)
-# Accessed by jarvis-app via: http://jarvis-orchestrator.internal:3001
+# Accessed by clawdos-app via: http://clawdos-orchestrator.internal:3001
 
-app = "jarvis-orchestrator"
+app = "clawdos-orchestrator"
 primary_region = "sin"
 
 [build]
@@ -10,14 +10,14 @@ primary_region = "sin"
 
 [env]
   PORT = "3001"
-  FLY_AGENTS_APP = "jarvis-agents"
+  FLY_AGENTS_APP = "clawdos-agents"
   FLY_REGION = "sin"
-  OPENCLAW_IMAGE = "registry.fly.io/jarvis-openclaw:latest"
+  OPENCLAW_IMAGE = "registry.fly.io/clawdos-openclaw:latest"
   AGENT_VOLUME_PREFIX = "agent_data_"
   # FLY_API_TOKEN → fly secrets set FLY_API_TOKEN=<token>
 
 # Internal-only: no [[services]] block = not exposed publicly
-# jarvis-app reaches it via: http://jarvis-orchestrator.internal:3001
+# clawdos-app reaches it via: http://clawdos-orchestrator.internal:3001
 
 [[mounts]]
   source = "agents_data"

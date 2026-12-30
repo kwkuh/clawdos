@@ -4,8 +4,8 @@ import { db } from "@/lib/db";
 import fs from "fs";
 import path from "path";
 
-const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "jarvis-settings.json");
-const ADMIN_EMAILS = ["kuhlaksana@gmail.com"];
+const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "clawdos-settings.json");
+const ADMIN_EMAILS = [process.env.SUPER_ADMIN_EMAIL || "admin@clawdos.com"];
 const GATEWAY_URL = process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
 
 function getSettings() {
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
       }
 
       if (text === "/start") {
-        await sendTg(chatId, " *Master Claw  -  Admin Bot*\n\nThis bot is restricted to the platform admin.\n\nIf you\'re the admin, link your account:\n1. Go to jarvis.md/connections\n2. Generate a link code\n3. Send `/link CODE` here", botToken);
+        await sendTg(chatId, " *Master Claw  -  Admin Bot*\n\nThis bot is restricted to the platform admin.\n\nIf you\'re the admin, link your account:\n1. Go to clawdos.com/connections\n2. Generate a link code\n3. Send `/link CODE` here", botToken);
         return NextResponse.json({ ok: true });
       }
 
@@ -81,21 +81,21 @@ export async function POST(req: NextRequest) {
 
     // Admin commands
     if (text === "/start") {
-      await sendTg(chatId, " *Master Claw Online*\n\nI\'m your Jarvis.md platform admin AI. Ask me anything about the server, users, or platform.\n\nCommands:\n/status  -  Server overview\n/containers  -  Container status\n/users  -  User stats\n/help  -  All commands", botToken);
+      await sendTg(chatId, " *Master Claw Online*\n\nI\'m your ClawdOS platform admin AI. Ask me anything about the server, users, or platform.\n\nCommands:\n/status  -  Server overview\n/containers  -  Container status\n/users  -  User stats\n/help  -  All commands", botToken);
       return NextResponse.json({ ok: true });
     }
 
     if (text === "/status" || text === "/containers" || text === "/users") {
       await sendTyping(chatId, botToken);
       try {
-        const metricsRes = await fetch("http://jarvis-orchestrator:3001/metrics", { signal: AbortSignal.timeout(5000) });
+        const metricsRes = await fetch("http://clawdos-orchestrator:3001/metrics", { signal: AbortSignal.timeout(5000) });
         const metrics = metricsRes.ok ? await metricsRes.json() : null;
         const userCount = await db.user.count();
         const msgCount = await db.message.count();
 
         if (text === "/status") {
           const lines = [
-            " *Jarvis.md Status*",
+            " *ClawdOS Status*",
             "",
             ` Users: ${userCount}`,
             ` Messages: ${msgCount}`,

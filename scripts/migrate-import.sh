@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================
-# Jarvis.md Migration — IMPORT (run on NEW server)
+# ClawdOS Migration — IMPORT (run on NEW server)
 # ============================================================
 # Usage: ./migrate-import.sh /path/to/migration-bundle
 # Sets up entire stack from migration export
@@ -20,7 +20,7 @@ fi
 
 echo ""
 echo -e "${CYAN}╔══════════════════════════════════════════════╗${NC}"
-echo -e "${CYAN}║    Jarvis.md — Server Migration Import       ║${NC}"
+echo -e "${CYAN}║    ClawdOS — Server Migration Import       ║${NC}"
 echo -e "${CYAN}╚══════════════════════════════════════════════╝${NC}"
 echo ""
 log "Bundle: $BUNDLE_DIR"
@@ -28,7 +28,7 @@ log "Bundle: $BUNDLE_DIR"
 # Pre-flight check
 step "0/10 — Pre-flight Checks"
 log "Checking bundle contents..."
-REQUIRED_FILES=("db-full.sql.gz" "jarvis-md-src.tar.gz" "env-production" "openclaw-full.tar.gz")
+REQUIRED_FILES=("db-full.sql.gz" "clawdos-src.tar.gz" "env-production" "openclaw-full.tar.gz")
 for f in "${REQUIRED_FILES[@]}"; do
   if [ ! -f "$BUNDLE_DIR/$f" ]; then
     err "Missing required file: $f"
@@ -61,26 +61,26 @@ log "socat + git installed"
 
 # --- 3. Restore Source Code ---
 step "3/10 — Restoring source code"
-if [ -d /root/jarvis-md ]; then
-  warn "Existing /root/jarvis-md found — backing up to /root/jarvis-md.old"
-  mv /root/jarvis-md /root/jarvis-md.old
+if [ -d /root/clawdos ]; then
+  warn "Existing /root/clawdos found — backing up to /root/clawdos.old"
+  mv /root/clawdos /root/clawdos.old
 fi
-tar xzf "$BUNDLE_DIR/jarvis-md-src.tar.gz" -C /root/
-log "Source code restored to /root/jarvis-md"
+tar xzf "$BUNDLE_DIR/clawdos-src.tar.gz" -C /root/
+log "Source code restored to /root/clawdos"
 
 # --- 4. Restore Environment ---
 step "4/10 — Restoring environment config"
-cp "$BUNDLE_DIR/env-production" /root/jarvis-md/.env
+cp "$BUNDLE_DIR/env-production" /root/clawdos/.env
 log ".env restored"
 
 # Check if NEW_SERVER_IP needs to be updated
-CURRENT_URL=$(grep NEXT_PUBLIC_APP_URL /root/jarvis-md/.env | cut -d= -f2)
+CURRENT_URL=$(grep NEXT_PUBLIC_APP_URL /root/clawdos/.env | cut -d= -f2)
 log "Current APP_URL: $CURRENT_URL"
 echo ""
 read -p "Update APP_URL? (Enter new URL or press Enter to keep): " NEW_URL
 if [ -n "$NEW_URL" ]; then
-  sed -i "s|NEXT_PUBLIC_APP_URL=.*|NEXT_PUBLIC_APP_URL=$NEW_URL|" /root/jarvis-md/.env
-  sed -i "s|NEXTAUTH_URL=.*|NEXTAUTH_URL=$NEW_URL|" /root/jarvis-md/.env
+  sed -i "s|NEXT_PUBLIC_APP_URL=.*|NEXT_PUBLIC_APP_URL=$NEW_URL|" /root/clawdos/.env
+  sed -i "s|NEXTAUTH_URL=.*|NEXTAUTH_URL=$NEW_URL|" /root/clawdos/.env
   log "APP_URL updated to $NEW_URL"
 fi
 
@@ -92,7 +92,7 @@ log "OpenClaw config + agents + workspace restored to /root/.openclaw/"
 # --- 6. Restore Nginx + SSL ---
 step "6/10 — Restoring Nginx & SSL"
 if [ -f "$BUNDLE_DIR/nginx-ssl.tar.gz" ]; then
-  tar xzf "$BUNDLE_DIR/nginx-ssl.tar.gz" -C /root/jarvis-md/
+  tar xzf "$BUNDLE_DIR/nginx-ssl.tar.gz" -C /root/clawdos/
   log "Nginx config + SSL certs restored"
 else
   warn "No nginx-ssl.tar.gz found — you'll need to set up SSL manually"
@@ -100,7 +100,7 @@ fi
 
 # --- 7. Start Docker Stack ---
 step "7/10 — Building & starting Docker stack"
-cd /root/jarvis-md
+cd /root/clawdos
 
 log "Building containers (this takes 1-3 minutes)..."
 docker compose build 2>&1 | tail -5
@@ -111,7 +111,7 @@ docker compose up -d 2>&1
 # Wait for DB to be healthy
 log "Waiting for PostgreSQL to be healthy..."
 for i in $(seq 1 30); do
-  if docker exec jarvis-db pg_isready -U jarvis -d jarvismd &>/dev/null; then
+  if docker exec clawdos-db pg_isready -U clawdos -d clawdosmd &>/dev/null; then
     log "PostgreSQL is ready!"
     break
   fi
@@ -128,10 +128,10 @@ if [ ! -f "$SQL_FILE" ]; then
 fi
 
 # Run Prisma push first to ensure schema exists
-docker exec jarvis-app sh -c "npx prisma db push --skip-generate" 2>/dev/null || true
+docker exec clawdos-app sh -c "npx prisma db push --skip-generate" 2>/dev/null || true
 
 # Restore data
-docker exec -i jarvis-db psql -U jarvis -d jarvismd < "$SQL_FILE" 2>/dev/null
+docker exec -i clawdos-db psql -U clawdos -d clawdosmd < "$SQL_FILE" 2>/dev/null
 log "Database restored successfully"
 
 # Cleanup temp SQL
@@ -189,7 +189,7 @@ echo ""
 
 # Check all containers
 PASS=true
-for c in jarvis-app jarvis-db jarvis-redis jarvis-nginx jarvis-openclaw; do
+for c in clawdos-app clawdos-db clawdos-redis clawdos-nginx clawdos-openclaw; do
   STATUS=$(docker inspect -f '{{.State.Status}}' $c 2>/dev/null || echo "missing")
   if [ "$STATUS" = "running" ]; then
     echo -e "  ✅ $c — ${GREEN}running${NC}"
@@ -229,9 +229,9 @@ fi
 
 # DB check
 echo ""
-USER_COUNT=$(docker exec jarvis-db psql -U jarvis -d jarvismd -t -c "SELECT count(*) FROM \"User\"" 2>/dev/null | tr -d ' ')
-MSG_COUNT=$(docker exec jarvis-db psql -U jarvis -d jarvismd -t -c "SELECT count(*) FROM \"Message\"" 2>/dev/null | tr -d ' ')
-CONV_COUNT=$(docker exec jarvis-db psql -U jarvis -d jarvismd -t -c "SELECT count(*) FROM \"Conversation\"" 2>/dev/null | tr -d ' ')
+USER_COUNT=$(docker exec clawdos-db psql -U clawdos -d clawdosmd -t -c "SELECT count(*) FROM \"User\"" 2>/dev/null | tr -d ' ')
+MSG_COUNT=$(docker exec clawdos-db psql -U clawdos -d clawdosmd -t -c "SELECT count(*) FROM \"Message\"" 2>/dev/null | tr -d ' ')
+CONV_COUNT=$(docker exec clawdos-db psql -U clawdos -d clawdosmd -t -c "SELECT count(*) FROM \"Conversation\"" 2>/dev/null | tr -d ' ')
 echo -e "  📊 DB: ${USER_COUNT:-?} users, ${CONV_COUNT:-?} conversations, ${MSG_COUNT:-?} messages"
 
 echo ""
@@ -248,7 +248,7 @@ fi
 echo ""
 log "Post-migration checklist:"
 echo "  1. Update DNS A record to point to this server's IP"
-echo "  2. Run Certbot for valid SSL: certbot certonly --webroot -w /var/www/certbot -d jarvis.md"
+echo "  2. Run Certbot for valid SSL: certbot certonly --webroot -w /var/www/certbot -d clawdos.com"
 echo "  3. Update GitHub Actions secrets (VPS_HOST, VPS_PASSWORD) if changed"
 echo "  4. Test: register new user, send a chat message, check admin panel"
 echo "  5. Once verified, decommission old server"

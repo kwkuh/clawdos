@@ -1,9 +1,9 @@
-# 🚀 Jarvis.md — Self-Hosted Deployment Guide
+# 🚀 ClawdOS — Self-Hosted Deployment Guide
 
 **Migration Date:** 2026-03-26  
 **From:** fly.io (7 apps, Singapore)  
 **To:** Self-hosted VPS (Server 1 - claw)  
-**Domain:** hostjarvis.com
+**Domain:** hostclawdos.com
 
 ---
 
@@ -20,13 +20,13 @@
 
 ### Docker Services:
 ```yaml
-- jarvis-app (Next.js, port 3000)
-- jarvis-orchestrator (Container provisioning)
-- jarvis-openclaw (OpenClaw runtime)
-- jarvis-worker (BullMQ background jobs)
-- jarvis-db (PostgreSQL 16)
-- jarvis-redis (Redis 7)
-- jarvis-nginx (Reverse proxy, port 80/443)
+- clawdos-app (Next.js, port 3000)
+- clawdos-orchestrator (Container provisioning)
+- clawdos-openclaw (OpenClaw runtime)
+- clawdos-worker (BullMQ background jobs)
+- clawdos-db (PostgreSQL 16)
+- clawdos-redis (Redis 7)
+- clawdos-nginx (Reverse proxy, port 80/443)
 ```
 
 ---
@@ -36,8 +36,8 @@
 ### 1. Clone & Setup
 
 ```bash
-git clone https://github.com/kwkuh/jarvis-md.git
-cd jarvis-md
+git clone https://github.com/kwkuh/clawdos.git
+cd clawdos
 cp .env.example .env
 ```
 
@@ -49,7 +49,7 @@ Edit `.env` with your secrets:
 # Required
 NEXTAUTH_SECRET=<generate: openssl rand -base64 32>
 ENCRYPTION_KEY=<generate: openssl rand -hex 32>
-DATABASE_URL=postgresql://jarvis:jarvis-secure-2026@db:5432/jarvismd
+DATABASE_URL=postgresql://clawdos:clawdos-secure-2026@db:5432/clawdosmd
 REDIS_URL=redis://redis:6379
 OPENCLAW_GATEWAY_URL=ws://openclaw:18789
 
@@ -106,8 +106,8 @@ Value: <YOUR_VPS_IP>
 # Run certbot
 docker-compose run --rm certbot certonly --webroot \
   -w /var/www/certbot \
-  -d hostjarvis.com \
-  -d www.hostjarvis.com
+  -d hostclawdos.com \
+  -d www.hostclawdos.com
 
 # Restart nginx
 docker-compose restart nginx
@@ -121,21 +121,21 @@ docker-compose restart nginx
 
 ```bash
 # From fly.io
-flyctl postgres dump -a jarvis-postgres -o jarvis-backup.sql
+flyctl postgres dump -a clawdos-postgres -o clawdos-backup.sql
 ```
 
 ### 2. Upload Backup
 
 ```bash
-scp jarvis-backup.sql root@<VPS_IP>:/opt/jarvis-md/
+scp clawdos-backup.sql root@<VPS_IP>:/opt/clawdos/
 ```
 
 ### 3. Restore Database
 
 ```bash
 # On VPS
-docker cp jarvis-backup.sql jarvis-db:/tmp/
-docker exec -it jarvis-db psql -U jarvis -d jarvismd -f /tmp/jarvis-backup.sql
+docker cp clawdos-backup.sql clawdos-db:/tmp/
+docker exec -it clawdos-db psql -U clawdos -d clawdosmd -f /tmp/clawdos-backup.sql
 ```
 
 ### 4. Update Environment
@@ -143,8 +143,8 @@ docker exec -it jarvis-db psql -U jarvis -d jarvismd -f /tmp/jarvis-backup.sql
 Copy secrets from fly.io:
 
 ```bash
-flyctl secrets list -a jarvis-app
-flyctl secrets list -a jarvis-worker
+flyctl secrets list -a clawdos-app
+flyctl secrets list -a clawdos-worker
 ```
 
 Update `.env` with:
@@ -187,7 +187,7 @@ docker-compose restart
 ### Backup Database:
 
 ```bash
-docker exec jarvis-db pg_dump -U jarvis jarvismd > backup-$(date +%Y%m%d).sql
+docker exec clawdos-db pg_dump -U clawdos clawdosmd > backup-$(date +%Y%m%d).sql
 ```
 
 ### Update Deployment:
@@ -212,7 +212,7 @@ docker-compose up -d --build
 - OS: Ubuntu 24.04
 
 **Resource Usage:**
-- Jarvis Stack: ~15-16 GB storage
+- ClawdOS Stack: ~15-16 GB storage
 - RAM: ~1-2 GB
 - CPU: Low-Medium load
 
@@ -243,7 +243,7 @@ docker-compose ps db
 docker-compose logs db
 
 # Test connection
-docker exec jarvis-db pg_isready -U jarvis -d jarvismd
+docker exec clawdos-db pg_isready -U clawdos -d clawdosmd
 ```
 
 ### Redis Connection Error:
@@ -253,7 +253,7 @@ docker exec jarvis-db pg_isready -U jarvis -d jarvismd
 docker-compose ps redis
 
 # Test connection
-docker exec jarvis-redis redis-cli ping
+docker exec clawdos-redis redis-cli ping
 ```
 
 ---
@@ -261,7 +261,7 @@ docker exec jarvis-redis redis-cli ping
 ## 📝 Notes
 
 - **Persistent Data:** PostgreSQL and Redis use Docker volumes
-- **Internal Networking:** Services communicate via Docker network `jarvis-net`
+- **Internal Networking:** Services communicate via Docker network `clawdos-net`
 - **Health Checks:** DB and Redis have health checks configured
 - **Auto-Restart:** All services set to `restart: unless-stopped`
 

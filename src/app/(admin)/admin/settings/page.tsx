@@ -155,7 +155,7 @@ export default function AdminSettingsPage() {
         <div className="admin-card p-6 rounded-2xl space-y-4">
           <h2 className="text-lg font-semibold" style={{ color: "var(--admin-text)" }}>Platform</h2>
           <div className="grid grid-cols-2 gap-4">
-            <div><label className="text-xs block mb-1" style={{ color: "var(--admin-text-muted)" }}>Site Name</label><input type="text" value={settings?.platform?.name || "Jarvis.md"} onChange={e => setSettings((s: any) => ({ ...s, platform: { ...s?.platform, name: e.target.value } }))} className="admin-input" /></div>
+            <div><label className="text-xs block mb-1" style={{ color: "var(--admin-text-muted)" }}>Site Name</label><input type="text" value={settings?.platform?.name || "ClawdOS"} onChange={e => setSettings((s: any) => ({ ...s, platform: { ...s?.platform, name: e.target.value } }))} className="admin-input" /></div>
             <div><label className="text-xs block mb-1" style={{ color: "var(--admin-text-muted)" }}>Support Email</label><input type="email" value={settings?.platform?.adminEmail || ""} onChange={e => setSettings((s: any) => ({ ...s, platform: { ...s?.platform, adminEmail: e.target.value } }))} className="admin-input" /></div>
           </div>
         </div>
@@ -204,7 +204,7 @@ export default function AdminSettingsPage() {
         <div className="admin-card p-6 rounded-2xl space-y-4 border border-red-200">
           <h2 className="text-lg font-semibold text-red-600">Danger Zone</h2>
           <button onClick={async () => {
-            const res = await fetch("/api/admin/system", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "restart", target: "jarvis-openclaw" }) });
+            const res = await fetch("/api/admin/system", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "restart", target: "clawdos-openclaw" }) });
             showToast(res.ok ? "OpenClaw restarting..." : "Failed");
           }} className="px-4 py-2 text-sm border border-red-400/20 text-red-600 rounded-xl hover:bg-red-400/10 transition-all">
             Restart OpenClaw

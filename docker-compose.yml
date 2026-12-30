@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    container_name: jarvis-app
+    container_name: clawdos-app
     dns_opt:
       - "ndots:1"
     restart: unless-stopped
@@ -10,7 +10,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - ORCHESTRATOR_URL=http://jarvis-orchestrator:3001
+      - ORCHESTRATOR_URL=http://clawdos-orchestrator:3001
       - COMPOSIO_API_KEY=${COMPOSIO_API_KEY}
     env_file:
       - .env
@@ -22,26 +22,26 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - jarvis-net
+      - clawdos-net
 
   orchestrator:
     build:
       context: ./docker/orchestrator
       dockerfile: Dockerfile
-    container_name: jarvis-orchestrator
+    container_name: clawdos-orchestrator
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /root/.openclaw/instances:/data/agents
       - /root/.openclaw:/openclaw
     networks:
-      - jarvis-net
+      - clawdos-net
 
   openclaw:
     build:
       context: ./openclaw
       dockerfile: Dockerfile
-    container_name: jarvis-openclaw
+    container_name: clawdos-openclaw
     restart: unless-stopped
     network_mode: host
     volumes:
@@ -49,25 +49,25 @@ services:
 
   db:
     image: postgres:16-alpine
-    container_name: jarvis-db
+    container_name: clawdos-db
     restart: unless-stopped
     volumes:
       - pgdata:/var/lib/postgresql/data
     environment:
-      POSTGRES_USER: jarvis
-      POSTGRES_PASSWORD: jarvis-secure-2026
-      POSTGRES_DB: jarvismd
+      POSTGRES_USER: clawdos
+      POSTGRES_PASSWORD: clawdos-secure-2026
+      POSTGRES_DB: clawdosmd
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U jarvis -d jarvismd"]
+      test: ["CMD-SHELL", "pg_isready -U clawdos -d clawdosmd"]
       interval: 5s
       timeout: 5s
       retries: 5
     networks:
-      - jarvis-net
+      - clawdos-net
 
   redis:
     image: redis:7-alpine
-    container_name: jarvis-redis
+    container_name: clawdos-redis
     restart: unless-stopped
     command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
     volumes:
@@ -78,18 +78,18 @@ services:
       timeout: 5s
       retries: 5
     networks:
-      - jarvis-net
+      - clawdos-net
 
   worker:
     build:
       context: ./worker
       dockerfile: Dockerfile
-    container_name: jarvis-worker
+    container_name: clawdos-worker
     restart: unless-stopped
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      - REDIS_URL=redis://jarvis-redis:6379
+      - REDIS_URL=redis://clawdos-redis:6379
       - OPENCLAW_WS_URL=ws://host.docker.internal:18790
       - POLAR_ACCESS_TOKEN=${POLAR_ACCESS_TOKEN}
       - POLAR_PRICE_ID_CLAW=${POLAR_PRICE_ID_CLAW}
@@ -103,11 +103,11 @@ services:
       redis:
         condition: service_healthy
     networks:
-      - jarvis-net
+      - clawdos-net
 
   nginx:
     image: nginx:alpine
-    container_name: jarvis-nginx
+    container_name: clawdos-nginx
     restart: unless-stopped
     ports:
       - "80:80"
@@ -119,7 +119,7 @@ services:
     depends_on:
       - app
     networks:
-      - jarvis-net
+      - clawdos-net
 
 volumes:
   pgdata:
@@ -127,5 +127,5 @@ volumes:
   certbot-data:
 
 networks:
-  jarvis-net:
+  clawdos-net:
     driver: bridge

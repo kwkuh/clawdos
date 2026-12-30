@@ -417,7 +417,7 @@ function AgentModal({ user: u, onClose, onSave, showToast, doAction }: { user: U
       <div className="space-y-3">
         <div>
           <label className="text-[11px] font-medium" style={{ color: "var(--admin-text-muted)" }}>Agent Name</label>
-          <input value={agentName} onChange={e => setAgentName(e.target.value)} placeholder="e.g. Jarvis" className="admin-input w-full mt-1" />
+          <input value={agentName} onChange={e => setAgentName(e.target.value)} placeholder="e.g. ClawdOS" className="admin-input w-full mt-1" />
         </div>
         <div>
           <label className="text-[11px] font-medium" style={{ color: "var(--admin-text-muted)" }}>Personality</label>

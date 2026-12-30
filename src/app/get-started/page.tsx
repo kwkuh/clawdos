@@ -11,7 +11,7 @@ import {
   Globe, Send, Bot, Key, Sparkles, Loader2, Check, CreditCard, Star
 } from "lucide-react";
 
-const presetNames = ["Jarvis", "Atlas", "Nova", "Sage", "Echo"];
+const presetNames = ["ClawdOS", "Atlas", "Nova", "Sage", "Echo"];
 
 const personalities = [
   { id: "friendly", name: "Friendly & Warm", desc: "Like chatting with a smart friend", icon: Heart, color: "text-pink-400" },
@@ -40,7 +40,7 @@ const channels = [
 ];
 
 const aiModes = [
-  { id: "managed", name: "Jarvis AI", desc: "Powered by best-in-class models \u2014 no key needed", icon: Sparkles, tag: "Recommended" },
+  { id: "managed", name: "ClawdOS AI", desc: "Powered by best-in-class models \u2014 no key needed", icon: Sparkles, tag: "Recommended" },
   { id: "byok", name: "Bring Your Own Key", desc: "Use your own API key", icon: Key, tag: "BYOK" },
 ];
 
@@ -79,7 +79,7 @@ const steps = ["Name", "Personality", "Use Case", "Channel", "Create Account", "
 export default function GetStartedPage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [agentName, setAgentName] = useState("Jarvis");
+  const [agentName, setAgentName] = useState("ClawdOS");
   const [personality, setPersonality] = useState("");
   const [useCase, setUseCase] = useState("");
   const [channel, setChannel] = useState("web");
@@ -159,18 +159,18 @@ export default function GetStartedPage() {
 
 
   return (
-    <div className="min-h-screen bg-jarvis-bg flex flex-col items-center justify-center relative overflow-hidden noise">
+    <div className="min-h-screen bg-clawdos-bg flex flex-col items-center justify-center relative overflow-hidden noise">
       <div className="absolute top-[-30%] left-[-10%] w-[600px] h-[600px] bg-white/40 rounded-full blur-[200px]" />
-      <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-jarvis-accent/[0.04] rounded-full blur-[160px]" />
+      <div className="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-clawdos-accent/[0.04] rounded-full blur-[160px]" />
 
       <div className="w-full max-w-[520px] mx-auto px-6 relative z-10">
         {/* Logo */}
         <Link href="/" className="flex items-center justify-center gap-2.5 mb-8">
-          <div className="w-9 h-9 rounded-xl bg-jarvis-accent/15 border border-jarvis-accent/25 flex items-center justify-center">
-            <Shell className="w-4.5 h-4.5 text-jarvis-accent" />
+          <div className="w-9 h-9 rounded-xl bg-clawdos-accent/15 border border-clawdos-accent/25 flex items-center justify-center">
+            <Shell className="w-4.5 h-4.5 text-clawdos-accent" />
           </div>
-          <span className="font-semibold text-lg tracking-tight text-jarvis-text-primary">
-            Jarvis<span className="text-jarvis-accent">.md</span>
+          <span className="font-semibold text-lg tracking-tight text-clawdos-text-primary">
+            ClawdOS<span className="text-clawdos-accent">.md</span>
           </span>
         </Link>
 
@@ -180,7 +180,7 @@ export default function GetStartedPage() {
             {steps.slice(0, 6).map((s, i) => (
               <div key={s} className="flex items-center gap-1.5">
                 <div className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                  i < step ? "bg-jarvis-accent" : i === step ? "bg-jarvis-accent/70 w-6" : "bg-white/10"
+                  i < step ? "bg-clawdos-accent" : i === step ? "bg-clawdos-accent/70 w-6" : "bg-white/10"
                 }`} />
               </div>
             ))}
@@ -199,7 +199,7 @@ export default function GetStartedPage() {
             {step === 0 && (
               <div className="text-center">
                 <h2 className="text-display-sm text-gradient-subtle mb-2">Name your agent</h2>
-                <p className="text-body-sm text-jarvis-text-secondary mb-6">Give your AI a name that feels right</p>
+                <p className="text-body-sm text-clawdos-text-secondary mb-6">Give your AI a name that feels right</p>
                 <input
                   type="text"
                   value={agentName}
@@ -216,8 +216,8 @@ export default function GetStartedPage() {
                       onClick={() => setAgentName(n)}
                       className={`px-3 py-1.5 rounded-lg text-sm transition-all ${
                         agentName === n
-                          ? "bg-jarvis-accent/20 border border-jarvis-accent/40 text-jarvis-accent"
-                          : "bg-white/5 border border-white/10 text-jarvis-text-secondary hover:border-white/20"
+                          ? "bg-clawdos-accent/20 border border-clawdos-accent/40 text-clawdos-accent"
+                          : "bg-white/5 border border-white/10 text-clawdos-text-secondary hover:border-white/20"
                       }`}
                     >
                       {n}
@@ -231,7 +231,7 @@ export default function GetStartedPage() {
             {step === 1 && (
               <div>
                 <h2 className="text-display-sm text-gradient-subtle mb-2 text-center">Choose personality</h2>
-                <p className="text-body-sm text-jarvis-text-secondary mb-6 text-center">How should {agentName} communicate?</p>
+                <p className="text-body-sm text-clawdos-text-secondary mb-6 text-center">How should {agentName} communicate?</p>
                 <div className="grid grid-cols-2 gap-3">
                   {personalities.map((p) => {
                     const Icon = p.icon;
@@ -241,13 +241,13 @@ export default function GetStartedPage() {
                         onClick={() => setPersonality(p.id)}
                         className={`p-4 rounded-xl border text-left transition-all ${
                           personality === p.id
-                            ? "bg-jarvis-accent/10 border-jarvis-accent/40"
+                            ? "bg-clawdos-accent/10 border-clawdos-accent/40"
                             : "bg-white/[0.02] border-white/10 hover:border-white/20"
                         }`}
                       >
                         <Icon className={`w-5 h-5 ${p.color} mb-2`} />
-                        <div className="text-sm font-medium text-jarvis-text-primary">{p.name}</div>
-                        <div className="text-xs text-jarvis-text-muted mt-0.5">{p.desc}</div>
+                        <div className="text-sm font-medium text-clawdos-text-primary">{p.name}</div>
+                        <div className="text-xs text-clawdos-text-muted mt-0.5">{p.desc}</div>
                       </button>
                     );
                   })}
@@ -259,7 +259,7 @@ export default function GetStartedPage() {
             {step === 2 && (
               <div>
                 <h2 className="text-display-sm text-gradient-subtle mb-2 text-center">Primary use case</h2>
-                <p className="text-body-sm text-jarvis-text-secondary mb-6 text-center">What will you use {agentName} for most?</p>
+                <p className="text-body-sm text-clawdos-text-secondary mb-6 text-center">What will you use {agentName} for most?</p>
                 <div className="grid grid-cols-2 gap-3">
                   {useCases.map((u) => {
                     const Icon = u.icon;
@@ -269,13 +269,13 @@ export default function GetStartedPage() {
                         onClick={() => setUseCase(u.id)}
                         className={`p-4 rounded-xl border text-left transition-all ${
                           useCase === u.id
-                            ? "bg-jarvis-accent/10 border-jarvis-accent/40"
+                            ? "bg-clawdos-accent/10 border-clawdos-accent/40"
                             : "bg-white/[0.02] border-white/10 hover:border-white/20"
                         }`}
                       >
-                        <Icon className="w-5 h-5 text-jarvis-text-secondary mb-2" />
-                        <div className="text-sm font-medium text-jarvis-text-primary">{u.name}</div>
-                        <div className="text-xs text-jarvis-text-muted mt-0.5">{u.desc}</div>
+                        <Icon className="w-5 h-5 text-clawdos-text-secondary mb-2" />
+                        <div className="text-sm font-medium text-clawdos-text-primary">{u.name}</div>
+                        <div className="text-xs text-clawdos-text-muted mt-0.5">{u.desc}</div>
                       </button>
                     );
                   })}
@@ -287,7 +287,7 @@ export default function GetStartedPage() {
             {step === 3 && (
               <div>
                 <h2 className="text-display-sm text-gradient-subtle mb-2 text-center">How do you want to chat?</h2>
-                <p className="text-body-sm text-jarvis-text-secondary mb-6 text-center">You can always add more channels later</p>
+                <p className="text-body-sm text-clawdos-text-secondary mb-6 text-center">You can always add more channels later</p>
                 <div className="space-y-3">
                   {channels.map((c) => {
                     const Icon = c.icon;
@@ -297,22 +297,22 @@ export default function GetStartedPage() {
                         onClick={() => setChannel(c.id)}
                         className={`w-full p-4 rounded-xl border text-left flex items-center gap-4 transition-all ${
                           channel === c.id
-                            ? "bg-jarvis-accent/10 border-jarvis-accent/40"
+                            ? "bg-clawdos-accent/10 border-clawdos-accent/40"
                             : "bg-white/[0.02] border-white/10 hover:border-white/20"
                         }`}
                       >
                         <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                          channel === c.id ? "bg-jarvis-accent/20" : "bg-white/5"
+                          channel === c.id ? "bg-clawdos-accent/20" : "bg-white/5"
                         }`}>
-                          <Icon className={`w-5 h-5 ${channel === c.id ? "text-jarvis-accent" : "text-jarvis-text-secondary"}`} />
+                          <Icon className={`w-5 h-5 ${channel === c.id ? "text-clawdos-accent" : "text-clawdos-text-secondary"}`} />
                         </div>
                         <div className="flex-1">
-                          <div className="text-sm font-medium text-jarvis-text-primary">{c.name}</div>
-                          <div className="text-xs text-jarvis-text-muted mt-0.5">{c.desc}</div>
+                          <div className="text-sm font-medium text-clawdos-text-primary">{c.name}</div>
+                          <div className="text-xs text-clawdos-text-muted mt-0.5">{c.desc}</div>
                         </div>
                         {c.tag && (
                           <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
-                            channel === c.id ? "bg-jarvis-accent/20 text-jarvis-accent" : "bg-white/5 text-jarvis-text-muted"
+                            channel === c.id ? "bg-clawdos-accent/20 text-clawdos-accent" : "bg-white/5 text-clawdos-text-muted"
                           }`}>{c.tag}</span>
                         )}
                       </button>
@@ -326,7 +326,7 @@ export default function GetStartedPage() {
                     animate={{ opacity: 1, height: "auto" }}
                     className="mt-4"
                   >
-                    <label className="text-micro text-jarvis-text-muted block mb-1.5">Bot Token from @BotFather</label>
+                    <label className="text-micro text-clawdos-text-muted block mb-1.5">Bot Token from @BotFather</label>
                     <input
                       type="password"
                       value={botToken}
@@ -335,8 +335,8 @@ export default function GetStartedPage() {
                       placeholder="1234567890:ABCdefGHI..."
                       autoFocus
                     />
-                    <p className="text-xs text-jarvis-text-muted mt-1.5">
-                      Open Telegram {'→'} <span className="text-jarvis-text-secondary">@BotFather</span> {'→'} /newbot {'→'} paste the token here.
+                    <p className="text-xs text-clawdos-text-muted mt-1.5">
+                      Open Telegram {'→'} <span className="text-clawdos-text-secondary">@BotFather</span> {'→'} /newbot {'→'} paste the token here.
                     </p>
                   </motion.div>
                 )}
@@ -347,7 +347,7 @@ export default function GetStartedPage() {
             {step === 4 && (
               <div>
                 <h2 className="text-display-sm text-gradient-subtle mb-2 text-center">Power your agent</h2>
-                <p className="text-body-sm text-jarvis-text-secondary mb-6 text-center">Choose how {agentName} thinks</p>
+                <p className="text-body-sm text-clawdos-text-secondary mb-6 text-center">Choose how {agentName} thinks</p>
                 <div className="space-y-3">
                   {aiModes.map((m) => {
                     const Icon = m.icon;
@@ -357,21 +357,21 @@ export default function GetStartedPage() {
                         onClick={() => setAiMode(m.id)}
                         className={`w-full p-4 rounded-xl border text-left flex items-center gap-4 transition-all ${
                           aiMode === m.id
-                            ? "bg-jarvis-accent/10 border-jarvis-accent/40"
+                            ? "bg-clawdos-accent/10 border-clawdos-accent/40"
                             : "bg-white/[0.02] border-white/10 hover:border-white/20"
                         }`}
                       >
                         <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                          aiMode === m.id ? "bg-jarvis-accent/20" : "bg-white/5"
+                          aiMode === m.id ? "bg-clawdos-accent/20" : "bg-white/5"
                         }`}>
-                          <Icon className={`w-5 h-5 ${aiMode === m.id ? "text-jarvis-accent" : "text-jarvis-text-secondary"}`} />
+                          <Icon className={`w-5 h-5 ${aiMode === m.id ? "text-clawdos-accent" : "text-clawdos-text-secondary"}`} />
                         </div>
                         <div className="flex-1">
-                          <div className="text-sm font-medium text-jarvis-text-primary">{m.name}</div>
-                          <div className="text-xs text-jarvis-text-muted mt-0.5">{m.desc}</div>
+                          <div className="text-sm font-medium text-clawdos-text-primary">{m.name}</div>
+                          <div className="text-xs text-clawdos-text-muted mt-0.5">{m.desc}</div>
                         </div>
                         <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
-                          aiMode === m.id ? "bg-jarvis-accent/20 text-jarvis-accent" : "bg-white/5 text-jarvis-text-muted"
+                          aiMode === m.id ? "bg-clawdos-accent/20 text-clawdos-accent" : "bg-white/5 text-clawdos-text-muted"
                         }`}>{m.tag}</span>
                       </button>
                     );
@@ -379,7 +379,7 @@ export default function GetStartedPage() {
                 </div>
                 {aiMode === "byok" && (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="mt-4">
-                    <label className="text-micro text-jarvis-text-muted block mb-1.5">API Key</label>
+                    <label className="text-micro text-clawdos-text-muted block mb-1.5">API Key</label>
                     <input
                       type="password"
                       value={apiKey}
@@ -387,7 +387,7 @@ export default function GetStartedPage() {
                       className="input-glass w-full"
                       placeholder="sk-..."
                     />
-                    <p className="text-xs text-jarvis-text-muted mt-1.5">Your key is encrypted and never shared.</p>
+                    <p className="text-xs text-clawdos-text-muted mt-1.5">Your key is encrypted and never shared.</p>
                   </motion.div>
                 )}
               </div>
@@ -397,18 +397,18 @@ export default function GetStartedPage() {
             {step === 5 && (
               <div>
                 <h2 className="text-display-sm text-gradient-subtle mb-2 text-center">Almost there!</h2>
-                <p className="text-body-sm text-jarvis-text-secondary mb-6 text-center">Create an account to save {agentName}</p>
+                <p className="text-body-sm text-clawdos-text-secondary mb-6 text-center">Create an account to save {agentName}</p>
                 <form onSubmit={handleRegister} className="space-y-4">
                   <div>
-                    <label className="text-micro text-jarvis-text-muted block mb-1.5">Name</label>
+                    <label className="text-micro text-clawdos-text-muted block mb-1.5">Name</label>
                     <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="input-glass w-full" placeholder="Your name" required />
                   </div>
                   <div>
-                    <label className="text-micro text-jarvis-text-muted block mb-1.5">Email</label>
+                    <label className="text-micro text-clawdos-text-muted block mb-1.5">Email</label>
                     <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input-glass w-full" placeholder="you@email.com" required />
                   </div>
                   <div>
-                    <label className="text-micro text-jarvis-text-muted block mb-1.5">Password</label>
+                    <label className="text-micro text-clawdos-text-muted block mb-1.5">Password</label>
                     <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="input-glass w-full" placeholder="Minimum 6 characters" minLength={6} required />
                   </div>
                   {error && <div className="badge bg-red-500/10 text-red-400 border-red-500/20 w-full text-center py-2">{error}</div>}
@@ -417,9 +417,9 @@ export default function GetStartedPage() {
                     Continue to checkout
                   </button>
                 </form>
-                <p className="text-center text-xs text-jarvis-text-muted mt-4">
+                <p className="text-center text-xs text-clawdos-text-muted mt-4">
                   Already have an account?{" "}
-                  <Link href="/login" className="text-jarvis-accent hover:underline">Sign in</Link>
+                  <Link href="/login" className="text-clawdos-accent hover:underline">Sign in</Link>
                 </p>
               </div>
             )}
@@ -429,12 +429,12 @@ export default function GetStartedPage() {
               <div>
                 {/* Header */}
                 <div className="text-center mb-6">
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-jarvis-accent/10 border border-jarvis-accent/20 mb-4">
-                    <Check className="w-3.5 h-3.5 text-jarvis-accent" />
-                    <span className="text-xs text-jarvis-accent font-medium">Account created</span>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-clawdos-accent/10 border border-clawdos-accent/20 mb-4">
+                    <Check className="w-3.5 h-3.5 text-clawdos-accent" />
+                    <span className="text-xs text-clawdos-accent font-medium">Account created</span>
                   </div>
                   <h2 className="text-display-sm text-gradient-subtle mb-1">Activate {agentName}</h2>
-                  <p className="text-body-sm text-jarvis-text-secondary">
+                  <p className="text-body-sm text-clawdos-text-secondary">
                     Choose a plan to unlock full access. Cancel anytime.
                   </p>
                 </div>
@@ -450,20 +450,20 @@ export default function GetStartedPage() {
                         disabled={planLoading !== null}
                         className={`w-full p-4 rounded-xl border text-left flex items-center gap-4 transition-all group ${
                           plan.highlight
-                            ? "border-jarvis-accent/50 bg-jarvis-accent/[0.07] hover:bg-jarvis-accent/[0.11] shadow-[0_0_24px_rgba(var(--color-jarvis-accent-rgb),0.08)]"
+                            ? "border-clawdos-accent/50 bg-clawdos-accent/[0.07] hover:bg-clawdos-accent/[0.11] shadow-[0_0_24px_rgba(var(--color-clawdos-accent-rgb),0.08)]"
                             : "border-white/10 bg-white/[0.025] hover:border-white/20 hover:bg-white/[0.04]"
                         } disabled:opacity-50`}
                       >
                         {/* Left: icon */}
                         <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-                          plan.highlight ? "bg-jarvis-accent/20" : "bg-white/5"
+                          plan.highlight ? "bg-clawdos-accent/20" : "bg-white/5"
                         }`}>
                           {isLoading ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-jarvis-accent" />
+                            <Loader2 className="w-4 h-4 animate-spin text-clawdos-accent" />
                           ) : plan.highlight ? (
-                            <Star className="w-4 h-4 text-jarvis-accent" />
+                            <Star className="w-4 h-4 text-clawdos-accent" />
                           ) : (
-                            <CreditCard className="w-4 h-4 text-jarvis-text-secondary" />
+                            <CreditCard className="w-4 h-4 text-clawdos-text-secondary" />
                           )}
                         </div>
 
@@ -471,15 +471,15 @@ export default function GetStartedPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
                             <span className={`text-sm font-semibold ${
-                              plan.highlight ? "text-jarvis-text-primary" : "text-jarvis-text-primary"
+                              plan.highlight ? "text-clawdos-text-primary" : "text-clawdos-text-primary"
                             }`}>{plan.name}</span>
                             {plan.badge && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-jarvis-accent/20 text-jarvis-accent uppercase tracking-widest">{plan.badge}</span>
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-clawdos-accent/20 text-clawdos-accent uppercase tracking-widest">{plan.badge}</span>
                             )}
                           </div>
                           <div className="flex flex-wrap gap-x-3 gap-y-0.5">
                             {plan.features.slice(0, 2).map((f) => (
-                              <span key={f} className="text-[11px] text-jarvis-text-muted">{f}</span>
+                              <span key={f} className="text-[11px] text-clawdos-text-muted">{f}</span>
                             ))}
                           </div>
                         </div>
@@ -487,11 +487,11 @@ export default function GetStartedPage() {
                         {/* Right: price + arrow */}
                         <div className="text-right shrink-0 flex flex-col items-end gap-1">
                           <div>
-                            <span className="text-lg font-bold text-jarvis-text-primary">${plan.price}</span>
-                            <span className="text-xs text-jarvis-text-muted">/mo</span>
+                            <span className="text-lg font-bold text-clawdos-text-primary">${plan.price}</span>
+                            <span className="text-xs text-clawdos-text-muted">/mo</span>
                           </div>
                           <ArrowRight className={`w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 ${
-                            plan.highlight ? "text-jarvis-accent" : "text-jarvis-text-muted"
+                            plan.highlight ? "text-clawdos-accent" : "text-clawdos-text-muted"
                           }`} />
                         </div>
                       </button>
@@ -500,7 +500,7 @@ export default function GetStartedPage() {
                 </div>
 
                 {/* Trust signals */}
-                <div className="flex items-center justify-center gap-4 mt-4 text-[11px] text-jarvis-text-muted">
+                <div className="flex items-center justify-center gap-4 mt-4 text-[11px] text-clawdos-text-muted">
                   <span>\u2022 Cancel anytime</span>
                   <span>\u2022 Polar.sh secure checkout</span>
                   <span>\u2022 Instant access</span>
@@ -517,7 +517,7 @@ export default function GetStartedPage() {
           <div className="flex justify-between mt-8">
             <button
               onClick={() => setStep(Math.max(0, step - 1))}
-              className={`flex items-center gap-1.5 text-sm text-jarvis-text-secondary hover:text-jarvis-text-primary transition ${
+              className={`flex items-center gap-1.5 text-sm text-clawdos-text-secondary hover:text-clawdos-text-primary transition ${
                 step === 0 ? "opacity-0 pointer-events-none" : ""
               }`}
             >
@@ -534,7 +534,7 @@ export default function GetStartedPage() {
         )}
 
         {step > 0 && step < 5 && (
-          <div className="flex items-center justify-center gap-3 mt-6 text-xs text-jarvis-text-muted">
+          <div className="flex items-center justify-center gap-3 mt-6 text-xs text-clawdos-text-muted">
             {agentName && <span className="px-2 py-0.5 rounded bg-white/5">{agentName}</span>}
             {personality && <span className="px-2 py-0.5 rounded bg-white/5">{personality}</span>}
             {useCase && step > 2 && <span className="px-2 py-0.5 rounded bg-white/5">{useCase}</span>}

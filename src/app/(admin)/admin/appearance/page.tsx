@@ -77,7 +77,7 @@ export default function AppearancePage() {
             </div>
           </Field>
           <Field label="Platform Name">
-            <input value={p.name || ""} onChange={e => set("platform", "name", e.target.value)} className="admin-input w-full" placeholder="Jarvis.md" />
+            <input value={p.name || ""} onChange={e => set("platform", "name", e.target.value)} className="admin-input w-full" placeholder="ClawdOS" />
           </Field>
           <Field label="Logo URL" hint="Shown in nav bar. Leave empty to use the Lobster icon.">
             <input value={b.logoUrl || ""} onChange={e => set("branding", "logoUrl", e.target.value)} className="admin-input w-full" placeholder="https://..." />
@@ -94,7 +94,7 @@ export default function AppearancePage() {
         <div className="space-y-4">
           <Field label="Welcome Message" hint="First message users see when they open a new chat.">
             <input value={c.welcomeMessage || b.welcomeMessage || ""} onChange={e => set("content", "welcomeMessage", e.target.value)}
-              className="admin-input w-full" placeholder="Hey, I'm Jarvis. How can I help?" />
+              className="admin-input w-full" placeholder="Hey, I'm ClawdOS. How can I help?" />
           </Field>
           <Field label="Agent Persona Default" hint="Default personality for new agents.">
             <textarea value={c.agentPersonaDefault || ""} onChange={e => set("content", "agentPersonaDefault", e.target.value)}

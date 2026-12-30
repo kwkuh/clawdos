@@ -7,7 +7,7 @@ import path from "path";
 
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
 const GATEWAY_URL = process.env.OPENCLAW_GATEWAY_URL || "ws://host.docker.internal:18790";
-const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
+const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://clawdos-orchestrator:3001";
 
 function fetchOrch(p: string): Promise<any> {
   return new Promise((resolve) => {
@@ -33,9 +33,9 @@ function getMasterClawSoul(): string {
     }
   } catch (_e) {}
   return [
-    "# Master Claw  -  Jarvis.md Admin Agent",
+    "# Master Claw  -  ClawdOS Admin Agent",
     "",
-    "You are **Master Claw**, the supreme admin agent for Jarvis.md.",
+    "You are **Master Claw**, the supreme admin agent for ClawdOS.",
     "You have full context about the platform: architecture, users, billing, containers, deployments.",
     "You speak to the platform owner/admin. Be direct, technical, and helpful.",
     "If you lack specific real-time data, say so and suggest checking the admin dashboard.",

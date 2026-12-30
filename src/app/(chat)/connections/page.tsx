@@ -58,7 +58,7 @@ function TelegramBar() {
   };
   useEffect(() => { load(); }, []);
 
-  const botUsername = status?.botUsername || "thisisjarvisthestbot";
+  const botUsername = status?.botUsername || "thisisclawdosthestbot";
   const botLink = `https://t.me/${botUsername}`;
   const isConnected = status?.connected;
 

@@ -72,7 +72,7 @@ export default function SEOPage() {
         </div>
         <div className="grid grid-cols-1 gap-4">
           <Field label="Page Title" hint="~60 chars. Appears in browser tab and Google results.">
-            <Input value={seo.title} onChange={(v: string) => set("seo", "title", v)} placeholder="Jarvis.md  -  Your AI Agent, Always On" maxLength={70} />
+            <Input value={seo.title} onChange={(v: string) => set("seo", "title", v)} placeholder="ClawdOS  -  Your AI Agent, Always On" maxLength={70} />
           </Field>
           <Field label="Meta Description" hint="~155 chars. Shown in Google search snippets.">
             <textarea value={seo.description || ""} onChange={e => set("seo", "description", e.target.value)} rows={3}
@@ -83,7 +83,7 @@ export default function SEOPage() {
           </Field>
           <div className="grid grid-cols-2 gap-4">
             <Field label="Canonical URL" hint="Your production domain.">
-              <Input value={seo.canonicalUrl} onChange={(v: string) => set("seo", "canonicalUrl", v)} placeholder="https://jarvis.md" />
+              <Input value={seo.canonicalUrl} onChange={(v: string) => set("seo", "canonicalUrl", v)} placeholder="https://clawdos.com" />
             </Field>
             <Field label="Robots Directive">
               <select value={seo.robots || "index, follow"} onChange={e => set("seo", "robots", e.target.value)}
@@ -124,7 +124,7 @@ export default function SEOPage() {
         </div>
         <div className="grid grid-cols-1 gap-4">
           <Field label="OG Image URL" hint="1200630px recommended. Used for link previews on Slack, WhatsApp, LinkedIn, etc.">
-            <Input value={seo.ogImage || branding.ogImageUrl} onChange={(v: string) => { set("seo", "ogImage", v); set("branding", "ogImageUrl", v); }} placeholder="https://jarvis.md/og-image.png" />
+            <Input value={seo.ogImage || branding.ogImageUrl} onChange={(v: string) => { set("seo", "ogImage", v); set("branding", "ogImageUrl", v); }} placeholder="https://clawdos.com/og-image.png" />
           </Field>
           {(seo.ogImage || branding.ogImageUrl) && (
             <div className="rounded-xl overflow-hidden border max-w-[480px]" style={{ borderColor: "var(--admin-border)" }}>
@@ -132,7 +132,7 @@ export default function SEOPage() {
               <div className="p-3" style={{ background: "var(--admin-bg)" }}>
                 <p className="text-xs font-medium truncate" style={{ color: "var(--admin-text)" }}>{seo.title}</p>
                 <p className="text-xs truncate mt-0.5" style={{ color: "var(--admin-text-muted)" }}>{seo.description}</p>
-                <p className="text-xs mt-1 uppercase tracking-wide" style={{ color: "var(--admin-text-muted)", fontSize: 10 }}>{platform.domain || "jarvis.md"}</p>
+                <p className="text-xs mt-1 uppercase tracking-wide" style={{ color: "var(--admin-text-muted)", fontSize: 10 }}>{platform.domain || "clawdos.com"}</p>
               </div>
             </div>
           )}
@@ -154,7 +154,7 @@ export default function SEOPage() {
             </select>
           </Field>
           <Field label="@TwitterSite Handle" hint="Your brand account handle (optional).">
-            <Input value={seo.twitterSite} onChange={(v: string) => set("seo", "twitterSite", v)} placeholder="@jarvis_md" />
+            <Input value={seo.twitterSite} onChange={(v: string) => set("seo", "twitterSite", v)} placeholder="@clawdos_md" />
           </Field>
         </div>
       </div>
@@ -167,16 +167,16 @@ export default function SEOPage() {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Site Name (OG siteName)">
-            <Input value={platform.name} onChange={(v: string) => set("platform", "name", v)} placeholder="Jarvis.md" />
+            <Input value={platform.name} onChange={(v: string) => set("platform", "name", v)} placeholder="ClawdOS" />
           </Field>
           <Field label="Tagline">
             <Input value={platform.tagline} onChange={(v: string) => set("platform", "tagline", v)} placeholder="AI Agents Without Infrastructure" />
           </Field>
           <Field label="Logo URL">
-            <Input value={branding.logoUrl} onChange={(v: string) => set("branding", "logoUrl", v)} placeholder="https://jarvis.md/logo.png" />
+            <Input value={branding.logoUrl} onChange={(v: string) => set("branding", "logoUrl", v)} placeholder="https://clawdos.com/logo.png" />
           </Field>
           <Field label="Favicon URL">
-            <Input value={branding.faviconUrl} onChange={(v: string) => set("branding", "faviconUrl", v)} placeholder="https://jarvis.md/favicon.ico" />
+            <Input value={branding.faviconUrl} onChange={(v: string) => set("branding", "faviconUrl", v)} placeholder="https://clawdos.com/favicon.ico" />
           </Field>
           <Field label="Accent Color">
             <div className="flex gap-2 items-center">
@@ -186,7 +186,7 @@ export default function SEOPage() {
             </div>
           </Field>
           <Field label="Footer Text">
-            <Input value={branding.footerText} onChange={(v: string) => set("branding", "footerText", v)} placeholder="(c) 2026 Jarvis.md" />
+            <Input value={branding.footerText} onChange={(v: string) => set("branding", "footerText", v)} placeholder="(c) 2026 ClawdOS" />
           </Field>
         </div>
       </div>

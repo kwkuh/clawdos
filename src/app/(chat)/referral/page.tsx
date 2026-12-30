@@ -15,7 +15,7 @@ interface ReferralData {
 
 const STATUS_STYLES: Record<string, string> = {
   pending: "bg-white/5 text-white/40",
-  converted: "bg-jarvis-accent/10 text-jarvis-accent",
+  converted: "bg-clawdos-accent/10 text-clawdos-accent",
   rewarded: "bg-emerald-500/10 text-emerald-400",
 };
 
@@ -45,7 +45,7 @@ export default function ReferralPage() {
     setUrlCopied(true); setTimeout(() => setUrlCopied(false), 2000);
   };
 
-  if (loading) return <div className="flex-1 flex items-center justify-center"><Loader2 className="w-6 h-6 text-jarvis-accent animate-spin" /></div>;
+  if (loading) return <div className="flex-1 flex items-center justify-center"><Loader2 className="w-6 h-6 text-clawdos-accent animate-spin" /></div>;
 
   return (
     <div className="flex-1 overflow-y-auto">
@@ -54,17 +54,17 @@ export default function ReferralPage() {
         {/* Header */}
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-white/[0.06] flex items-center justify-center">
-            <Gift className="w-5 h-5 text-jarvis-text-secondary" />
+            <Gift className="w-5 h-5 text-clawdos-text-secondary" />
           </div>
           <div>
-            <h1 className="text-display-sm text-jarvis-text-primary">Referral Program</h1>
-            <p className="text-micro text-jarvis-text-muted">Earn $2 credit for every friend who upgrades</p>
+            <h1 className="text-display-sm text-clawdos-text-primary">Referral Program</h1>
+            <p className="text-micro text-clawdos-text-muted">Earn $2 credit for every friend who upgrades</p>
           </div>
         </div>
 
         {/* How it works */}
         <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5">
-          <h3 className="text-body-sm font-semibold text-jarvis-text-primary mb-4">How it works</h3>
+          <h3 className="text-body-sm font-semibold text-clawdos-text-primary mb-4">How it works</h3>
           <div className="flex items-start gap-0">
             {[
               { n: "1", text: "Share your referral link" },
@@ -72,10 +72,10 @@ export default function ReferralPage() {
               { n: "3", text: "You get $2 credit instantly" },
             ].map((step, i) => (
               <div key={i} className="flex-1 flex items-start gap-2">
-                <div className="w-6 h-6 rounded-full bg-jarvis-accent/10 border border-jarvis-accent/20 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <span className="text-[10px] font-bold text-jarvis-accent">{step.n}</span>
+                <div className="w-6 h-6 rounded-full bg-clawdos-accent/10 border border-clawdos-accent/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-[10px] font-bold text-clawdos-accent">{step.n}</span>
                 </div>
-                <p className="text-body-sm text-jarvis-text-secondary leading-tight flex-1">{step.text}</p>
+                <p className="text-body-sm text-clawdos-text-secondary leading-tight flex-1">{step.text}</p>
                 {i < 2 && <ArrowRight className="w-3.5 h-3.5 text-white/15 mt-1 flex-shrink-0" />}
               </div>
             ))}
@@ -86,29 +86,29 @@ export default function ReferralPage() {
         <div className="space-y-3">
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4 flex items-center gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-micro text-jarvis-text-muted mb-1">Your referral code</p>
-              <p className="text-display-sm text-jarvis-text-primary font-mono tracking-widest">
+              <p className="text-micro text-clawdos-text-muted mb-1">Your referral code</p>
+              <p className="text-display-sm text-clawdos-text-primary font-mono tracking-widest">
                 {data?.code || " - "}
               </p>
             </div>
             <button onClick={copyCode} className="p-2 rounded-lg hover:bg-white/5 transition-colors flex-shrink-0">
-              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-jarvis-text-muted" />}
+              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-clawdos-text-muted" />}
             </button>
           </div>
 
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 flex items-center gap-3">
             <div className="flex-1 min-w-0">
-              <p className="text-micro text-jarvis-text-muted mb-1">Referral link</p>
-              <p className="text-body-sm text-jarvis-text-secondary truncate font-mono text-xs">{data?.referralUrl || " - "}</p>
+              <p className="text-micro text-clawdos-text-muted mb-1">Referral link</p>
+              <p className="text-body-sm text-clawdos-text-secondary truncate font-mono text-xs">{data?.referralUrl || " - "}</p>
             </div>
             <div className="flex gap-2 flex-shrink-0">
               <button onClick={copyUrl} className="p-2 rounded-lg hover:bg-white/5 transition-colors">
-                {urlCopied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-jarvis-text-muted" />}
+                {urlCopied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4 text-clawdos-text-muted" />}
               </button>
               {navigator?.share && (
-                <button onClick={() => navigator.share({ url: data?.referralUrl || "", title: "Try Jarvis.md" })}
+                <button onClick={() => navigator.share({ url: data?.referralUrl || "", title: "Try ClawdOS" })}
                   className="p-2 rounded-lg hover:bg-white/5 transition-colors">
-                  <Share2 className="w-4 h-4 text-jarvis-text-muted" />
+                  <Share2 className="w-4 h-4 text-clawdos-text-muted" />
                 </button>
               )}
             </div>
@@ -123,9 +123,9 @@ export default function ReferralPage() {
             { icon: Gift, label: "Earned", value: `$${data?.stats.totalRewardEarned || "0.00"}` },
           ].map(c => (
             <div key={c.label} className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4 text-center">
-              <c.icon className="w-4 h-4 text-jarvis-text-muted mx-auto mb-2 opacity-50" />
-              <div className="text-display-sm text-jarvis-text-primary font-bold">{c.value}</div>
-              <div className="text-micro text-jarvis-text-muted mt-0.5">{c.label}</div>
+              <c.icon className="w-4 h-4 text-clawdos-text-muted mx-auto mb-2 opacity-50" />
+              <div className="text-display-sm text-clawdos-text-primary font-bold">{c.value}</div>
+              <div className="text-micro text-clawdos-text-muted mt-0.5">{c.label}</div>
             </div>
           ))}
         </div>
@@ -134,17 +134,17 @@ export default function ReferralPage() {
         {(data?.referrals?.length || 0) > 0 && (
           <div className="rounded-2xl border border-white/[0.06] bg-white/[0.02] overflow-hidden">
             <div className="px-5 py-4 border-b border-white/[0.04]">
-              <h3 className="text-body font-semibold text-jarvis-text-primary">Your referrals</h3>
+              <h3 className="text-body font-semibold text-clawdos-text-primary">Your referrals</h3>
             </div>
             <div className="divide-y divide-white/[0.04]">
               {data!.referrals.map((r) => (
                 <div key={r.id} className="flex items-center gap-3 px-5 py-3">
                   <div className="w-7 h-7 rounded-full bg-white/5 flex items-center justify-center flex-shrink-0">
-                    <Users className="w-3.5 h-3.5 text-jarvis-text-muted" />
+                    <Users className="w-3.5 h-3.5 text-clawdos-text-muted" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-body-sm text-jarvis-text-primary">{r.refereeName}</p>
-                    <p className="text-micro text-jarvis-text-muted">{new Date(r.createdAt).toLocaleDateString()}</p>
+                    <p className="text-body-sm text-clawdos-text-primary">{r.refereeName}</p>
+                    <p className="text-micro text-clawdos-text-muted">{new Date(r.createdAt).toLocaleDateString()}</p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     {Number(r.rewardAmount) > 0 && (
@@ -162,8 +162,8 @@ export default function ReferralPage() {
 
         {data?.referrals?.length === 0 && (
           <div className="text-center py-10">
-            <Gift className="w-10 h-10 text-jarvis-text-muted mx-auto mb-3 opacity-30" />
-            <p className="text-body-sm text-jarvis-text-muted">No referrals yet. Share your link to start earning.</p>
+            <Gift className="w-10 h-10 text-clawdos-text-muted mx-auto mb-3 opacity-30" />
+            <p className="text-body-sm text-clawdos-text-muted">No referrals yet. Share your link to start earning.</p>
           </div>
         )}
       </div>

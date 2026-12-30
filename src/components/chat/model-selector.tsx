@@ -55,14 +55,14 @@ export function ModelSelector({ selected, onSelect }: ModelSelectorProps) {
   const current = allOptions.find(m => m.id === selected) || allOptions[0];
   const Icon = current.id === "auto" ? Route : tierIcon(current.tier);
 
-  if (loading) return <div className="px-3 py-1.5 text-body-sm text-jarvis-text-muted"><Loader2 className="w-4 h-4 animate-spin inline mr-1" />Loading models...</div>;
+  if (loading) return <div className="px-3 py-1.5 text-body-sm text-clawdos-text-muted"><Loader2 className="w-4 h-4 animate-spin inline mr-1" />Loading models...</div>;
 
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setIsOpen(!isOpen)} className="flex items-center gap-2 px-3 py-1.5 glass glass-hover rounded-lg text-sm">
         <Icon className={cn("w-4 h-4", current.id === "auto" ? "text-violet-400" : tierColor(current.tier))} />
-        <span className="text-jarvis-text-primary">{current.name}</span>
-        <ChevronDown className={cn("w-3.5 h-3.5 text-jarvis-text-muted transition-transform", isOpen && "rotate-180")} />
+        <span className="text-clawdos-text-primary">{current.name}</span>
+        <ChevronDown className={cn("w-3.5 h-3.5 text-clawdos-text-muted transition-transform", isOpen && "rotate-180")} />
       </button>
 
       {isOpen && (
@@ -73,20 +73,20 @@ export function ModelSelector({ selected, onSelect }: ModelSelectorProps) {
             return (
               <button key={m.id} onClick={() => { onSelect(m.id); setIsOpen(false); }}
                 className={cn("w-full flex items-start gap-3 px-4 py-3 text-left transition-colors",
-                  selected === m.id ? "bg-jarvis-accent/10" : "hover:bg-white/[0.04]")}>
+                  selected === m.id ? "bg-clawdos-accent/10" : "hover:bg-white/[0.04]")}>
                 <MIcon className={cn("w-5 h-5 mt-0.5", m.id === "auto" ? "text-violet-400" : tierColor(m.tier))} />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-body-sm font-medium text-jarvis-text-primary">{m.name}</span>
-                    {isPrimary && <span className="text-[9px] px-1 py-0.5 rounded bg-jarvis-accent/10 text-jarvis-accent">DEFAULT</span>}
+                    <span className="text-body-sm font-medium text-clawdos-text-primary">{m.name}</span>
+                    {isPrimary && <span className="text-[9px] px-1 py-0.5 rounded bg-clawdos-accent/10 text-clawdos-accent">DEFAULT</span>}
                   </div>
                   {m.id === "auto" ? (
-                    <p className="text-micro text-jarvis-text-muted">Smart routing  -  picks the best model for your prompt</p>
+                    <p className="text-micro text-clawdos-text-muted">Smart routing  -  picks the best model for your prompt</p>
                   ) : (
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[10px] text-jarvis-text-muted">{m.providerDisplay}</span>
-                      <span className="text-[10px] text-jarvis-text-muted">*</span>
-                      <span className="text-[10px] text-jarvis-text-muted">${m.priceInput} / ${m.priceOutput} per 1M</span>
+                      <span className="text-[10px] text-clawdos-text-muted">{m.providerDisplay}</span>
+                      <span className="text-[10px] text-clawdos-text-muted">*</span>
+                      <span className="text-[10px] text-clawdos-text-muted">${m.priceInput} / ${m.priceOutput} per 1M</span>
                       <div className="flex gap-0.5 ml-auto">
                         {m.reasoning && <Brain className="w-3 h-3 text-purple-400" />}
                         {m.vision && <ImageIcon className="w-3 h-3 text-blue-400" />}

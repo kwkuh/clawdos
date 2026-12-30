@@ -27,8 +27,8 @@ export default function LogsPage() {
     <div className="p-8 max-w-6xl mx-auto space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-            <Terminal className="w-5 h-5 text-jarvis-accent" />
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-clawdos-accent/20 to-clawdos-accent/5 flex items-center justify-center">
+            <Terminal className="w-5 h-5 text-clawdos-accent" />
           </div>
           <div>
             <h1 className="text-xl font-bold text-[#1A1A1A]">System Logs</h1>
@@ -58,11 +58,11 @@ export default function LogsPage() {
       {/* Filters */}
       <div className="flex items-center gap-3">
         <div className="flex gap-1">
-          <button onClick={() => setService("all")} className={cn("px-3 py-1.5 rounded-lg text-[11px] font-medium", service === "all" ? "bg-[#E23D28]/[0.06] text-jarvis-accent" : "text-[#9B9B9B] hover:bg-black/[0.04]")}>All</button>
+          <button onClick={() => setService("all")} className={cn("px-3 py-1.5 rounded-lg text-[11px] font-medium", service === "all" ? "bg-[#E23D28]/[0.06] text-clawdos-accent" : "text-[#9B9B9B] hover:bg-black/[0.04]")}>All</button>
           {(data.services || []).map((s: string) => (
-            <button key={s} onClick={() => setService(s.replace("jarvis-", ""))}
-              className={cn("px-3 py-1.5 rounded-lg text-[11px] font-medium", service === s.replace("jarvis-", "") ? "bg-[#E23D28]/[0.06] text-jarvis-accent" : "text-[#9B9B9B] hover:bg-black/[0.04]")}>
-              {s.replace("jarvis-", "")}
+            <button key={s} onClick={() => setService(s.replace("clawdos-", ""))}
+              className={cn("px-3 py-1.5 rounded-lg text-[11px] font-medium", service === s.replace("clawdos-", "") ? "bg-[#E23D28]/[0.06] text-clawdos-accent" : "text-[#9B9B9B] hover:bg-black/[0.04]")}>
+              {s.replace("clawdos-", "")}
             </button>
           ))}
         </div>
@@ -85,7 +85,7 @@ export default function LogsPage() {
                 l.line.match(/error|ERR|FATAL/i) ? "text-red-600/80" :
                 l.line.match(/warn/i) ? "text-amber-600/80" : "text-[#9B9B9B]/60"
               )}>
-                <span className="text-[#9B9B9B]/30 mr-2">[{l.service.replace("jarvis-", "")}]</span>
+                <span className="text-[#9B9B9B]/30 mr-2">[{l.service.replace("clawdos-", "")}]</span>
                 {l.line}
               </div>
             ))}

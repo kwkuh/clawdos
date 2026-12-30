@@ -115,7 +115,7 @@ export function AdminSidebar({ adminRole }: AdminSidebarProps) {
           <LobsterIcon size={14} className="text-white" />
         </div>
         <div>
-          <p className="text-xs font-bold tracking-wide" style={{ color: "var(--admin-text)" }}>JARVIS.MD</p>
+          <p className="text-xs font-bold tracking-wide" style={{ color: "var(--admin-text)" }}>CLAWDOS</p>
           <p className="text-[10px]" style={{ color: "var(--admin-text-muted)" }}>{adminRole === "super_admin" ? "Super Admin" : "Admin"}</p>
         </div>
       </div>
@@ -170,7 +170,7 @@ export function AdminSidebar({ adminRole }: AdminSidebarProps) {
           style={{ color: "var(--admin-text-muted)" }}
           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = "var(--admin-hover)"; }}
           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; }}>
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to Jarvis
+          <ArrowLeft className="w-3.5 h-3.5" /> Back to ClawdOS
         </Link>
       </div>
     </aside>

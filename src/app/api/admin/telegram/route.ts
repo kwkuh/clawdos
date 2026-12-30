@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import fs from "fs";
 import path from "path";
 
-const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/root/.openclaw", "jarvis-settings.json");
+const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/root/.openclaw", "clawdos-settings.json");
 
 export async function GET() {
   try {
@@ -29,7 +29,7 @@ export async function GET() {
 
     const linkedUsers = await db.user.count({ where: { telegramChatId: { not: null } } });
     const platform = settings?.platform || {};
-    const webhookUrl = `https://${platform.domain || "jarvis.md"}/api/telegram/webhook`;
+    const webhookUrl = `https://${platform.domain || "clawdos.com"}/api/telegram/webhook`;
 
     return NextResponse.json({
       configured: !!tg.botToken,
@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
 
     // Set webhook
     const platform = settings?.platform || {};
-    const domain = platform.domain || "jarvis.md";
+    const domain = platform.domain || "clawdos.com";
     const webhookUrl = `https://${domain}/api/telegram/webhook`;
 
     const whRes = await fetch(`https://api.telegram.org/bot${botToken}/setWebhook`, {

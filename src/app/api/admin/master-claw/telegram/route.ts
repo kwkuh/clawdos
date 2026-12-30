@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/admin";
 import fs from "fs";
 import path from "path";
 
-const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "jarvis-settings.json");
+const SETTINGS_PATH = path.join(process.env.OPENCLAW_DIR || "/var/openclaw", "clawdos-settings.json");
 
 function getSettings() {
   try { return JSON.parse(fs.readFileSync(SETTINGS_PATH, "utf8")); } catch (_e) { return {}; }
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     const d = await r.json();
     if (!d.ok) return NextResponse.json({ error: "Invalid bot token" }, { status: 400 });
 
-    const webhookUrl = "https://jarvis.md/api/master-claw/webhook";
+    const webhookUrl = "https://clawdos.com/api/master-claw/webhook";
     const wr = await fetch("https://api.telegram.org/bot" + botToken + "/setWebhook", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

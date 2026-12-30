@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        jarvis: {
+        clawdos: {
           bg: "#050505",
           "bg-secondary": "#0A0A0E",
           surface: "#101015",

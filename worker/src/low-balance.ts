@@ -4,7 +4,7 @@ import cron from "node-cron";
 const prisma = new PrismaClient();
 
 const LOW_BALANCE_WARN_THRESHOLD = 1.0; // $1 warning level
-const JARVIS_URL = process.env.NEXTAUTH_URL || process.env.APP_URL || "https://jarvis.md";
+const CLAWDOS_URL = process.env.NEXTAUTH_URL || process.env.APP_URL || "https://clawdos.com";
 
 /**
  * Send a low-balance warning email via the app's internal API.
@@ -13,14 +13,14 @@ const JARVIS_URL = process.env.NEXTAUTH_URL || process.env.APP_URL || "https://j
 async function sendLowBalanceAlert(userId: string, email: string, balance: number): Promise<void> {
   try {
     // Hit internal notification endpoint (if exists) — otherwise log and mark sent
-    const res = await fetch(`http://jarvis-app:3000/api/internal/notify`, {
+    const res = await fetch(`http://clawdos-app:3000/api/internal/notify`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Internal-Key": process.env.INTERNAL_API_KEY || "jarvis-internal" },
+      headers: { "Content-Type": "application/json", "X-Internal-Key": process.env.INTERNAL_API_KEY || "clawdos-internal" },
       body: JSON.stringify({
         type: "low_balance",
         userId,
         email,
-        data: { balance: balance.toFixed(2), topUpUrl: `${JARVIS_URL}/billing` },
+        data: { balance: balance.toFixed(2), topUpUrl: `${CLAWDOS_URL}/billing` },
       }),
     }).catch(() => null);
     console.log(`[low-balance] Alert sent for ${email}, balance: $${balance.toFixed(2)}`);

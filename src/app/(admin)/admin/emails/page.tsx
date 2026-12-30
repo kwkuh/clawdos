@@ -104,13 +104,13 @@ export default function EmailBroadcastPage() {
         </div>
         <div className="space-y-1">
           <label className="text-xs font-medium" style={{ color: "var(--admin-text-muted)" }}>Subject</label>
-          <input value={subject} onChange={e => setSubject(e.target.value)} className="admin-input w-full" placeholder=" New features in Jarvis.md this week" />
+          <input value={subject} onChange={e => setSubject(e.target.value)} className="admin-input w-full" placeholder=" New features in ClawdOS this week" />
         </div>
         <div className="space-y-1">
           <label className="text-xs font-medium" style={{ color: "var(--admin-text-muted)" }}>HTML Body</label>
           <p className="text-xs" style={{ color: "var(--admin-text-muted)", opacity: 0.7 }}>Use <code>{"{{name}}"}</code> for personalization. Plain HTML supported.</p>
           <textarea value={html} onChange={e => setHtml(e.target.value)} rows={12} className="admin-input w-full resize-y font-mono text-xs"
-            placeholder={"<h2>Hi {{name}},</h2>\n<p>Here's what's new at Jarvis.md this week...</p>"} />
+            placeholder={"<h2>Hi {{name}},</h2>\n<p>Here's what's new at ClawdOS this week...</p>"} />
         </div>
       </div>
 

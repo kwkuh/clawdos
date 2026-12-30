@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import path from "path";
 
 const OPENCLAW_DIR = process.env.OPENCLAW_DIR || "/var/openclaw";
-const SETTINGS_FILE = path.join(OPENCLAW_DIR, "jarvis-settings.json");
+const SETTINGS_FILE = path.join(OPENCLAW_DIR, "clawdos-settings.json");
 
 function getSettings() {
   if (!existsSync(SETTINGS_FILE)) return {};
@@ -23,10 +23,10 @@ export async function GET() {
   const settings = getSettings();
   return NextResponse.json(settings.appearance || {
     theme: "dark",
-    brandName: "Jarvis.md",
+    brandName: "ClawdOS",
     accentColor: "#E23D28",
     logo: null,
-    welcomeMessage: "Hey, I'm Jarvis.",
+    welcomeMessage: "Hey, I'm ClawdOS.",
     skills: {},
   });
 }

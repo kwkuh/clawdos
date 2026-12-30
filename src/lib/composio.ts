@@ -143,6 +143,6 @@ export async function deleteConnection(nanoid: string): Promise<void> {
   await composioFetch(`/connected_accounts/${nanoid}`, { method: "DELETE" });
 }
 
-export function composioUserId(jarvisUserId: string): string {
-  return `jarvis_${jarvisUserId}`;
+export function composioUserId(clawdosUserId: string): string {
+  return `clawdos_${clawdosUserId}`;
 }

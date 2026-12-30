@@ -30,8 +30,8 @@ export default function AlertsPage() {
   return (
     <div className="p-8 max-w-5xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-          <Bell className="w-5 h-5 text-jarvis-accent" />
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-clawdos-accent/20 to-clawdos-accent/5 flex items-center justify-center">
+          <Bell className="w-5 h-5 text-clawdos-accent" />
         </div>
         <div>
           <h1 className="text-xl font-bold text-[#1A1A1A] tracking-tight">Alerts & Events</h1>

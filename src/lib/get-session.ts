@@ -10,8 +10,8 @@ export async function getSession() {
 
   try {
     const cookieStore = cookies();
-    const tokenCookie = cookieStore.get("jarvis.session-token")
-      || cookieStore.get("jarvis.session-token");
+    const tokenCookie = cookieStore.get("clawdos.session-token")
+      || cookieStore.get("clawdos.session-token");
     if (tokenCookie) {
       const { decode } = await import("next-auth/jwt");
       const decoded = await decode({ token: tokenCookie.value, secret: process.env.NEXTAUTH_SECRET || "" });

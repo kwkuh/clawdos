@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 
-const ORCH = "http://jarvis-orchestrator:3001";
+const ORCH = "http://clawdos-orchestrator:3001";
 
 export async function GET() {
   try {

@@ -11,7 +11,7 @@ export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
   cookies: {
     sessionToken: {
-      name: "jarvis.session-token",
+      name: "clawdos.session-token",
       options: {
         httpOnly: true,
         sameSite: "lax",
@@ -20,7 +20,7 @@ export const authOptions: NextAuthOptions = {
       },
     },
     csrfToken: {
-      name: "jarvis.csrf-token",
+      name: "clawdos.csrf-token",
       options: {
         httpOnly: true,
         sameSite: "lax",
@@ -29,7 +29,7 @@ export const authOptions: NextAuthOptions = {
       },
     },
     callbackUrl: {
-      name: "jarvis.callback-url",
+      name: "clawdos.callback-url",
       options: {
         httpOnly: true,
         sameSite: "lax",
@@ -71,7 +71,7 @@ export const authOptions: NextAuthOptions = {
               name: credentials.name || credentials.email.split("@")[0],
               hashedPassword: hashed,
               onboarded: true,
-              agentName: credentials.agentName || "Jarvis",
+              agentName: credentials.agentName || "ClawdOS",
               agentPersonality: credentials.agentPersonality || "friendly",
               agentUseCase: credentials.agentUseCase || "general",
             },
@@ -79,7 +79,7 @@ export const authOptions: NextAuthOptions = {
 
           try {
             await provisionAgent(user.id, {
-              agentName: user.agentName ?? "Jarvis",
+              agentName: user.agentName ?? "ClawdOS",
               personality: user.agentPersonality ?? "friendly",
               useCase: user.agentUseCase ?? "general",
               aiMode: credentials.aiMode || "managed",

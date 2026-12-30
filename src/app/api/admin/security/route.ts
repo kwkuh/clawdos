@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin";
 
-const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
+const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://clawdos-orchestrator:3001";
 
 async function fetchOrch(path: string) {
   try {
@@ -21,7 +21,7 @@ export async function GET() {
   const containers = metrics?.containers || [];
 
   // App container info
-  const appContainer = containers.find((c: any) => c.name?.includes("jarvis-app"));
+  const appContainer = containers.find((c: any) => c.name?.includes("clawdos-app"));
   const appUser = appContainer ? "nextjs" : "unknown";
   const dockerSocketExposed = false; // We removed docker.sock from app container
 

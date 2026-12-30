@@ -43,7 +43,7 @@ export default function WebChatPage() {
           </div>
         </div>
         <button onClick={save} disabled={saving}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-jarvis-accent text-white text-xs font-medium hover:bg-jarvis-accent/90 disabled:opacity-50">
+          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-clawdos-accent text-white text-xs font-medium hover:bg-clawdos-accent/90 disabled:opacity-50">
           {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} Save
         </button>
       </div>
@@ -52,7 +52,7 @@ export default function WebChatPage() {
         <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6 space-y-4">
           <h3 className="text-sm font-semibold text-[#1A1A1A] flex items-center gap-2"><MessageSquare className="w-4 h-4" /> Welcome Message</h3>
           <textarea value={config.welcomeMessage} onChange={e => setConfig({ ...config, welcomeMessage: e.target.value })}
-            className="w-full h-20 bg-black/[0.03] border border-black/[0.08] rounded-xl p-3 text-xs text-[#1A1A1A] resize-none focus:outline-none focus:border-jarvis-accent/30" />
+            className="w-full h-20 bg-black/[0.03] border border-black/[0.08] rounded-xl p-3 text-xs text-[#1A1A1A] resize-none focus:outline-none focus:border-clawdos-accent/30" />
         </div>
 
         <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6 space-y-4">
@@ -60,7 +60,7 @@ export default function WebChatPage() {
           <p className="text-[10px] text-[#9B9B9B]">One prompt per line. Shown as quick-start buttons in chat.</p>
           <textarea value={config.suggestedPrompts} onChange={e => setConfig({ ...config, suggestedPrompts: e.target.value })}
             rows={4}
-            className="w-full bg-black/[0.03] border border-black/[0.08] rounded-xl p-3 text-xs text-[#1A1A1A] resize-none focus:outline-none focus:border-jarvis-accent/30" />
+            className="w-full bg-black/[0.03] border border-black/[0.08] rounded-xl p-3 text-xs text-[#1A1A1A] resize-none focus:outline-none focus:border-clawdos-accent/30" />
         </div>
 
         <div className="bg-white/[0.02] border border-black/[0.08] rounded-2xl p-6 space-y-4">

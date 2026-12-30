@@ -61,7 +61,7 @@ export function ChatShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="flex h-screen overflow-hidden bg-jarvis-bg">
+    <div className="flex h-screen overflow-hidden bg-clawdos-bg">
       <Sidebar
         conversations={conversations}
         activeId={activeId}

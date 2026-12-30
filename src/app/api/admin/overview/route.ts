@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import os from "os";
 
-const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://jarvis-orchestrator:3001";
+const ORCH_URL = process.env.ORCHESTRATOR_URL || "http://clawdos-orchestrator:3001";
 
 async function fetchOrch(path: string) {
   try {

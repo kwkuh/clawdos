@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  let base = "https://jarvis.md";
+  let base = "https://clawdos.com";
   let robots = "index, follow";
   try {
     const { readSettings } = require("@/app/api/admin/settings/route");

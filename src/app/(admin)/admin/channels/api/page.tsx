@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export default function ApiAccessPage() {
   const [copied, setCopied] = useState(false);
 
-  const exampleCode = `curl -X POST https://jarvis.md/api/v1/chat \\
+  const exampleCode = `curl -X POST https://clawdos.com/api/v1/chat \\
   -H "Authorization: Bearer YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"message": "Hello", "session_id": "abc123"}'`;
@@ -20,8 +20,8 @@ export default function ApiAccessPage() {
   return (
     <div className="p-8 max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-jarvis-accent/20 to-jarvis-accent/5 flex items-center justify-center">
-          <Code className="w-5 h-5 text-jarvis-accent" />
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-clawdos-accent/20 to-clawdos-accent/5 flex items-center justify-center">
+          <Code className="w-5 h-5 text-clawdos-accent" />
         </div>
         <div>
           <h1 className="text-xl font-bold text-[#1A1A1A]">API Access</h1>
@@ -30,10 +30,10 @@ export default function ApiAccessPage() {
       </div>
 
       {/* Coming Soon Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-jarvis-accent/10 bg-gradient-to-r from-jarvis-accent/[0.03] to-transparent p-6">
+      <div className="relative overflow-hidden rounded-2xl border border-clawdos-accent/10 bg-gradient-to-r from-clawdos-accent/[0.03] to-transparent p-6">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-[#E23D28]/[0.06] flex items-center justify-center">
-            <Zap className="w-6 h-6 text-jarvis-accent" />
+            <Zap className="w-6 h-6 text-clawdos-accent" />
           </div>
           <div>
             <h2 className="text-sm font-semibold text-[#1A1A1A]">API Access  -  Coming with Team Plan</h2>
